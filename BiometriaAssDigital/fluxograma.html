@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biometria / Ass. Digital - Fluxograma interativo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #D6001C;
+    --red-dark: #AD0016;
+    --text-dark: #1a1a1a;
+    --rk-text: #1f1f1f;
+    --rk-muted: #6b6b6b;
+    --rk-line: #e4e4e4;
+    --rk-bg: #f1f1f1;
+    --rk-soft: #ffffff;
+    --rk-hover: #f7f7f8;
+    --rk-card-shadow: 0 6px 24px rgba(0,0,0,0.08);
+    --rk-card-sm-shadow: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
+    --rk-green: #1e8e3e;
+    --rk-green-bg: #e8f5ec;
+    --rk-amber: #9a5b00;
+    --rk-amber-bg: #fff4e0;
+    --rk-blue: #1f5fbf;
+    --rk-blue-bg: #e9f0fb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    color: var(--text-dark);
+    background: var(--rk-bg);
+    line-height: 1.5;
+  }
+  button, input, select, textarea { font-family: inherit; }
+
+  /* ===== Topbar (padrão Docs + versão do Biometria) ===== */
+  .topbar-strip { height: 4px; background: var(--red); }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: #fff;
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+  .topbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .sim-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--red);
+    background: #fff;
+    border: 1px solid rgba(214, 0, 28, 0.25);
+    border-radius: 999px;
+    padding: 5px 12px 5px 9px;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .sim-home:hover { background: rgba(214, 0, 28, 0.08); }
+  .sim-home.ghost-btn { padding: 5px 12px; }
+  .scope {
+    font-size: 12.5px;
+    color: #888;
+    font-weight: 600;
+    padding-left: 6px;
+    border-left: 1px solid var(--rk-line);
+  }
+  .version-switch { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .version-tag {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--red);
+    background: #fff;
+    border: 1px solid rgba(214, 0, 28, 0.25);
+    border-radius: 999px;
+    padding: 5px 12px;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  a.version-tag:hover { background: rgba(214, 0, 28, 0.08); }
+  .version-tag.active { background: var(--red); border-color: var(--red); color: #fff; }
+
+  /* ===== Layout principal ===== */
+  .page {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 24px 24px 64px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: var(--rk-card-shadow);
+    padding: 20px 22px;
+  }
+
+  /* Layout padrão: diagrama e detalhes lado a lado (50% / 50%). */
+  .interactive-row {
+    --panel-h: clamp(460px, 66vh, 860px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  /* Ao clicar em "Visualização completa": uma linha para o diagrama e outra para os detalhes. */
+  .interactive-row.stacked { grid-template-columns: minmax(0, 1fr); }
+  /* Impede que o conteúdo largo do diagrama estoure a coluna. */
+  .interactive-row > * { min-width: 0; }
+
+  /* Altura responsiva e igual para o diagrama e para os detalhes. */
+  .interactive-row > .card {
+    height: var(--panel-h);
+    display: flex;
+    flex-direction: column;
+  }
+  .interactive-row .sec-head,
+  .interactive-row .flow-hint,
+  .interactive-row .detail-nav { flex: 0 0 auto; }
+  .interactive-row .diagram-viewport {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+  }
+  .interactive-row .detail-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  /* ===== Cabeçalho da página ===== */
+  .hero-head { display: flex; flex-direction: column; gap: 10px; }
+  .eyebrow {
+    color: var(--red);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  h1 { font-size: 25px; font-weight: 700; line-height: 1.2; color: #111; margin-bottom: 6px; }
+  .lead { color: var(--rk-muted); font-size: 13.5px; line-height: 1.6; width: 100%; }
+  .lead b { color: var(--rk-text); }
+
+  .flow-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+  .flow-legend {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 11.5px;
+    color: #666;
+  }
+  .flow-legend .lg-static { display: inline-flex; align-items: center; gap: 6px; }
+  .flow-legend .lg-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: inherit;
+    font-size: 11.5px;
+    color: #666;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 3px 8px;
+    cursor: default;
+    transition: background 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+  }
+  .flow-legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+  .flow-legend .lg-step { background: #fff; border: 1px solid #cfd4da; }
+  .flow-legend .lg-decision { background: var(--rk-amber-bg); border: 1px solid var(--rk-amber); }
+  .flow-legend .lg-error { background: #fff0f0; border: 1px solid #d92d20; }
+  .flow-legend .lg-success { background: var(--rk-green-bg); border: 1px solid var(--rk-green); }
+  .flow-legend .lg-label {
+    display: none;
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #9aa0a6;
+  }
+  body.only-flow .flow-legend .lg-label { display: inline; }
+  body.only-flow .flow-legend .lg-static { display: none; }
+  body.only-flow .flow-legend .lg-btn {
+    cursor: pointer;
+    background: none;
+    border-color: transparent;
+    color: #666;
+    outline: none;
+    padding: 3px 6px;
+  }
+  body.only-flow .flow-legend .lg-btn[data-filter="decision"] { --sw: #f2b705; }
+  body.only-flow .flow-legend .lg-btn[data-filter="error"] { --sw: #d92d20; }
+  body.only-flow .flow-legend .lg-btn[data-filter="success"] { --sw: var(--rk-green); }
+  body.only-flow .flow-legend .lg-btn i {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  body.only-flow .flow-legend .lg-btn:hover i,
+  body.only-flow .flow-legend .lg-btn:active i,
+  body.only-flow .flow-legend .lg-btn:focus-visible i,
+  body.only-flow .flow-legend .lg-btn.on i {
+    background: var(--sw);
+    border-color: var(--sw);
+  }
+  body.only-flow .flow-legend .lg-btn:focus-visible i {
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.18);
+  }
+
+  /* ===== Section headers ===== */
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .sec-head h2 { font-size: 15px; font-weight: 700; color: #111; display: flex; align-items: center; gap: 8px; }
+  .sec-sub { font-size: 12px; color: var(--rk-muted); }
+  .sec-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .diagram-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 2px;
+  }
+  .diagram-head h2 { grid-column: 1; grid-row: 1; }
+  .diagram-head .sec-actions { grid-column: 2; grid-row: 1; justify-self: end; }
+  .diagram-head .sec-sub { grid-column: 1 / -1; grid-row: 2; }
+
+  /* ===== Badges / pílulas ===== */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+  .badge.red { color: var(--red); background: rgba(214, 0, 28, 0.08); }
+  .badge.green { color: var(--rk-green); background: var(--rk-green-bg); }
+  .badge.amber { color: var(--rk-amber); background: var(--rk-amber-bg); }
+  .badge.blue { color: var(--rk-blue); background: var(--rk-blue-bg); }
+  .badge.gray { color: #555; background: #ebebeb; }
+
+  /* ===== Segmented control ===== */
+  .seg { display: inline-flex; border: 1.5px solid var(--red); border-radius: 6px; overflow: hidden; }
+  .seg button { border: none; background: #fff; color: #222; font-size: 12px; font-weight: 600; padding: 6px 13px; cursor: pointer; }
+  .seg button + button { border-left: 1.5px solid var(--red); }
+  .seg button.sel { background: var(--red); color: #fff; }
+
+  .btn-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 7px 14px;
+    cursor: pointer;
+    border: 1px solid rgba(214, 0, 28, 0.3);
+    background: #fff;
+    color: var(--red);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .btn-pill:hover { background: rgba(214, 0, 28, 0.08); }
+  .btn-pill.on { background: var(--red); color: #fff; border-color: var(--red); }
+
+  .zoom-ctrl { display: inline-flex; align-items: stretch; border: 1.5px solid rgba(214,0,28,0.3); border-radius: 999px; overflow: hidden; background: #fff; }
+  .zoom-ctrl button { border: none; background: #fff; color: var(--red); font-size: 14px; font-weight: 800; padding: 4px 10px; cursor: pointer; line-height: 1; }
+  .zoom-ctrl button:hover { background: rgba(214, 0, 28, 0.08); }
+  .zoom-ctrl .z-label { display: inline-flex; align-items: center; justify-content: center; min-width: 50px; font-size: 11.5px; font-weight: 700; color: #333; border-left: 1px solid rgba(214,0,28,0.18); border-right: 1px solid rgba(214,0,28,0.18); }
+
+  /* ===== Diagrama ===== */
+  .diagram-viewport {
+    position: relative;
+    height: 58vh;
+    min-height: 400px;
+    overflow: auto;
+    max-width: 100%;
+    overscroll-behavior: contain;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    border: 1px solid var(--rk-line);
+    border-radius: 12px;
+    background:
+      linear-gradient(#fafafb 0 0) padding-box,
+      #fafafb;
+    background-image: radial-gradient(#e2e5e9 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .diagram-canvas { position: relative; transform-origin: top left; }
+  .diagram-links { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+  .diagram-links path { fill: none; stroke: #cfd4da; stroke-width: 2; }
+  .diagram-links path.hl { stroke: var(--red); stroke-width: 2.6; }
+  .diagram-nodes { position: absolute; inset: 0; }
+  .diagram-viewport.grabbing { cursor: grabbing; }
+
+  .phase-label {
+    position: absolute;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: #9aa0a6;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .diagram-node {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-align: left;
+    font-family: inherit;
+    color: inherit;
+    background: #fff;
+    border: 1px solid var(--rk-line);
+    border-left: 4px solid #cfd4da;
+    border-radius: 10px;
+    padding: 8px 10px;
+    cursor: pointer;
+    box-shadow: var(--rk-card-sm-shadow);
+    overflow: hidden;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  }
+  .diagram-node:hover { box-shadow: 0 5px 16px rgba(0,0,0,0.14); z-index: 3; }
+  .diagram-node:active { transform: scale(0.995); }
+  .diagram-node.sel {
+    border-color: var(--red);
+    border-left-color: var(--red);
+    box-shadow: 0 0 0 3px rgba(214,0,28,0.16), 0 8px 20px rgba(0,0,0,0.14);
+    z-index: 6;
+  }
+  .diagram-node[data-kind="start"] { border-left-color: var(--red); }
+  .diagram-node[data-kind="decision"] { border-left-color: var(--rk-amber); background: #fffdf7; }
+  .diagram-node[data-kind="success"] { border-left-color: var(--rk-green); }
+  .diagram-node[data-kind="error"] { border-left-color: #d92d20; background: #fff7f7; }
+  .diagram-node[data-kind="end"] { border-left-color: #111; }
+
+  .dn-top { display: flex; align-items: center; gap: 6px; }
+  .dn-code {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    color: var(--red);
+    background: rgba(214, 0, 28, 0.08);
+    border-radius: 5px;
+    padding: 1px 6px;
+    flex: 0 0 auto;
+  }
+  .diagram-node[data-kind="error"] .dn-code { color: #b42318; background: #fdecec; }
+  .diagram-node[data-kind="decision"] .dn-code { color: var(--rk-amber); background: var(--rk-amber-bg); }
+  .diagram-node[data-kind="success"] .dn-code { color: var(--rk-green); background: var(--rk-green-bg); }
+  .dn-tags { display: inline-flex; gap: 3px; flex-wrap: nowrap; overflow: hidden; }
+  .dn-tags .badge { font-size: 9px; padding: 1px 6px; }
+  .dn-title { font-size: 12px; font-weight: 700; color: #111; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dn-meta { font-size: 10px; color: #999; margin-top: auto; }
+
+  .diagram-node.is-branch { padding: 6px 8px; border-left-width: 3px; border-radius: 9px; }
+  .diagram-node.is-branch .dn-title { font-size: 11px; font-weight: 600; color: #444; }
+  .diagram-node.is-branch .dn-code { font-size: 9px; padding: 0 5px; }
+
+  .flow-hint { margin-top: 10px; font-size: 11.5px; color: #999; display: flex; align-items: center; gap: 6px; }
+
+  /* ===== Painel de detalhes ===== */
+  .detail-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .flow-code {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: var(--red);
+    background: rgba(214, 0, 28, 0.08);
+    border-radius: 6px;
+    padding: 2px 8px;
+  }
+  .detail-top h2 { font-size: 18px; font-weight: 700; color: #111; }
+  .detail-crumb { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #999; margin-bottom: 8px; }
+  .detail-desc { font-size: 13.5px; color: #555; margin-top: 10px; line-height: 1.6; }
+  .detail-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .ref-chip { font-size: 11px; font-weight: 700; color: #555; background: #f0f0f0; border-radius: 999px; padding: 2px 9px; }
+  .detail-branches { margin-top: 16px; }
+  .detail-branches h3 { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #aaa; margin-bottom: 8px; }
+  .detail-branch {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    font-size: 12.5px;
+    color: #555;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #fafafa;
+    border: 1px solid transparent;
+    cursor: pointer;
+    margin-bottom: 6px;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .detail-branch:hover { background: rgba(214, 0, 28, 0.05); border-color: rgba(214, 0, 28, 0.2); }
+  .detail-branch[data-kind="error"] { background: #fff3f3; }
+  .detail-branch[data-kind="success"] { background: var(--rk-green-bg); }
+  .detail-branch-code {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #666;
+    background: #fff;
+    border: 1px solid var(--rk-line);
+    border-radius: 5px;
+    padding: 1px 6px;
+    flex: 0 0 auto;
+  }
+  .detail-branch[data-kind="error"] .detail-branch-code { color: #b42318; border-color: #f3c0c0; }
+  .detail-branch[data-kind="success"] .detail-branch-code { color: var(--rk-green); border-color: #bfe3c8; }
+  .flow-ret { color: var(--red); font-weight: 700; white-space: nowrap; }
+  .detail-branch-note { font-size: 12.5px; color: #666; background: #fafafa; border: 1px dashed var(--rk-line); border-radius: 8px; padding: 9px 12px; }
+
+  .detail-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rk-line); }
+  .nav-label { font-size: 12px; color: #888; font-weight: 600; }
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--red);
+    background: #fff;
+    border: 1.5px solid rgba(214, 0, 28, 0.3);
+    border-radius: 999px;
+    padding: 7px 14px;
+    cursor: pointer;
+  }
+  .nav-btn:hover:not(:disabled) { background: rgba(214, 0, 28, 0.08); }
+  .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .footer { text-align: center; padding: 10px 0 34px 0; font-size: 12px; color: #888; }
+
+  /* ===== Fluxograma completo (visão em cards) ===== */
+  .flow { display: flex; flex-direction: column; }
+  .flow-phase { position: relative; }
+  .flow-phase + .flow-phase { margin-top: 4px; }
+  .flow-phase-head { display: flex; align-items: center; gap: 9px; margin: 20px 0 8px 0; flex-wrap: wrap; }
+  .flow-phase:first-child .flow-phase-head { margin-top: 0; }
+  .flow-phase-num { width: 22px; height: 22px; border-radius: 50%; background: var(--red); color: #fff; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+  .flow-phase-head h3 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #333; }
+  .flow-node { position: relative; background: #fff; border: 1px solid var(--rk-line); border-left: 4px solid #cfd4da; border-radius: 10px; padding: 11px 14px; box-shadow: var(--rk-card-sm-shadow); }
+  .flow-node[data-kind="start"] { border-left-color: var(--red); }
+  .flow-node[data-kind="decision"] { border-left-color: var(--rk-amber); background: #fffdf7; }
+  .flow-node[data-kind="success"] { border-left-color: var(--rk-green); }
+  .flow-node[data-kind="error"] { border-left-color: #d92d20; background: #fff7f7; }
+  .flow-node[data-kind="end"] { border-left-color: #111; }
+  .flow-node-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .flow-node-top b { font-size: 13.5px; color: #111; }
+  .flow-node > p { font-size: 12.5px; color: #555; margin-top: 4px; line-height: 1.45; }
+  .flow-arrow { text-align: center; color: #c2c7cf; font-size: 15px; line-height: 1; margin: 3px 0; }
+  .flow-branches { margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--rk-line); display: flex; flex-direction: column; gap: 6px; }
+  .flow-branches::before { content: "Ramificações"; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #aaa; }
+  .flow-branch { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: #555; padding: 5px 8px; border-radius: 7px; background: #fafafa; }
+  .flow-branch[data-kind="error"] { background: #fff3f3; }
+  .flow-branch[data-kind="success"] { background: var(--rk-green-bg); }
+  .flow-branch-code { font-size: 10.5px; font-weight: 800; color: #666; background: #fff; border: 1px solid var(--rk-line); border-radius: 5px; padding: 1px 6px; flex: 0 0 auto; }
+  .flow-branch[data-kind="error"] .flow-branch-code { color: #b42318; border-color: #f3c0c0; }
+  .flow-branch[data-kind="success"] .flow-branch-code { color: var(--rk-green); border-color: #bfe3c8; }
+  .fb-method { margin-top: 16px; background: #fafafa; border: 1px solid var(--rk-line); border-radius: 8px; padding: 11px 14px; font-size: 12.5px; color: #555; line-height: 1.55; }
+  .fb-method b { color: #111; }
+  .flow .f-out { display: none !important; }
+  .flow.filtering .flow-arrow { display: none; }
+  .flow-node.ctx { outline: 1px dashed #d7dbe0; outline-offset: 2px; }
+  .full-empty { margin-top: 14px; padding: 18px; text-align: center; font-size: 12.5px; color: #888; border: 1px dashed var(--rk-line); border-radius: 10px; }
+
+  /* ===== Modo "apenas fluxograma" (visão completa em cards) ===== */
+  body.only-flow #fitBtn { display: none; }
+  .eyebrow-only, .lead-only { display: none; }
+  body.only-flow .eyebrow-normal, body.only-flow .lead-normal { display: none; }
+  body.only-flow .eyebrow-only { display: block; }
+  body.only-flow .lead-only { display: block; }
+
+  @media (max-width: 640px) {
+    .topbar { padding: 12px 16px; }
+    .page { padding: 16px 12px 48px 12px; }
+    h1 { font-size: 21px; }
+    .interactive-row { grid-template-columns: 1fr; }
+    .diagram-viewport { height: 62vh; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="topbar-strip"></div>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="sim-home" href="biometria-remake.html">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        Voltar ao Fluxo remodelado
+      </a>
+      <a class="sim-home ghost-btn" href="../index.html">Home</a>
+      <span class="scope">Biometria / Assinatura Digital</span>
+    </div>
+    <nav class="version-switch" aria-label="Navegação do módulo Biometria">
+      <a class="version-tag" href="biometria-atual.html">Fluxo atual</a>
+      <a class="version-tag" href="biometria-remake.html">Fluxo remodelado</a>
+      <span class="version-tag active">Fluxograma</span>
+      <a class="version-tag" href="pesquisa-satisfacao.html">Pesquisa de satisfação</a>
+    </nav>
+  </header>
+
+  <main class="page">
+
+    <!-- Cabeçalho + seletor do fluxo -->
+    <section class="card flow-hero">
+      <div class="hero-head">
+        <div>
+          <div class="eyebrow eyebrow-normal">Mapa visual interativo</div>
+          <div class="eyebrow eyebrow-only">Registro completo do fluxograma</div>
+        </div>
+        <p class="lead lead-normal">
+          Diagrama completo das telas e das <b>ramificações condicionais</b>. Clique em qualquer tela do diagrama para ver os detalhes abaixo.
+          Alterne entre o <b>fluxo atual</b> e o <b>fluxo remodelado</b>.
+        </p>
+        <p class="lead lead-only">
+          Use os filtros para destacar <b>decisões</b>, <b>erros/desvios</b> e <b>conclusões</b>.
+          Alterne entre o <b>fluxo atual</b> e o <b>fluxo remodelado</b>.
+        </p>
+      </div>
+      <div class="flow-toolbar">
+        <div class="seg" id="flowSeg">
+          <button type="button" data-flow="atual">Fluxo atual</button>
+          <button type="button" data-flow="remodelado" class="sel">Fluxo remodelado</button>
+        </div>
+        <div class="sec-actions">
+          <div class="flow-legend" id="flowLegend" aria-label="Legenda e filtros do fluxograma">
+            <span class="lg-static"><i class="lg-step"></i> Etapa</span>
+            <span class="lg-label">Filtros:</span>
+            <button type="button" class="lg-btn off" data-filter="decision" aria-pressed="false"><i class="lg-decision"></i> Decisão</button>
+            <button type="button" class="lg-btn off" data-filter="error" aria-pressed="false"><i class="lg-error"></i> Erro / desvio</button>
+            <button type="button" class="lg-btn off" data-filter="success" aria-pressed="false"><i class="lg-success"></i> Conclusão</button>
+          </div>
+          <button type="button" class="btn-pill" id="onlyBtn" aria-pressed="false" title="Ver o fluxograma completo em cards">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/></svg>
+            <span id="onlyLabel">Ver apenas o fluxograma</span>
+          </button>
+          <button type="button" class="btn-pill" id="fitBtn" aria-pressed="false" title="Visualização completa: diagrama em largura total"><span id="fitLabel">Visualização completa</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Diagrama + detalhes (lado a lado por padrão) -->
+    <div class="interactive-row" id="interactiveRow">
+    <section class="card diagram-card" id="diagramCard">
+      <div class="sec-head diagram-head">
+        <h2>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#D6001C" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4M6.5 10v4M17.5 10v4M10 17.5h4"/></svg>
+          Diagrama do fluxo
+        </h2>
+        <div class="sec-actions">
+          <div class="zoom-ctrl" aria-label="Zoom do diagrama">
+            <button type="button" id="zoomOut" aria-label="Diminuir zoom">−</button>
+            <span class="z-label" id="zoomLabel">100%</span>
+            <button type="button" id="zoomIn" aria-label="Aumentar zoom">+</button>
+          </div>
+        </div>
+        <div class="sec-sub" id="flowSubtitle"></div>
+      </div>
+
+      <div class="diagram-viewport" id="viewport">
+        <div class="diagram-canvas" id="canvas">
+          <svg class="diagram-links" id="links"></svg>
+          <div class="diagram-nodes" id="nodesLayer"></div>
+        </div>
+      </div>
+      <div class="flow-hint">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        Arraste o diagrama para navegar. Clique em uma tela para sincronizar os detalhes. Use ← / → para navegar e Esc para sair do modo fluxograma.
+      </div>
+    </section>
+
+    <!-- Detalhes da tela selecionada -->
+    <section class="card detail-card" id="detailCard">
+      <div class="sec-head">
+        <h2>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D6001C" stroke-width="2"><path d="M4 4h16v12H5.2L4 17.2z"/></svg>
+          Detalhes da tela
+        </h2>
+        <span class="sec-sub">Sincronizado com a tela selecionada no diagrama</span>
+      </div>
+
+      <div class="detail-body" id="detailBody">
+      <div class="detail-crumb" id="detailCrumb"></div>
+      <div class="detail-top">
+        <span class="flow-code" id="detailCode">—</span>
+        <h2 id="detailTitle"></h2>
+        <span class="badge gray" id="detailKind">Etapa</span>
+        <span class="ref-chip" id="detailRef" hidden></span>
+      </div>
+      <div class="detail-tags" id="detailTags"></div>
+      <p class="detail-desc" id="detailDesc"></p>
+      <div class="detail-branches" id="detailBranches"></div>
+      </div>
+
+      <div class="detail-nav">
+        <button type="button" class="nav-btn" id="prevBtn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          Anterior
+        </button>
+        <span class="nav-label" id="navLabel"></span>
+        <button type="button" class="nav-btn" id="nextBtn">
+          Próxima
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+    </section>
+    </div>
+
+    <!-- Fluxograma completo (visão em cards, modo "apenas fluxograma") -->
+    <section class="card" id="fullCard" hidden>
+      <div class="sec-head">
+        <div>
+          <h2>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#D6001C" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            Fluxograma completo
+          </h2>
+          <div class="sec-sub" id="fullSubtitle"></div>
+        </div>
+      </div>
+      <div class="flow" id="fullRoot"></div>
+      <div class="full-empty" id="fullEmpty" hidden>Nenhuma categoria selecionada. Ative uma legenda para exibir as informações.</div>
+      <div class="fb-method" id="fullNote"></div>
+    </section>
+
+  </main>
+
+  <div class="footer">Processos e desenvolvimento de propostas: Thiago Rojas - DNGX Consultoria &amp; Sistemas® - 2026.</div>
+
+  <script>
+    // Fluxograma interativo do módulo Biometria / Assinatura Digital.
+    // Conteúdo fiel ao mapa de telas e às regras de negócio (REGRAS.md).
+    var FLUXOS = {
+      atual: {
+        label: "Fluxo atual",
+        sub: "Réplica fiel do processo em produção, com as ramificações condicionais de erro e de retorno.",
+        note: "<b>Como ler.</b> Cada cartão é uma tela. As ramificações (erro, desvio ou conclusão) aparecem em blocos abaixo da tela de origem; as setas indicam a sequência principal. Os códigos seguem o mapa de telas e as regras estão em REGRAS.md.",
+        fases: [
+          {
+            titulo: "Entrada e lista de assinantes",
+            nodes: [
+              {
+                code: "000", title: "Identificação por token", kind: "start", ref: "R01",
+                desc: "Campo de token de 6 dígitos e botão CONTINUAR. Só no envio remoto (SMS, e-mail ou WhatsApp).",
+                tags: ["Remoto"],
+                branches: [
+                  { code: "000-1", title: "Código incorreto", kind: "error", ret: "volta à 000" },
+                  { code: "000-2", title: "Token com menos de 6 dígitos", kind: "error", ret: "volta à 000" },
+                  { code: "000-V", title: "Vídeo tutorial pelo \"CLIQUE AQUI E CONFIRA\"", kind: "branch", ret: "Entendi → 000" }
+                ]
+              },
+              {
+                code: "001", title: "Assinantes Concessionária", ref: "R03 / R04",
+                desc: "Tabela NOME / CPF-CNPJ com link \"Assinar\" por parte e botão \"Atualizar Lista\". Só no presencial (QR Code).",
+                tags: ["Presencial"],
+                branches: [
+                  { code: "001-1", title: "Parte ainda não sincronizada → \"Aguarde\"", kind: "branch" },
+                  { code: "001-2", title: "Parte liberada → \"Assinar\"", kind: "success" }
+                ]
+              }
+            ]
+          },
+          {
+            titulo: "Biometria facial",
+            nodes: [
+              { code: "002", title: "Captura da Foto (consentimento)", desc: "Termo de autorização da imagem facial, switch \"Li e aceito os termos\" e CONTINUAR." },
+              { code: "003", title: "Dicas importantes para a Captura da Selfie", desc: "Modal com 5 dicas (câmera autorizada, na altura dos olhos, local iluminado, sem acessórios, sem careta)." },
+              {
+                code: "004", title: "Captura facial (liveness)", desc: "2 capturas seguidas: a 1ª normal e a 2ª com o rosto mais próximo.", ref: "R10",
+                branches: [{ code: "004-1", title: "Falha na captura facial", kind: "error", ret: "Tentar novamente → 003" }]
+              },
+              { code: "005", title: "Processando", desc: "Spinner vermelho e \"Aguarde um instante...\"." }
+            ]
+          },
+          {
+            titulo: "Documento de identificação",
+            nodes: [
+              { code: "006", title: "Escolha da forma de captura", kind: "decision", ref: "R07", desc: "Documentos Digitais (CNH Digital) ou Documentos Físicos (RG, CNH, DNI, RNE e CIN)." },
+              {
+                code: "006-1", title: "CNH Digital: instruções e envio", ref: "R07",
+                desc: "Passo a passo e envio de um arquivo PDF original único, até 4 MB.",
+                branches: [
+                  { code: "006-3", title: "Arquivo com páginas além do permitido", kind: "error" },
+                  { code: "006-4", title: "Arquivo maior que 4 MB", kind: "error" },
+                  { code: "006-5", title: "Arquivo não é uma CNH Digital", kind: "error" }
+                ]
+              },
+              { code: "007", title: "Documento físico: instruções", ref: "R11", desc: "4 dicas de captura. Sem aviso da ordem obrigatória frente → verso." },
+              { code: "008", title: "Captura da frente", ref: "R07", desc: "Câmera com moldura verde, \"Tente não se mexer\" e contagem regressiva (automática)." },
+              {
+                code: "009", title: "Revisão da frente", ref: "R07", desc: "Botões \"Avançar\" e \"Substituir Imagem\".",
+                branches: [{ code: "009-1", title: "Falha na validação da imagem", kind: "error", ret: "Tentar novamente" }]
+              },
+              { code: "010", title: "Captura do verso", ref: "R07 / R11", desc: "Enquadre na vertical, moldura verde e miniatura da frente. Captura automática." },
+              {
+                code: "011", title: "Revisão do verso", ref: "R08 / R11", desc: "Botões \"Avançar\" e \"Substituir Imagem\".",
+                branches: [
+                  { code: "011-1", title: "Ordem invertida (verso antes da frente)", kind: "error", ret: "fluxo termina num aviso genérico" },
+                  { code: "009-2", title: "3ª falha somando frente e verso", kind: "error", ret: "assinatura cancelada" }
+                ]
+              }
+            ]
+          },
+          {
+            titulo: "Autorizações, termos e assinatura",
+            nodes: [
+              { code: "012", title: "Autorizações", ref: "R09", desc: "3 switches, nenhum obrigatório. \"Boleto por E-mail\" vem ligado por padrão." },
+              { code: "013", title: "Termos — documento 1 de 2", ref: "R09", desc: "PDF embutido da Proposta de Financiamento. Botões Anterior (desabilitado) e Próximo." },
+              { code: "014", title: "Termos — documento 2 de 2", ref: "R09", desc: "PDF do Orçamento CDC. Botões Anterior e Próximo." },
+              { code: "015", title: "Aceite e ASSINAR", ref: "R09", desc: "Só no fim dos 2 documentos aparecem o switch \"Li e aceito os termos\" e o botão ASSINAR." },
+              { code: "016", title: "Rubrica (opcional)", ref: "R05 / R09", desc: "Área de desenho, botão Limpar e ASSINAR. Pode seguir em branco.", tags: ["Presencial"] },
+              {
+                code: "016-1", title: "SPF: selfie e termo extras", ref: "R06", desc: "Dicas, nova captura facial, processamento, termo do Seguro Proteção Financeira e rubrica do SPF.", tags: ["SPF"],
+                branches: [{ code: "016-5", title: "Rubrica do SPF", kind: "branch", ret: "só no presencial" }]
+              }
+            ]
+          },
+          {
+            titulo: "Encerramento",
+            nodes: [
+              {
+                code: "017", title: "Obrigado! + avaliação", ref: "R02", desc: "Avaliação de 1 a 5 estrelas. Com 5★ segue direto; com até 4★ abre a sugestão de melhoria.",
+                branches: [{ code: "017-1", title: "Nota ≤ 4 → \"Sugerir melhorias\"", kind: "branch", ret: "017-2 → 017-3 → 017-4" }]
+              },
+              { code: "018", title: "Fim", kind: "end", ref: "R02", desc: "Presencial: \"Assinatura finalizada para todos os assinantes\". Remoto: aviso de sucesso e fecha sozinho." }
+            ]
+          }
+        ]
+      },
+      remodelado: {
+        label: "Fluxo remodelado",
+        sub: "Protótipo navegável com as melhorias de UX/UI aplicadas a cada etapa.",
+        note: "<b>Como ler.</b> Cada cartão é uma tela do protótipo navegável. As ramificações mostram caminhos alternativos (erro, desvio ou conclusão). As decisões de UX/UI estão em REGRAS.md (D01–D20) e os feedbacks em FEEDBACK.md.",
+        fases: [
+          {
+            titulo: "Entrada e boas-vindas",
+            nodes: [
+              {
+                code: "000", title: "Token: confirme que é você", kind: "start", ref: "D03",
+                desc: "Campo de 6 casas com teclado numérico e preenchimento automático do SMS. Reenviar liberado após 30 s.",
+                tags: ["Remoto"],
+                branches: [
+                  { code: "000-E", title: "Código errado: mostra quantas tentativas restam", kind: "error", ret: "volta à 000" },
+                  { code: "000-B", title: "Bloqueio de 5 minutos após 5 tentativas", kind: "error" },
+                  { code: "000-X", title: "Link expirado → \"Atualizar link\"", kind: "branch" },
+                  { code: "000-V", title: "Vídeo \"Como funciona\"", kind: "branch" }
+                ]
+              },
+              {
+                code: "001", title: "Assinaturas da proposta", ref: "D04",
+                desc: "Cards por parte com status (Pronto / Aguardando / Concluído), progresso no topo e atualização automática a cada 15 s.",
+                tags: ["Presencial"],
+                branches: [{ code: "001-C", title: "Todas as partes concluídas", kind: "success" }]
+              },
+              { code: "BV", title: "Boas-vindas", ref: "D05", desc: "Mostra quem está assinando, a proposta, as etapas com tempo estimado e o que ter em mãos." }
+            ]
+          },
+          {
+            titulo: "Selfie",
+            nodes: [
+              { code: "002", title: "Vamos tirar uma selfie", ref: "D06", desc: "Dicas em 4 cards, consentimento \"Autorizo\" obrigatório e termo completo numa folha." },
+              {
+                code: "002-P", title: "Permissão da câmera", ref: "D07", desc: "Pedido ao tocar em \"Abrir câmera\".",
+                branches: [{ code: "002-N", title: "Câmera bloqueada: como liberar e tentar de novo", kind: "error" }]
+              },
+              { code: "004", title: "Captura guiada", ref: "D07", desc: "2 capturas com orientação em tempo real (posicione, aproxime, fique parado) e guia por voz opcional." },
+              { code: "005", title: "Verificando sua selfie", ref: "D07", desc: "Diz quanto tempo leva e o que está sendo conferido." },
+              { code: "004-OK", title: "Selfie confirmada", kind: "success", ref: "D18", desc: "Confirma a captura e segue sozinha para a próxima etapa em 4 s." },
+              {
+                code: "004-1", title: "Falha com motivo e tentativas", kind: "error", ref: "D08", desc: "Motivo provável (pouca luz, fora da moldura, óculos, movimento), dicas e tentativas restantes.",
+                branches: [{ code: "004-2", title: "3ª falha: assinatura encerrada", kind: "error", ret: "novo QR Code ou novo acesso" }]
+              }
+            ]
+          },
+          {
+            titulo: "Documento de identificação",
+            nodes: [
+              { code: "006", title: "Qual documento você vai usar?", kind: "decision", ref: "D10", desc: "Dois cartões de escolha: Documento físico (frente e verso) ou CNH Digital (PDF do app)." },
+              { code: "007", title: "Fotografe a frente e depois o verso", ref: "D11", desc: "Ordem explícita no título e num desenho de 2 passos." },
+              {
+                code: "008", title: "Câmera da frente · 1 de 2", ref: "D11", desc: "Moldura que muda de cor, orientação em texto e captura automática com contagem.",
+                branches: [{ code: "008-L", title: "Verso mostrado primeiro: barrado na hora", kind: "error", ret: "vire e mostre a frente" }]
+              },
+              { code: "009", title: "Revisão da frente", ref: "D11", desc: "\"Usar esta foto\" ou \"Tirar outra\", com o que conferir." },
+              { code: "010", title: "Câmera do verso · 2 de 2", ref: "D11", desc: "Mesma captura guiada e automática da frente." },
+              {
+                code: "011", title: "Revisão do verso", ref: "D11", desc: "\"Usar esta foto\" ou \"Tirar outra\".",
+                branches: [{ code: "009-1", title: "Falha com motivo e tentativas restantes", kind: "error", ret: "volta ao lado que falhou" }]
+              },
+              {
+                code: "006-1", title: "CNH Digital: regras e exportação", ref: "D12",
+                desc: "Passo a passo para exportar o PDF e as regras (PDF original, só a CNH, até 4 MB) antes de escolher.",
+                branches: [
+                  { code: "006-3", title: "PDF com várias páginas", kind: "error" },
+                  { code: "006-4", title: "Arquivo acima de 4 MB", kind: "error" },
+                  { code: "006-5", title: "Arquivo não é uma CNH", kind: "error" },
+                  { code: "006-OK", title: "Arquivo certo", kind: "success" }
+                ]
+              },
+              { code: "DOC-V", title: "Conferindo seu documento", ref: "D12", desc: "Tempo estimado e o que está sendo conferido, incluindo a comparação com a selfie." },
+              { code: "DOC-OK", title: "Documento confirmado", kind: "success", ref: "D18", desc: "Segue sozinho para a próxima etapa em 4 s." }
+            ]
+          },
+          {
+            titulo: "Autorizações, contrato e seguro",
+            nodes: [
+              { code: "012", title: "Como prefere receber as informações?", ref: "D13", desc: "Cada autorização vira um cartão com chave grande. Nenhuma é obrigatória." },
+              { code: "013", title: "Contrato: Proposta de financiamento", ref: "D02 / D14", desc: "Texto legível, resumo dos valores no topo, A−/A+ e aceite liberado ao fim da rolagem." },
+              { code: "013-L", title: "Proposta lida até o fim", kind: "success", ref: "D14", desc: "Botão \"Aceito\" liberado." },
+              { code: "014", title: "Contrato: Orçamento CDC", ref: "D02 / D14", desc: "Segundo documento em texto, com o mesmo leitor." },
+              { code: "014-L", title: "Orçamento lido até o fim", kind: "success", ref: "D14", desc: "Botão \"Aceito\" liberado." },
+              { code: "016-4", title: "SPF: Seguro Proteção Financeira", kind: "decision", ref: "D16", desc: "3º documento, só para o proponente com SPF. Visual próprio e aceite específico.", tags: ["SPF"] },
+              { code: "016-4-L", title: "Seguro aceito", kind: "success", ref: "D16", desc: "Aceite afirmativo \"Li e concordo\" liberado ao fim da rolagem." },
+              { code: "015", title: "Tudo pronto para assinar", ref: "D15", desc: "Lista os documentos lidos e aceitos. Assinatura eletrônica sem rubrica." },
+              { code: "015-A", title: "Assinando…", ref: "D15", desc: "Processamento da assinatura." },
+              { code: "015-OK", title: "Contrato (e seguro) assinado", kind: "success", ref: "D15 / D18", desc: "Confirmação com a próxima etapa: SPF ou avaliação." }
+            ]
+          },
+          {
+            titulo: "Encerramento",
+            nodes: [
+              {
+                code: "017", title: "Assinatura concluída + avaliação", ref: "D17", desc: "Avaliação opcional com motivos na mesma tela e \"Baixar cópia do contrato\".",
+                branches: [
+                  { code: "017-1", title: "Até 4★: motivos em um toque + comentário opcional", kind: "branch" },
+                  { code: "017-4", title: "Avaliação enviada", kind: "success" },
+                  { code: "017-5", title: "5★: sem comentário", kind: "success" }
+                ]
+              },
+              { code: "018", title: "Tudo certo!", kind: "end", ref: "D17", desc: "Remoto: orienta que já pode fechar a página. Presencial: volta à lista de assinantes." }
+            ]
+          }
+        ]
+      }
+    };
+
+    var TAG_CLASS = { "Presencial": "blue", "Remoto": "gray", "SPF": "amber" };
+    var KIND_LABEL = { step: "Etapa", start: "Início", decision: "Decisão", success: "Conclusão", error: "Erro / desvio", end: "Fim", branch: "Ramificação" };
+
+    // Dimensões do diagrama (em px, antes do zoom).
+    var MAIN_W = 228, MAIN_H = 66, BRANCH_W = 200, BRANCH_H = 42;
+    var BRANCH_GAP = 30, BRANCH_V_GAP = 8, V_GAP = 28, COL_GAP = 86, PAD = 34, HEADER_H = 40;
+
+    var viewport = document.getElementById("viewport");
+    var canvas = document.getElementById("canvas");
+    var linksEl = document.getElementById("links");
+    var nodesLayer = document.getElementById("nodesLayer");
+
+    var state = { flow: "remodelado", selected: null, zoom: 0.9, stacked: false, zoomBeforeFit: 0.9, layout: null, navIdx: 0 };
+    var activeFilters = { decision: false, error: false, success: false };
+
+    function badgeClass(kind) {
+      if (kind === "success") return "green";
+      if (kind === "error") return "red";
+      if (kind === "decision") return "amber";
+      return "gray";
+    }
+
+    function buildLayout(key) {
+      var f = FLUXOS[key];
+      var colW = MAIN_W + BRANCH_GAP + BRANCH_W;
+      var y0 = HEADER_H + PAD;
+      var phases = [], nodes = [], branches = [], byId = {};
+
+      f.fases.forEach(function (fase, pi) {
+        var x = PAD + pi * (colW + COL_GAP);
+        var y = y0;
+        var phaseNodes = [];
+        fase.nodes.forEach(function (n, ni) {
+          var id = key + "-p" + pi + "-n" + ni;
+          var node = { id: id, src: n, phase: pi, phaseTitle: fase.titulo, index: ni, x: x, y: y, w: MAIN_W, h: MAIN_H, isBranch: false };
+          nodes.push(node); byId[id] = node; phaseNodes.push(node);
+
+          var bExtent = 0;
+          (n.branches || []).forEach(function (b, bi) {
+            var bid = id + "-b" + bi;
+            var by = y + bi * (BRANCH_H + BRANCH_V_GAP);
+            var bnode = { id: bid, src: b, parent: node, phase: pi, index: ni, x: x + MAIN_W + BRANCH_GAP, y: by, w: BRANCH_W, h: BRANCH_H, isBranch: true };
+            branches.push(bnode); byId[bid] = bnode;
+            bExtent = Math.max(bExtent, (bi + 1) * (BRANCH_H + BRANCH_V_GAP));
+          });
+
+          y += Math.max(MAIN_H, bExtent) + V_GAP;
+        });
+        phases.push({ index: pi, title: fase.titulo, x: x, y: y0, w: colW, nodes: phaseNodes });
+      });
+
+      var edges = [];
+      phases.forEach(function (ph, pi) {
+        ph.nodes.forEach(function (node, i) {
+          if (i < ph.nodes.length - 1) edges.push({ from: node.id, to: ph.nodes[i + 1].id, type: "spine" });
+        });
+        if (pi < phases.length - 1) {
+          edges.push({ from: ph.nodes[ph.nodes.length - 1].id, to: phases[pi + 1].nodes[0].id, type: "phase" });
+        }
+      });
+      branches.forEach(function (b) { edges.push({ from: b.parent.id, to: b.id, type: "branch" }); });
+
+      var width = PAD * 2 + phases.length * colW + (phases.length - 1) * COL_GAP;
+      var height = y0 + PAD;
+      nodes.concat(branches).forEach(function (n) { height = Math.max(height, n.y + n.h); });
+      height += PAD;
+
+      return { phases: phases, nodes: nodes, branches: branches, edges: edges, byId: byId, width: width, height: height };
+    }
+
+    function nodeHtml(n) {
+      var src = n.src;
+      var kind = src.kind || "step";
+      var tags = (src.tags || []).map(function (t) {
+        return '<span class="badge ' + (TAG_CLASS[t] || "red") + '">' + t + '</span>';
+      }).join("");
+      var meta = (!n.isBranch && src.branches && src.branches.length)
+        ? '<span class="dn-meta">' + src.branches.length + ' ramificação' + (src.branches.length > 1 ? 'ões' : '') + '</span>'
+        : '';
+      var cls = "diagram-node" + (n.isBranch ? " is-branch" : "") + (state.selected === n.id ? " sel" : "");
+      return '<button type="button" class="' + cls + '" data-kind="' + kind + '" data-id="' + n.id + '"' +
+        ' style="left:' + n.x + 'px;top:' + n.y + 'px;width:' + n.w + 'px;height:' + n.h + 'px" aria-label="' + src.code + ' — ' + src.title + '">' +
+        '<span class="dn-top"><span class="dn-code">' + src.code + '</span>' + (tags ? '<span class="dn-tags">' + tags + '</span>' : '') + '</span>' +
+        '<span class="dn-title">' + src.title + '</span>' + meta +
+        '</button>';
+    }
+
+    function edgePath(e, byId) {
+      var a = byId[e.from], b = byId[e.to];
+      if (!a || !b) return "";
+      if (e.type === "spine") {
+        var x1 = a.x + a.w / 2, y1 = a.y + a.h, x2 = b.x + b.w / 2, y2 = b.y;
+        return "M" + x1 + "," + y1 + " L" + x2 + "," + y2;
+      }
+      if (e.type === "phase") {
+        var px = a.x + a.w / 2, py = a.y + a.h;
+        var busY = py + 20;
+        var portX = b.x - 16;
+        var portY = b.y + b.h / 2;
+        return "M" + px + "," + py + " V" + busY + " H" + portX + " V" + portY + " H" + b.x;
+      }
+      var sx = a.x + a.w, sy = a.y + a.h / 2, ex = b.x, ey = b.y + b.h / 2;
+      var dx = Math.max(20, (ex - sx) / 2);
+      return "M" + sx + "," + sy + " C" + (sx + dx) + "," + sy + " " + (ex - dx) + "," + ey + " " + ex + "," + ey;
+    }
+
+    function edgesSvg(edges, byId) {
+      return edges.map(function (e) {
+        return '<path class="edge" data-from="' + e.from + '" data-to="' + e.to + '" d="' + edgePath(e, byId) + '"/>';
+      }).join("");
+    }
+
+    function applyZoom() {
+      canvas.style.zoom = state.zoom;
+      document.getElementById("zoomLabel").textContent = Math.round(state.zoom * 100) + "%";
+    }
+
+    function fit() {
+      var L = state.layout;
+      if (!L) return;
+      var avail = viewport.clientWidth - 40;
+      state.zoom = Math.max(0.35, Math.min(1, avail / L.width));
+      applyZoom();
+    }
+
+    function renderDiagram() {
+      var L = state.layout = buildLayout(state.flow);
+      var f = FLUXOS[state.flow];
+
+      var labels = L.phases.map(function (ph) {
+        return '<div class="phase-label" style="left:' + ph.x + 'px;top:12px;width:' + ph.w + 'px">' + (ph.index + 1) + '. ' + ph.title + '</div>';
+      }).join("");
+
+      nodesLayer.innerHTML = labels + L.nodes.map(nodeHtml).join("") + L.branches.map(nodeHtml).join("");
+
+      linksEl.setAttribute("width", L.width);
+      linksEl.setAttribute("height", L.height);
+      linksEl.innerHTML = edgesSvg(L.edges, L.byId);
+
+      canvas.style.width = L.width + "px";
+      canvas.style.height = L.height + "px";
+
+      document.getElementById("flowSubtitle").textContent = f.label + " · " + f.sub;
+
+      // Mantém a seleção se existir neste fluxo; senão, começa na primeira tela.
+      var startId = (state.selected && L.byId[state.selected]) ? state.selected : L.nodes[0].id;
+      selectNode(startId, false);
+      if (state.stacked) fit(); else applyZoom();
+    }
+
+    function filterCat(kind) {
+      if (kind === "decision") return "decision";
+      if (kind === "error") return "error";
+      if (kind === "success" || kind === "end") return "success";
+      if (kind === "branch") return "error";
+      return "step";
+    }
+
+    function resetFilters() {
+      activeFilters.decision = false;
+      activeFilters.error = false;
+      activeFilters.success = false;
+      document.querySelectorAll("#flowLegend .lg-btn").forEach(function (b) {
+        b.classList.remove("on");
+        b.classList.add("off");
+        b.setAttribute("aria-pressed", "false");
+      });
+    }
+
+    function applyFullFilters() {
+      var root = document.getElementById("fullRoot");
+      var anyOn = activeFilters.decision || activeFilters.error || activeFilters.success;
+
+      root.querySelectorAll(".flow-node").forEach(function (card) {
+        var ownOn = !!activeFilters[card.getAttribute("data-filter")];
+        var hasBranchOn = false;
+        card.querySelectorAll(".flow-branch").forEach(function (b) {
+          var on = !anyOn || !!activeFilters[b.getAttribute("data-filter")];
+          b.classList.toggle("f-out", !on);
+          if (on) hasBranchOn = true;
+        });
+        var show = !anyOn || ownOn || hasBranchOn;
+        card.classList.toggle("f-out", !show);
+        card.classList.toggle("ctx", anyOn && show && !ownOn);
+        var wrap = card.querySelector(".flow-branches");
+        if (wrap) {
+          var visible = wrap.querySelectorAll(".flow-branch:not(.f-out)").length;
+          wrap.classList.toggle("f-out", visible === 0);
+        }
+      });
+
+      root.querySelectorAll(".flow-phase").forEach(function (ph) {
+        var has = ph.querySelectorAll(".flow-node:not(.f-out)").length > 0;
+        ph.classList.toggle("f-out", !has);
+      });
+
+      root.classList.toggle("filtering", anyOn);
+      var hasVisible = root.querySelector(".flow-node:not(.f-out)") !== null;
+      document.getElementById("fullEmpty").hidden = hasVisible || !anyOn;
+    }
+
+    // Visão completa em cards: todas as telas, descrições e ramificações.
+    function renderFull(key) {
+      var f = FLUXOS[key];
+      var html = f.fases.map(function (fase, fi) {
+        var nodes = fase.nodes.map(function (n, ni) {
+          var kind = n.kind || "step";
+          var tags = (n.tags || []).map(function (t) {
+            return '<span class="badge ' + (TAG_CLASS[t] || "red") + '">' + t + '</span>';
+          }).join("");
+
+          var branches = "";
+          if (n.branches && n.branches.length) {
+            branches = '<div class="flow-branches">' + n.branches.map(function (b) {
+              var bkind = b.kind || "branch";
+              return '<div class="flow-branch" data-kind="' + bkind + '" data-filter="' + filterCat(bkind) + '">' +
+                '<span class="flow-branch-code">' + b.code + '</span>' +
+                '<span>' + b.title + (b.ret ? ' <span class="flow-ret">↩ ' + b.ret + '</span>' : '') + '</span>' +
+                '</div>';
+            }).join("") + '</div>';
+          }
+
+          return '<div class="flow-node" data-kind="' + kind + '" data-filter="' + filterCat(kind) + '">' +
+            '<div class="flow-node-top"><span class="flow-code">' + n.code + '</span><b>' + n.title + '</b>' + tags + '</div>' +
+            (n.desc ? '<p>' + n.desc + '</p>' : '') + branches +
+            '</div>' +
+            (ni < fase.nodes.length - 1 ? '<div class="flow-arrow">↓</div>' : '');
+        }).join("");
+
+        return '<section class="flow-phase">' +
+          '<div class="flow-phase-head"><span class="flow-phase-num">' + (fi + 1) + '</span><h3>' + fase.titulo + '</h3></div>' +
+          nodes + '</section>';
+      }).join("");
+
+      document.getElementById("fullRoot").innerHTML = html;
+      document.getElementById("fullSubtitle").textContent = f.label + " · " + f.sub;
+      document.getElementById("fullNote").innerHTML = f.note || "";
+      applyFullFilters();
+    }
+
+    function updateEdges() {
+      var sel = state.selected;
+      linksEl.querySelectorAll("path.edge").forEach(function (p) {
+        var on = !!sel && (p.getAttribute("data-from") === sel || p.getAttribute("data-to") === sel);
+        p.classList.toggle("hl", on);
+      });
+    }
+
+    function ensureVisible(n) {
+      var z = state.zoom;
+      var left = n.x * z, top = n.y * z, right = (n.x + n.w) * z, bottom = (n.y + n.h) * z;
+      var vw = viewport.clientWidth, vh = viewport.clientHeight;
+      if (left < viewport.scrollLeft + 24) viewport.scrollLeft = Math.max(0, left - 48);
+      else if (right > viewport.scrollLeft + vw - 24) viewport.scrollLeft = right - vw + 48;
+      if (top < viewport.scrollTop + 24) viewport.scrollTop = Math.max(0, top - 48);
+      else if (bottom > viewport.scrollTop + vh - 24) viewport.scrollTop = bottom - vh + 48;
+    }
+
+    function selectNode(id, scroll) {
+      var L = state.layout;
+      var n = L.byId[id];
+      if (!n) return;
+      state.selected = id;
+
+      nodesLayer.querySelectorAll(".diagram-node").forEach(function (el) {
+        el.classList.toggle("sel", el.getAttribute("data-id") === id);
+      });
+      updateEdges();
+      renderDetail(n);
+      if (scroll) ensureVisible(n);
+    }
+
+    function renderDetail(n) {
+      var src = n.src;
+      var kind = src.kind || "step";
+      var L = state.layout;
+
+      document.getElementById("detailCrumb").textContent = "Fase " + (n.phase + 1) + " · " + n.phaseTitle;
+      document.getElementById("detailCode").textContent = src.code;
+      document.getElementById("detailTitle").textContent = src.title;
+
+      var kindEl = document.getElementById("detailKind");
+      kindEl.className = "badge " + badgeClass(kind);
+      kindEl.textContent = KIND_LABEL[kind] || "Etapa";
+
+      var refEl = document.getElementById("detailRef");
+      if (src.ref) { refEl.hidden = false; refEl.textContent = "Ref. " + src.ref; }
+      else { refEl.hidden = true; }
+
+      document.getElementById("detailTags").innerHTML = (src.tags || []).map(function (t) {
+        return '<span class="badge ' + (TAG_CLASS[t] || "red") + '">' + t + '</span>';
+      }).join("");
+
+      document.getElementById("detailDesc").textContent = src.desc || "";
+
+      var bEl = document.getElementById("detailBranches");
+      if (n.isBranch) {
+        bEl.innerHTML = '<div class="detail-branch-note">Ramificação de <b>' + n.parent.src.code + " · " + n.parent.src.title + '</b>' +
+          (src.ret ? ' · <span class="flow-ret">↩ ' + src.ret + '</span>' : '') + '</div>';
+      } else if (src.branches && src.branches.length) {
+        bEl.innerHTML = '<h3>Ramificações</h3>' + src.branches.map(function (b, i) {
+          var bid = n.id + "-b" + i;
+          return '<button type="button" class="detail-branch" data-kind="' + (b.kind || "branch") + '" data-id="' + bid + '">' +
+            '<span class="detail-branch-code">' + b.code + '</span>' +
+            '<span>' + b.title + (b.ret ? ' <span class="flow-ret">↩ ' + b.ret + '</span>' : '') + '</span>' +
+            '</button>';
+        }).join("");
+      } else {
+        bEl.innerHTML = "";
+      }
+
+      var anchorId = n.isBranch ? n.parent.id : n.id;
+      var idx = L.nodes.findIndex(function (x) { return x.id === anchorId; });
+      state.navIdx = idx;
+      document.getElementById("navLabel").textContent = (idx + 1) + " de " + L.nodes.length;
+      document.getElementById("prevBtn").disabled = idx <= 0;
+      document.getElementById("nextBtn").disabled = idx >= L.nodes.length - 1;
+    }
+
+    // ----- Arrastar (pan) o diagrama cortado -----
+    var pan = { active: false, moved: false, startX: 0, startY: 0, left: 0, top: 0 };
+    var suppressClick = false;
+
+    viewport.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "touch" || e.button !== 0) return;
+      suppressClick = false;
+      pan.active = true;
+      pan.moved = false;
+      pan.startX = e.clientX;
+      pan.startY = e.clientY;
+      pan.left = viewport.scrollLeft;
+      pan.top = viewport.scrollTop;
+      viewport.classList.add("grabbing");
+    });
+
+    window.addEventListener("pointermove", function (e) {
+      if (!pan.active) return;
+      var dx = e.clientX - pan.startX, dy = e.clientY - pan.startY;
+      if (!pan.moved && (Math.abs(dx) > 4 || Math.abs(dy) > 4)) pan.moved = true;
+      if (!pan.moved) return;
+      viewport.scrollLeft = pan.left - dx;
+      viewport.scrollTop = pan.top - dy;
+      e.preventDefault();
+    });
+
+    window.addEventListener("pointerup", function () {
+      if (!pan.active) return;
+      pan.active = false;
+      viewport.classList.remove("grabbing");
+      if (pan.moved) suppressClick = true;
+    });
+
+    window.addEventListener("pointercancel", function () {
+      pan.active = false;
+      viewport.classList.remove("grabbing");
+    });
+
+    // ----- Eventos -----
+
+    document.getElementById("flowSeg").addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-flow]");
+      if (!btn) return;
+      this.querySelectorAll("button").forEach(function (b) { b.classList.remove("sel"); });
+      btn.classList.add("sel");
+      state.flow = btn.dataset.flow;
+      state.selected = null;
+      if (document.body.classList.contains("only-flow")) {
+        renderFull(state.flow);
+      } else {
+        renderDiagram();
+      }
+    });
+
+    document.getElementById("flowLegend").addEventListener("click", function (e) {
+      var btn = e.target.closest(".lg-btn");
+      if (!btn) return;
+      if (!document.body.classList.contains("only-flow")) return;
+      var key = btn.getAttribute("data-filter");
+      if (!(key in activeFilters)) return;
+      activeFilters[key] = !activeFilters[key];
+      btn.classList.toggle("on", activeFilters[key]);
+      btn.classList.toggle("off", !activeFilters[key]);
+      btn.setAttribute("aria-pressed", activeFilters[key] ? "true" : "false");
+      applyFullFilters();
+    });
+
+    nodesLayer.addEventListener("click", function (e) {
+      if (suppressClick) { suppressClick = false; return; }
+      var el = e.target.closest(".diagram-node");
+      if (!el) return;
+      selectNode(el.getAttribute("data-id"), true);
+      // No modo normal, garante que o painel de detalhes (abaixo) apareça.
+      if (!document.body.classList.contains("only-flow")) {
+        var dc = document.getElementById("detailCard");
+        var r = dc.getBoundingClientRect();
+        if (r.top >= window.innerHeight - 90) {
+          dc.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
+    });
+
+    document.getElementById("detailBranches").addEventListener("click", function (e) {
+      var el = e.target.closest(".detail-branch");
+      if (!el) return;
+      selectNode(el.getAttribute("data-id"), true);
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", function () {
+      var L = state.layout;
+      if (state.navIdx > 0) selectNode(L.nodes[state.navIdx - 1].id, true);
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", function () {
+      var L = state.layout;
+      if (state.navIdx < L.nodes.length - 1) selectNode(L.nodes[state.navIdx + 1].id, true);
+    });
+
+    document.getElementById("zoomIn").addEventListener("click", function () {
+      state.zoom = Math.min(1.5, Math.round((state.zoom + 0.1) * 10) / 10); applyZoom();
+    });
+    document.getElementById("zoomOut").addEventListener("click", function () {
+      state.zoom = Math.max(0.35, Math.round((state.zoom - 0.1) * 10) / 10); applyZoom();
+    });
+    document.getElementById("fitBtn").addEventListener("click", function () {
+      var row = document.getElementById("interactiveRow");
+      var stacked = !state.stacked;
+      state.stacked = stacked;
+      row.classList.toggle("stacked", stacked);
+      this.classList.toggle("on", stacked);
+      this.setAttribute("aria-pressed", stacked ? "true" : "false");
+      document.getElementById("fitLabel").textContent = stacked ? "Visualização Dividida" : "Visualização completa";
+      this.title = stacked ? "Visualização dividida: diagrama e detalhes lado a lado" : "Visualização completa: diagrama em largura total";
+      if (stacked) {
+        state.zoomBeforeFit = state.zoom;
+        fit();
+      } else {
+        state.zoom = state.zoomBeforeFit || 0.9;
+        applyZoom();
+      }
+      if (state.layout && state.selected && state.layout.byId[state.selected]) {
+        ensureVisible(state.layout.byId[state.selected]);
+      }
+    });
+
+    document.getElementById("onlyBtn").addEventListener("click", function () {
+      var on = document.body.classList.toggle("only-flow");
+      this.classList.toggle("on", on);
+      this.setAttribute("aria-pressed", on ? "true" : "false");
+      document.getElementById("onlyLabel").textContent = on ? "Voltar ao diagrama interativo" : "Ver apenas o fluxograma";
+      document.getElementById("interactiveRow").hidden = on;
+      document.getElementById("diagramCard").hidden = on;
+      document.getElementById("detailCard").hidden = on;
+      document.getElementById("fullCard").hidden = !on;
+      if (on) {
+        resetFilters();
+        renderFull(state.flow);
+      } else {
+        renderDiagram();
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && document.body.classList.contains("only-flow")) {
+        document.getElementById("onlyBtn").click();
+        return;
+      }
+      if (document.body.classList.contains("only-flow")) return;
+      var tag = (e.target.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (e.key === "ArrowRight") { e.preventDefault(); document.getElementById("nextBtn").click(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); document.getElementById("prevBtn").click(); }
+    });
+
+    window.addEventListener("resize", function () {
+      // No layout empilhado, reajusta o diagrama à largura. Lado a lado, mantém o zoom.
+      if (state.stacked && !document.body.classList.contains("only-flow")) fit();
+    });
+
+    renderDiagram();
+  </script>
+
+</body>
+</html>
