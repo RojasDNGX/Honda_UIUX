@@ -255,6 +255,16 @@
   .diagram-head h2 { grid-column: 1; grid-row: 1; }
   .diagram-head .sec-actions { grid-column: 2; grid-row: 1; justify-self: end; }
   .diagram-head .sec-sub { grid-column: 1 / -1; grid-row: 2; }
+  .full-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 2px;
+  }
+  .full-head h2 { grid-column: 1; grid-row: 1; }
+  .full-head .sec-actions { grid-column: 2; grid-row: 1; justify-self: end; }
+  .full-head .sec-sub { grid-column: 1 / -1; grid-row: 2; }
 
   /* ===== Badges / pílulas ===== */
   .badge {
@@ -303,6 +313,94 @@
   .zoom-ctrl button:hover { background: rgba(214, 0, 28, 0.08); }
   .zoom-ctrl .z-label { display: inline-flex; align-items: center; justify-content: center; min-width: 50px; font-size: 11.5px; font-weight: 700; color: #333; border-left: 1px solid rgba(214,0,28,0.18); border-right: 1px solid rgba(214,0,28,0.18); }
 
+  /* ===== Download do diagrama (JPEG / PDF) ===== */
+  .dl-ctrl { position: relative; display: inline-flex; }
+  .dl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 32px;
+    padding: 0;
+    border: 1.5px solid rgba(214, 0, 28, 0.3);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--red);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .dl-btn:hover { background: rgba(214, 0, 28, 0.08); }
+  .dl-btn[aria-expanded="true"] { background: var(--red); border-color: var(--red); color: #fff; }
+  .dl-btn:disabled { cursor: progress; opacity: 0.7; }
+  .dl-btn svg { width: 15px; height: 15px; }
+  .dl-btn.loading svg { display: none; }
+  .dl-btn.loading::after {
+    content: "";
+    width: 13px;
+    height: 13px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: dlspin 0.7s linear infinite;
+  }
+  @keyframes dlspin { to { transform: rotate(360deg); } }
+  .dl-menu {
+    position: absolute;
+    top: calc(100% + 7px);
+    right: 0;
+    z-index: 25;
+    min-width: 176px;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: #fff;
+    border: 1px solid var(--rk-line);
+    border-radius: 10px;
+    box-shadow: var(--rk-card-shadow);
+  }
+  .dl-menu[hidden] { display: none !important; }
+  .dl-menu button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #222;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+  .dl-menu button:hover { background: rgba(214, 0, 28, 0.07); color: var(--red); }
+  .dl-menu small { font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: #9a9a9a; }
+  .dl-menu button:hover small { color: inherit; opacity: 0.75; }
+  .dl-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 26px;
+    z-index: 200;
+    transform: translate(-50%, 12px);
+    max-width: min(92vw, 460px);
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .dl-toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .dl-toast.error { background: #b42318; }
+
   /* ===== Diagrama ===== */
   .diagram-viewport {
     position: relative;
@@ -314,6 +412,9 @@
     cursor: grab;
     user-select: none;
     -webkit-user-select: none;
+    /* Barras de rolagem ocultas: a navegação é feita arrastando o diagrama. */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     border: 1px solid var(--rk-line);
     border-radius: 12px;
     background:
@@ -328,6 +429,33 @@
   .diagram-links path.hl { stroke: var(--red); stroke-width: 2.6; }
   .diagram-nodes { position: absolute; inset: 0; }
   .diagram-viewport.grabbing { cursor: grabbing; }
+  .diagram-viewport::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+  /* Overlay enquanto o arquivo do diagrama é gerado. */
+  .diagram-card { position: relative; }
+  .diagram-loading {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-radius: 12px;
+    background: rgba(250, 250, 251, 0.94);
+    color: #333;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .diagram-loading[hidden] { display: none !important; }
+  .diagram-loading-spin {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--red);
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: dlspin 0.7s linear infinite;
+  }
 
   .phase-label {
     position: absolute;
@@ -559,8 +687,8 @@
       </div>
       <div class="flow-toolbar">
         <div class="seg" id="flowSeg">
-          <button type="button" data-flow="atual">Fluxo atual</button>
-          <button type="button" data-flow="remodelado" class="sel">Fluxo remodelado</button>
+          <button type="button" data-flow="atual" class="sel">Fluxo atual</button>
+          <button type="button" data-flow="remodelado">Fluxo remodelado</button>
         </div>
         <div class="sec-actions">
           <div class="flow-legend" id="flowLegend" aria-label="Legenda e filtros do fluxograma">
@@ -593,6 +721,15 @@
             <span class="z-label" id="zoomLabel">100%</span>
             <button type="button" id="zoomIn" aria-label="Aumentar zoom">+</button>
           </div>
+          <div class="dl-ctrl" id="dlCtrl">
+            <button type="button" class="dl-btn" id="dlBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="dlMenu" title="Baixar diagrama em JPEG ou PDF" aria-label="Baixar diagrama em JPEG ou PDF">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
+            </button>
+            <div class="dl-menu" id="dlMenu" role="menu" aria-label="Formato do download" hidden>
+              <button type="button" role="menuitem" data-format="jpeg"><span>JPEG</span><small>imagem</small></button>
+              <button type="button" role="menuitem" data-format="pdf"><span>PDF</span><small>documento</small></button>
+            </div>
+          </div>
         </div>
         <div class="sec-sub" id="flowSubtitle"></div>
       </div>
@@ -602,6 +739,10 @@
           <svg class="diagram-links" id="links"></svg>
           <div class="diagram-nodes" id="nodesLayer"></div>
         </div>
+      </div>
+      <div class="diagram-loading" id="diagramLoading" hidden role="status" aria-live="polite">
+        <span class="diagram-loading-spin" aria-hidden="true"></span>
+        <span>Gerando arquivo…</span>
       </div>
       <div class="flow-hint">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
@@ -648,14 +789,17 @@
 
     <!-- Fluxograma completo (visão em cards, modo "apenas fluxograma") -->
     <section class="card" id="fullCard" hidden>
-      <div class="sec-head">
-        <div>
-          <h2>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#D6001C" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-            Fluxograma completo
-          </h2>
-          <div class="sec-sub" id="fullSubtitle"></div>
+      <div class="sec-head full-head">
+        <h2>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#D6001C" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          Fluxograma completo
+        </h2>
+        <div class="sec-actions">
+          <button type="button" class="dl-btn" id="fullDlBtn" title="Baixar fluxograma completo em PDF" aria-label="Baixar fluxograma completo em PDF">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
+          </button>
         </div>
+        <div class="sec-sub" id="fullSubtitle"></div>
       </div>
       <div class="flow" id="fullRoot"></div>
       <div class="full-empty" id="fullEmpty" hidden>Nenhuma categoria selecionada. Ative uma legenda para exibir as informações.</div>
@@ -665,7 +809,9 @@
   </main>
 
   <div class="footer">Processos e desenvolvimento de propostas: Thiago Rojas - DNGX Consultoria &amp; Sistemas® - 2026.</div>
+  <div class="dl-toast" id="dlToast" role="status" aria-live="polite"></div>
 
+  <script src="vendor/html2canvas.min.js"></script>
   <script>
     // Fluxograma interativo do módulo Biometria / Assinatura Digital.
     // Conteúdo fiel ao mapa de telas e às regras de negócio (REGRAS.md).
@@ -885,7 +1031,7 @@
     var linksEl = document.getElementById("links");
     var nodesLayer = document.getElementById("nodesLayer");
 
-    var state = { flow: "remodelado", selected: null, zoom: 0.9, stacked: false, zoomBeforeFit: 0.9, layout: null, navIdx: 0 };
+    var state = { flow: "atual", selected: null, zoom: 0.9, stacked: false, zoomBeforeFit: 0.9, layout: null, navIdx: 0 };
     var activeFilters = { decision: false, error: false, success: false };
 
     function badgeClass(kind) {
@@ -1349,6 +1495,713 @@
     window.addEventListener("resize", function () {
       // No layout empilhado, reajusta o diagrama à largura. Lado a lado, mantém o zoom.
       if (state.stacked && !document.body.classList.contains("only-flow")) fit();
+    });
+
+    // ===== Download do diagrama em JPEG ou PDF =====
+    var dlCtrl = document.getElementById("dlCtrl");
+    var dlBtn = document.getElementById("dlBtn");
+    var dlMenu = document.getElementById("dlMenu");
+    var diagramLoading = document.getElementById("diagramLoading");
+    var dlBusy = false;
+    var toastTimer = null;
+
+    function showToast(msg, isError) {
+      var el = document.getElementById("dlToast");
+      el.textContent = msg;
+      el.className = "dl-toast show" + (isError ? " error" : "");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.className = "dl-toast"; }, 3600);
+    }
+
+    function closeDlMenu() {
+      dlMenu.hidden = true;
+      dlBtn.setAttribute("aria-expanded", "false");
+    }
+
+    dlBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (dlBusy) return;
+      var open = dlMenu.hidden;
+      dlMenu.hidden = !open;
+      dlBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) {
+        var first = dlMenu.querySelector("button");
+        if (first) first.focus();
+      }
+    });
+
+    document.addEventListener("click", function (e) {
+      if (!dlCtrl.contains(e.target)) closeDlMenu();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeDlMenu();
+    });
+
+    dlMenu.addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-format]");
+      if (!btn) return;
+      var format = btn.getAttribute("data-format");
+      closeDlMenu();
+      exportDiagram(format);
+    });
+
+    function fileStamp() {
+      var d = new Date();
+      function p(n) { return (n < 10 ? "0" : "") + n; }
+      return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes());
+    }
+
+    function downloadBlob(blob, name) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        URL.revokeObjectURL(url);
+        if (a.parentNode) a.parentNode.removeChild(a);
+      }, 60000);
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // html2canvas não aplica text-overflow: ellipsis; encurtamos o texto antes da captura.
+    function ellipsize(text, maxWidth, font) {
+      var measure = document.createElement("canvas").getContext("2d");
+      measure.font = font;
+      if (measure.measureText(text).width <= maxWidth) return text;
+      var ell = "…";
+      var lo = 0, hi = text.length;
+      while (lo < hi) {
+        var mid = Math.ceil((lo + hi) / 2);
+        if (measure.measureText(text.slice(0, mid) + ell).width <= maxWidth) lo = mid;
+        else hi = mid - 1;
+      }
+      return text.slice(0, lo).replace(/\s+$/, "") + ell;
+    }
+
+    // Captura o diagrama inteiro em alta resolução, sem a seleção atual e sem o zoom da tela.
+    function captureDiagram() {
+      return new Promise(function (resolve, reject) {
+        if (typeof html2canvas !== "function") {
+          reject(new Error("A biblioteca de captura não foi carregada."));
+          return;
+        }
+        var L = state.layout;
+        if (!L) {
+          reject(new Error("O diagrama ainda não foi renderizado."));
+          return;
+        }
+
+        var prevSelected = state.selected;
+        var flowKey = state.flow;
+        canvas.style.zoom = "1";
+        nodesLayer.querySelectorAll(".diagram-node.sel").forEach(function (el) { el.classList.remove("sel"); });
+        linksEl.querySelectorAll("path.edge.hl").forEach(function (p) { p.classList.remove("hl"); });
+
+        // Encurta títulos que seriam cortados sem reticências na imagem exportada.
+        var clipped = [];
+        nodesLayer.querySelectorAll(".dn-title").forEach(function (el) {
+          if (el.scrollWidth > el.clientWidth + 1) {
+            var cs = window.getComputedStyle(el);
+            var font = (cs.fontStyle || "normal") + " " + (cs.fontWeight || "400") + " " + cs.fontSize + " " + cs.fontFamily;
+            clipped.push({ el: el, text: el.textContent });
+            el.textContent = ellipsize(el.textContent, el.clientWidth, font);
+          }
+        });
+
+        function restore() {
+          clipped.forEach(function (c) { c.el.textContent = c.text; });
+          applyZoom();
+          if (prevSelected && L.byId[prevSelected]) {
+            var el = nodesLayer.querySelector('.diagram-node[data-id="' + prevSelected + '"]');
+            if (el) el.classList.add("sel");
+            updateEdges();
+          }
+        }
+
+        var fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+        fontsReady.then(function () {
+          return new Promise(function (r) {
+            requestAnimationFrame(function () { requestAnimationFrame(r); });
+          });
+        }).then(function () {
+          return html2canvas(canvas, {
+            backgroundColor: "#fafafb",
+            scale: Math.min(2.5, Math.max(2, window.devicePixelRatio || 1)),
+            width: L.width,
+            height: L.height,
+            windowWidth: Math.max(window.innerWidth, L.width),
+            windowHeight: Math.max(window.innerHeight, L.height),
+            logging: false,
+            useCORS: true
+          });
+        }).then(function (shot) {
+          restore();
+          shot.__flowKey = flowKey;
+          shot.__layoutWidth = L.width;
+          resolve(shot);
+        }).catch(function (err) {
+          restore();
+          reject(err);
+        });
+      });
+    }
+
+    // Monta a arte exportada: cartão branco com cabeçalho, o diagrama e o rodapé.
+    function buildExportCanvas(shot) {
+      var flowKey = shot.__flowKey || state.flow;
+      var f = FLUXOS[flowKey];
+      var S = shot.width / (shot.__layoutWidth || state.layout.width);
+      var innerPad = 22 * S;
+      var headerH = 64 * S;
+      var footerH = 30 * S;
+      var outerPad = 22 * S;
+      var cardW = shot.width + innerPad * 2;
+      var cardH = headerH + shot.height + footerH;
+
+      var out = document.createElement("canvas");
+      out.width = Math.round(cardW + outerPad * 2);
+      out.height = Math.round(cardH + outerPad * 2);
+      var ctx = out.getContext("2d");
+      var FONT = '-apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+
+      ctx.fillStyle = "#f1f1f1";
+      ctx.fillRect(0, 0, out.width, out.height);
+
+      var x = outerPad, y = outerPad;
+
+      // Cartão com sombra.
+      ctx.save();
+      ctx.shadowColor = "rgba(16, 24, 40, 0.16)";
+      ctx.shadowBlur = 18 * S;
+      ctx.shadowOffsetY = 4 * S;
+      ctx.fillStyle = "#ffffff";
+      roundRect(ctx, x, y, cardW, cardH, 12 * S);
+      ctx.fill();
+      ctx.restore();
+
+      // Faixa vermelha superior, recortada nos cantos do cartão.
+      ctx.save();
+      roundRect(ctx, x, y, cardW, cardH, 12 * S);
+      ctx.clip();
+      ctx.fillStyle = "#D6001C";
+      ctx.fillRect(x, y, cardW, 4 * S);
+      ctx.restore();
+
+      // Cabeçalho.
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = "#111111";
+      ctx.font = "700 " + (17 * S) + "px " + FONT;
+      ctx.fillText("Diagrama do fluxo", x + innerPad, y + 34 * S);
+      ctx.fillStyle = "#6b6b6b";
+      ctx.font = "500 " + (11.5 * S) + "px " + FONT;
+      ctx.fillText(f.label + " · " + f.sub, x + innerPad, y + 53 * S, cardW - innerPad * 2);
+
+      // Diagrama.
+      var ix = x + innerPad, iy = y + headerH;
+      ctx.fillStyle = "#fafafb";
+      ctx.fillRect(ix, iy, shot.width, shot.height);
+      ctx.drawImage(shot, ix, iy);
+      ctx.strokeStyle = "#e4e4e4";
+      ctx.lineWidth = Math.max(1, S);
+      ctx.strokeRect(ix, iy, shot.width, shot.height);
+
+      // Rodapé.
+      ctx.fillStyle = "#8a8a8a";
+      ctx.font = "500 " + (10 * S) + "px " + FONT;
+      ctx.fillText("Biometria / Assinatura Digital · HONDA · " + new Date().toLocaleString("pt-BR"),
+        x + innerPad, y + headerH + shot.height + 20 * S);
+
+      return out;
+    }
+
+    function canvasToJpeg(el) {
+      return new Promise(function (resolve, reject) {
+        el.toBlob(function (blob) {
+          if (blob) resolve(blob);
+          else reject(new Error("Não foi possível gerar a imagem."));
+        }, "image/jpeg", 0.92);
+      });
+    }
+
+    // Gera um PDF de uma página com o JPEG embutido, sem depender de biblioteca externa.
+    function jpegToPdf(jpeg, imgW, imgH) {
+      var A4W = 595.28, A4H = 841.89;
+      var landscape = imgW > imgH;
+      var pw = landscape ? A4H : A4W;
+      var ph = landscape ? A4W : A4H;
+      var margin = 22;
+      var k = Math.min((pw - margin * 2) / imgW, (ph - margin * 2) / imgH);
+      var dw = imgW * k, dh = imgH * k;
+      var dx = (pw - dw) / 2, dy = (ph - dh) / 2;
+
+      var enc = new TextEncoder();
+      var chunks = [], total = 0, offsets = {};
+      function push(part) {
+        var bytes = typeof part === "string" ? enc.encode(part) : part;
+        chunks.push(bytes);
+        total += bytes.length;
+      }
+      function obj(n, body) {
+        offsets[n] = total;
+        push(n + " 0 obj\n" + body + "\nendobj\n");
+      }
+
+      push("%PDF-1.4\n");
+      obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+      obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+      obj(3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pw.toFixed(2) + " " + ph.toFixed(2) +
+        "] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>");
+
+      offsets[4] = total;
+      push("4 0 obj\n<< /Type /XObject /Subtype /Image /Width " + imgW + " /Height " + imgH +
+        " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpeg.length + " >>\nstream\n");
+      push(jpeg);
+      push("\nendstream\nendobj\n");
+
+      var content = "q\n" + dw.toFixed(3) + " 0 0 " + dh.toFixed(3) + " " + dx.toFixed(3) + " " + dy.toFixed(3) + " cm\n/Im0 Do\nQ\n";
+      offsets[5] = total;
+      push("5 0 obj\n<< /Length " + enc.encode(content).length + " >>\nstream\n" + content + "endstream\nendobj\n");
+
+      var xref = total;
+      var table = "xref\n0 6\n0000000000 65535 f \n";
+      for (var i = 1; i <= 5; i++) table += ("0000000000" + offsets[i]).slice(-10) + " 00000 n \n";
+      push(table);
+      push("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
+
+      var out = new Uint8Array(total), pos = 0;
+      chunks.forEach(function (c) { out.set(c, pos); pos += c.length; });
+      return out;
+    }
+
+    function exportDiagram(format) {
+      if (dlBusy) return;
+      dlBusy = true;
+      dlBtn.classList.add("loading");
+      dlBtn.disabled = true;
+      dlBtn.setAttribute("aria-busy", "true");
+      diagramLoading.hidden = false;
+      var base = "fluxograma-biometria-" + state.flow + "-" + fileStamp();
+
+      captureDiagram()
+        .then(function (shot) {
+          var out = buildExportCanvas(shot);
+          return canvasToJpeg(out).then(function (blob) {
+            if (format === "pdf") {
+              return blob.arrayBuffer().then(function (buf) {
+                var pdf = jpegToPdf(new Uint8Array(buf), out.width, out.height);
+                downloadBlob(new Blob([pdf], { type: "application/pdf" }), base + ".pdf");
+                showToast("PDF do diagrama gerado com sucesso.");
+              });
+            }
+            downloadBlob(blob, base + ".jpg");
+            showToast("JPEG do diagrama gerado com sucesso.");
+          });
+        })
+        .catch(function (err) {
+          console.error(err);
+          showToast("Não foi possível gerar o arquivo. " + (err && err.message ? err.message : ""), true);
+        })
+        .then(function () {
+          dlBusy = false;
+          dlBtn.classList.remove("loading");
+          dlBtn.disabled = false;
+          dlBtn.removeAttribute("aria-busy");
+          diagramLoading.hidden = true;
+        });
+    }
+
+    // ===== Download do fluxograma completo (PDF com texto vetorial) =====
+    var fullDlBtn = document.getElementById("fullDlBtn");
+    var fullPdfBusy = false;
+
+    function buildFullPdf(flowKey) {
+      var f = FLUXOS[flowKey];
+      var PAGE_W = 595.28, PAGE_H = 841.89, MARGIN = 40;
+      var CONTENT_W = PAGE_W - MARGIN * 2;
+      var BOTTOM_LIMIT = PAGE_H - 46;
+
+      // Medição de texto aproximada (Helvetica/Arial) para quebra de linha.
+      var mctx = document.createElement("canvas").getContext("2d");
+      function textWidth(t, size, bold) {
+        mctx.font = (bold ? "700 " : "400 ") + size + "px Helvetica, Arial, sans-serif";
+        return mctx.measureText(String(t)).width;
+      }
+      function wrap(t, maxW, size, bold) {
+        var words = String(t).split(/\s+/);
+        var lines = [], cur = "";
+        words.forEach(function (w) {
+          var test = cur ? cur + " " + w : w;
+          if (!cur || textWidth(test, size, bold) <= maxW * 0.98) cur = test;
+          else { lines.push(cur); cur = w; }
+        });
+        if (cur) lines.push(cur);
+        return lines.length ? lines : [""];
+      }
+
+      // A fonte padrão do PDF usa WinAnsi; trocamos os símbolos que não existem nela.
+      function clean(t) {
+        return String(t)
+          .replace(/[\u2018\u2019]/g, "'")
+          .replace(/[\u201C\u201D]/g, '"')
+          .replace(/[\u2013\u2014\u2212]/g, "-")
+          .replace(/\u2026/g, "...")
+          .replace(/\u2192/g, "->")
+          .replace(/\u2190/g, "<-")
+          .replace(/\u2193/g, "v")
+          .replace(/\u21A9/g, "<-")
+          .replace(/\u2605/g, "*")
+          .replace(/\u2264/g, "<=")
+          .replace(/\u2265/g, ">=")
+          .replace(/\u2713/g, "OK")
+          .replace(/\u24D8/g, "(i)")
+          .replace(/\u2022/g, "-")
+          .replace(/\u00A0/g, " ")
+          .replace(/[^\x00-\xFF]/g, "?");
+      }
+      function esc(t) { return t.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)"); }
+      function n(v) { return String(Math.round(v * 100) / 100); }
+      function strToBytes(s) {
+        var a = new Uint8Array(s.length);
+        for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i) & 0xFF;
+        return a;
+      }
+      function rgb(hex) {
+        var h = hex.replace("#", "");
+        function c(v) { return String(Math.round(v * 1000) / 1000); }
+        return c(parseInt(h.substr(0, 2), 16) / 255) + " " +
+          c(parseInt(h.substr(2, 2), 16) / 255) + " " +
+          c(parseInt(h.substr(4, 2), 16) / 255);
+      }
+
+      var C = {
+        red: "#D6001C", ink: "#111111", text: "#1f1f1f", muted: "#6b6b6b",
+        line: "#e4e4e4", phase: "#333333", step: "#cfd4da", amber: "#9a5b00",
+        green: "#1e8e3e", error: "#d92d20", blue: "#1f5fbf", tagGray: "#555555",
+        noteBg: "#f7f7f8", branchBg: "#fafafa", white: "#ffffff"
+      };
+
+      var pages = [], ops = null, pageNo = 0, y = 0;
+
+      function addText(x, top, t, size, bold, color) {
+        if (t === undefined || t === null || t === "") return;
+        ops.push("BT /" + (bold ? "F2" : "F1") + " " + n(size) + " Tf " + rgb(color || C.text) +
+          " rg 1 0 0 1 " + n(x) + " " + n(PAGE_H - top) + " Tm (" + esc(clean(String(t))) + ") Tj ET");
+      }
+      function addRect(x, top, w, h, fill, stroke) {
+        var py = PAGE_H - top - h;
+        if (fill) ops.push(rgb(fill) + " rg " + n(x) + " " + n(py) + " " + n(w) + " " + n(h) + " re f");
+        if (stroke) ops.push(rgb(stroke) + " RG 0.75 w " + n(x) + " " + n(py) + " " + n(w) + " " + n(h) + " re S");
+      }
+      function addCircle(cx, cyTop, r, fill) {
+        var py = PAGE_H - cyTop;
+        var k = 0.5522847498 * r;
+        ops.push(rgb(fill) + " rg " +
+          n(cx + r) + " " + n(py) + " m " +
+          n(cx + r) + " " + n(py + k) + " " + n(cx + k) + " " + n(py + r) + " " + n(cx) + " " + n(py + r) + " c " +
+          n(cx - k) + " " + n(py + r) + " " + n(cx - r) + " " + n(py + k) + " " + n(cx - r) + " " + n(py) + " c " +
+          n(cx - r) + " " + n(py - k) + " " + n(cx - k) + " " + n(py - r) + " " + n(cx) + " " + n(py - r) + " c " +
+          n(cx + k) + " " + n(py - r) + " " + n(cx + r) + " " + n(py - k) + " " + n(cx + r) + " " + n(py) + " c f");
+      }
+
+      function beginPage() {
+        pageNo++;
+        ops = [];
+        pages.push(ops);
+        y = MARGIN;
+        addText(MARGIN, y + 12, "Fluxograma completo", 17, true, C.ink);
+        addText(MARGIN, y + 26, f.label + " · " + f.sub, 7.5, false, C.muted);
+        addRect(MARGIN, y + 32, CONTENT_W, 1.5, C.red);
+        addRect(MARGIN, PAGE_H - 34, CONTENT_W, 0.75, C.line);
+        addText(MARGIN, PAGE_H - 22, "Biometria / Assinatura Digital · HONDA · " + new Date().toLocaleString("pt-BR"), 7, false, C.muted);
+        y += 44;
+      }
+      function ensure(h) { if (y + h > BOTTOM_LIMIT) beginPage(); }
+
+      function kindColor(k) {
+        if (k === "start") return C.red;
+        if (k === "decision") return C.amber;
+        if (k === "success") return C.green;
+        if (k === "error") return C.error;
+        if (k === "end") return C.ink;
+        return C.step;
+      }
+      function kindBg(k) {
+        if (k === "decision") return "#fffdf7";
+        if (k === "error") return "#fff7f7";
+        return C.white;
+      }
+      function tagColor(t) {
+        if (t === "Presencial") return C.blue;
+        if (t === "SPF") return C.amber;
+        return C.tagGray;
+      }
+      function branchColor(k) {
+        if (k === "error") return C.error;
+        if (k === "success") return C.green;
+        return C.muted;
+      }
+
+      function drawNote() {
+        var filterLabels = [];
+        if (activeFilters.decision) filterLabels.push("Decisão");
+        if (activeFilters.error) filterLabels.push("Erro / desvio");
+        if (activeFilters.success) filterLabels.push("Conclusão");
+        if (filterLabels.length) {
+          ensure(14);
+          addText(MARGIN, y + 8, "Filtros ativos: " + filterLabels.join(" · "), 7.5, true, C.red);
+          y += 13;
+        }
+
+        var text = (f.note || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+        if (!text) return;
+        var lines = wrap(text, CONTENT_W - 16, 8, false);
+        var h = 16 + lines.length * 10;
+        ensure(h + 8);
+        addRect(MARGIN, y, CONTENT_W, h, C.noteBg);
+        lines.forEach(function (line, i) {
+          addText(MARGIN + 8, y + 15 + i * 10, line, 8, false, C.muted);
+        });
+        y += h + 12;
+      }
+
+      function nodeMetrics(node, branches) {
+        var tw = CONTENT_W - 26;
+        var titleLines = wrap(node.title, tw, 9.5, true);
+        var descLines = node.desc ? wrap(node.desc, tw, 8.5, false) : [];
+        branches = branches || [];
+        var brData = branches.map(function (b) {
+          var codeW = textWidth(b.code, 7, true);
+          var avail = (CONTENT_W - 24) - 14 - codeW - 6;
+          var lines = wrap(b.title + (b.ret ? "  ·  " + b.ret : ""), avail, 7.5, false);
+          return { b: b, lines: lines, codeW: codeW };
+        });
+        var titleLast = 30 + (titleLines.length - 1) * 12;
+        var descTop = titleLast + 13;
+        var descLast = descTop + (descLines.length ? (descLines.length - 1) * 11 : 0);
+        var branchTop = descLines.length ? descLast + 7 : titleLast + 8;
+        var boxH = 0;
+        if (brData.length) {
+          boxH = 14;
+          brData.forEach(function (br) { boxH += Math.max(1, br.lines.length) * 10 + 2; });
+        }
+        return {
+          titleLines: titleLines,
+          descLines: descLines,
+          descTop: descTop,
+          branchTop: branchTop,
+          boxH: boxH,
+          branches: brData,
+          h: (brData.length ? branchTop + boxH : branchTop) + 8
+        };
+      }
+
+      // Contorno tracejado para nós mantidos apenas como contexto pelo filtro.
+      function addDashedRect(x, top, w, h, color) {
+        var py = PAGE_H - top - h;
+        ops.push(rgb(color) + " RG 0.6 w [3 3] 0 d " + n(x) + " " + n(py) + " " + n(w) + " " + n(h) + " re S [] 0 d");
+      }
+
+      function drawNode(node, branches, m, ctx) {
+        var top = y;
+        var kind = node.kind || "step";
+        addRect(MARGIN, top, CONTENT_W, m.h, kindBg(kind), C.line);
+        addRect(MARGIN, top, 3, m.h, kindColor(kind));
+        if (ctx) addDashedRect(MARGIN + 1.5, top + 1.5, CONTENT_W - 3, m.h - 3, "#d7dbe0");
+
+        var cw = textWidth(node.code, 7, true) + 10;
+        addRect(MARGIN + 12, top + 8, cw, 11, "#f1f1f1");
+        addText(MARGIN + 17, top + 16.5, node.code, 7, true, C.tagGray);
+
+        var tags = node.tags || [];
+        if (tags.length) {
+          var gap = 10;
+          var widths = tags.map(function (t) { return textWidth(t, 7, true); });
+          var total = widths.reduce(function (a, b) { return a + b; }, 0) + gap * (tags.length - 1);
+          var tx = MARGIN + CONTENT_W - 10 - total;
+          tags.forEach(function (t, i) {
+            addText(tx, top + 16.5, t, 7, true, tagColor(t));
+            tx += widths[i] + gap;
+          });
+        }
+
+        m.titleLines.forEach(function (line, i) {
+          addText(MARGIN + 12, top + 30 + i * 12, line, 9.5, true, C.text);
+        });
+        m.descLines.forEach(function (line, i) {
+          addText(MARGIN + 12, top + m.descTop + i * 11, line, 8.5, false, C.muted);
+        });
+
+        if (m.branches.length) {
+          var bx = MARGIN + 12, bw = CONTENT_W - 24;
+          addRect(bx, top + m.branchTop, bw, m.boxH, C.branchBg);
+          addText(bx + 6, top + m.branchTop + 8, "RAMIFICAÇÕES", 6, true, "#aaaaaa");
+          var cur = top + m.branchTop + 12;
+          m.branches.forEach(function (br) {
+            var b = br.b;
+            addText(bx + 6, cur + 7, b.code, 7, true, branchColor(b.kind || "branch"));
+            br.lines.forEach(function (line, i) {
+              addText(bx + 6 + br.codeW + 6, cur + 7 + i * 10, line, 7.5, false, C.muted);
+            });
+            cur += Math.max(1, br.lines.length) * 10 + 2;
+          });
+        }
+      }
+
+      function drawPhase(group, idx) {
+        var entries = group.nodes;
+        var firstH = entries.length ? nodeMetrics(entries[0].node, entries[0].branches).h : 0;
+        ensure(26 + firstH + 4);
+        addCircle(MARGIN + 8, y + 8, 8, C.red);
+        var num = String(idx + 1);
+        var nw = textWidth(num, 8, true);
+        addText(MARGIN + 8 - nw / 2, y + 11, num, 8, true, C.white);
+        addText(MARGIN + 22, y + 11.5, group.fase.titulo.toUpperCase(), 10, true, C.phase);
+        y += 26;
+
+        entries.forEach(function (entry) {
+          var m = nodeMetrics(entry.node, entry.branches);
+          ensure(m.h + 6);
+          drawNode(entry.node, entry.branches, m, entry.ctx);
+          y += m.h + 6;
+        });
+        y += 8;
+      }
+
+      function drawLegend() {
+        ensure(22);
+        var labels = [
+          { c: C.step, t: "Etapa" },
+          { c: C.amber, t: "Decisão" },
+          { c: C.error, t: "Erro / desvio" },
+          { c: C.green, t: "Conclusão" },
+          { c: C.ink, t: "Fim" }
+        ];
+        addText(MARGIN, y + 8, "Legenda:", 8, true, C.text);
+        var x = MARGIN + textWidth("Legenda: ", 8, true) + 6;
+        labels.forEach(function (l) {
+          addRect(x, y + 1.5, 7, 7, l.c);
+          addText(x + 11, y + 8, l.t, 7.5, false, C.muted);
+          x += 11 + textWidth(l.t, 7.5, false) + 14;
+        });
+        y += 16;
+      }
+
+      // Respeita os filtros ativos na visão "apenas fluxograma".
+      function visibleGroups() {
+        var anyOn = activeFilters.decision || activeFilters.error || activeFilters.success;
+        return f.fases.map(function (fase) {
+          var nodes = fase.nodes.map(function (node) {
+            var all = node.branches || [];
+            var branches = !anyOn ? all : all.filter(function (b) {
+              return !!activeFilters[filterCat(b.kind || "branch")];
+            });
+            var ownOn = !anyOn || !!activeFilters[filterCat(node.kind || "step")];
+            var show = !anyOn || ownOn || branches.length > 0;
+            return show ? { node: node, branches: branches, ctx: anyOn && !ownOn } : null;
+          }).filter(function (entry) { return entry; });
+          return { fase: fase, nodes: nodes };
+        }).filter(function (group) { return group.nodes.length > 0; });
+      }
+
+      function assemblePdf(pageContents) {
+        var objects = [], kids = [], nPages = pageContents.length;
+        for (var i = 0; i < nPages; i++) kids.push((5 + i * 2) + " 0 R");
+        objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+        objects[2] = "<< /Type /Pages /Kids [" + kids.join(" ") + "] /Count " + nPages + " >>";
+        objects[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+        objects[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+        pageContents.forEach(function (contentArr, i) {
+          var content = contentArr.join("\n");
+          var pobj = 5 + i * 2, cobj = 6 + i * 2;
+          objects[pobj] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + n(PAGE_W) + " " + n(PAGE_H) +
+            "] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " + cobj + " 0 R >>";
+          objects[cobj] = "<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream";
+        });
+
+        var maxObj = objects.length - 1;
+        var chunks = [], total = 0;
+        function push(s) {
+          var bytes = strToBytes(s);
+          chunks.push(bytes);
+          total += bytes.length;
+        }
+        push("%PDF-1.4\n");
+        var offsets = [];
+        for (var o = 1; o <= maxObj; o++) {
+          offsets[o] = total;
+          push(o + " 0 obj\n" + objects[o] + "\nendobj\n");
+        }
+        var xref = total;
+        push("xref\n0 " + (maxObj + 1) + "\n0000000000 65535 f \n");
+        for (var k = 1; k <= maxObj; k++) {
+          push(("0000000000" + offsets[k]).slice(-10) + " 00000 n \n");
+        }
+        push("trailer\n<< /Size " + (maxObj + 1) + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
+
+        var out = new Uint8Array(total), pos = 0;
+        chunks.forEach(function (c) { out.set(c, pos); pos += c.length; });
+        return out;
+      }
+
+      beginPage();
+      drawNote();
+      var groups = visibleGroups();
+      if (!groups.length) {
+        ensure(30);
+        addRect(MARGIN, y, CONTENT_W, 26, C.noteBg);
+        addText(MARGIN + 10, y + 16, "Nenhuma categoria selecionada. Ative uma legenda para exibir as informações.", 8.5, false, C.muted);
+        y += 36;
+      } else {
+        groups.forEach(drawPhase);
+        drawLegend();
+      }
+
+      pages.forEach(function (arr, i) {
+        var label = "Página " + (i + 1) + " de " + pages.length;
+        var w = textWidth(label, 7, false);
+        arr.push("BT /F1 7 Tf " + rgb(C.muted) + " rg 1 0 0 1 " +
+          n(PAGE_W - MARGIN - w) + " 22 Tm (" + esc(label) + ") Tj ET");
+      });
+
+      return assemblePdf(pages);
+    }
+
+    fullDlBtn.addEventListener("click", function () {
+      if (fullPdfBusy) return;
+      fullPdfBusy = true;
+      fullDlBtn.classList.add("loading");
+      fullDlBtn.disabled = true;
+      fullDlBtn.setAttribute("aria-busy", "true");
+      var flowKey = state.flow;
+
+      setTimeout(function () {
+        try {
+          var bytes = buildFullPdf(flowKey);
+          downloadBlob(new Blob([bytes], { type: "application/pdf" }),
+            "fluxograma-completo-biometria-" + flowKey + "-" + fileStamp() + ".pdf");
+          showToast("PDF do fluxograma completo gerado com sucesso.");
+        } catch (err) {
+          console.error(err);
+          showToast("Não foi possível gerar o PDF. " + (err && err.message ? err.message : ""), true);
+        }
+        fullPdfBusy = false;
+        fullDlBtn.classList.remove("loading");
+        fullDlBtn.disabled = false;
+        fullDlBtn.removeAttribute("aria-busy");
+      }, 40);
     });
 
     renderDiagram();
