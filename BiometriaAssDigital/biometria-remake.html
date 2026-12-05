@@ -3487,6 +3487,14 @@
     $("docTipsGo").addEventListener("click", function () { st.invertido = $("simVerso").checked; openDocCam("frente"); });
 
     // ---------- 008 / 010 · Câmera: captura automática e detecção do lado (D11) ----------
+    // Aviso imediato de lado invertido; também é usado pelo salto de tela (irPara).
+    function avisarLadoErrado() {
+      $("dframeWrap").className = "dframe-wrap warn";
+      var g = $("docGuide");
+      g.className = "fguide warn";
+      g.textContent = "Este é o verso. Vire o documento e mostre a frente (lado com foto)";
+      setCode("008-L");
+    }
     function openDocCam(lado) {
       st.lado = lado;
       var wrap = $("dframeWrap"), cd = $("dcount");
@@ -3506,12 +3514,7 @@
       var t0 = 1300;
       if (ladoErrado) {
         // O sistema já sabe qual lado está vendo: avisa na hora, em vez de aceitar e falhar no fim.
-        later(function () {
-          wrap.className = "dframe-wrap warn";
-          g.className = "fguide warn";
-          g.textContent = "Este é o verso. Vire o documento e mostre a frente (lado com foto)";
-          setCode("008-L");
-        }, 1300);
+        later(avisarLadoErrado, 1300);
         later(function () { $("docCamImg").firstChild.classList.add("flip"); }, 3600);
         later(function () { $("docCamImg").innerHTML = svgDoc("frente"); st.invertido = false; }, 4100);
         later(function () { wrap.className = "dframe-wrap"; g.className = "fguide"; g.textContent = "Isso! Agora é a frente"; setCode("008"); }, 4300);
@@ -3810,6 +3813,10 @@
       b.addEventListener("click", function () { st.relendo = true; openReader(parseInt(b.getAttribute("data-reler"), 10)); });
     });
     $("signGo").addEventListener("click", function () {
+      mostrarAssinando();
+      later(mostrarAssinado, 1800);
+    });
+    function mostrarAssinando() {
       pintarEtapas("s-signed");
       $("signedIc").style.background = "var(--rk-soft)";
       $("signedIc").innerHTML = '<span class="mini-spin" style="width:30px;height:30px;color:#D6001C;border-width:3px"></span>';
@@ -3817,15 +3824,15 @@
       $("signedText").textContent = "Isso leva poucos segundos.";
       $("signedAuto").hidden = true;
       show("s-signed", "015-A");
-      later(function () {
-        $("signedIc").style.background = "var(--rk-green-bg)";
-        $("signedIc").innerHTML = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1e8e3e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
-        $("signedTitle").textContent = temSpf() ? "Contrato e seguro assinados" : "Contrato assinado";
-        $("signedText").innerHTML = "Próxima etapa: <b>avaliação (opcional)</b>.";
-        setCode("015-OK");
-        autoSeguir("s-signed", openRate);
-      }, 1800);
-    });
+    }
+    function mostrarAssinado() {
+      $("signedIc").style.background = "var(--rk-green-bg)";
+      $("signedIc").innerHTML = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1e8e3e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+      $("signedTitle").textContent = temSpf() ? "Contrato e seguro assinados" : "Contrato assinado";
+      $("signedText").innerHTML = "Próxima etapa: <b>avaliação (opcional)</b>.";
+      setCode("015-OK");
+      autoSeguir("s-signed", openRate);
+    }
 
     // ================================================================
     // Etapa 5 · Avaliação e encerramento (D17; R02)
@@ -4039,6 +4046,154 @@
         if (a) a[2]();
       });
     })();
+
+    // ================================================================
+    // Salto por código (usado pelo diagrama "Cards + telas").
+    // Reinicia o cenário padrão, abre a tela e congela os timers para a
+    // captura ficar estável. Cobre telas que não estão nos atalhos do painel.
+    // ================================================================
+    var CENARIO_PADRAO = {
+      canal: "presencial", tipo0: "cpf", tipo1: "cpf", tipo2: "cpf",
+      avalistas: "1", spf: "sim", aguarde: "sim", parte: "0", expirado: "nao"
+    };
+    var CODES_REMOTOS = { "000": 1, "000-E": 1, "000-B": 1, "000-X": 1, "000-V": 1, "018": 1 };
+
+    function irParaTela(code) {
+      cenario = JSON.parse(JSON.stringify(CENARIO_PADRAO));
+      cenario.canal = CODES_REMOTOS[code] ? "remoto" : "presencial";
+      pintarPainel();
+      start();
+
+      var cnh;
+
+      switch (code) {
+        case "000": openToken(); break;
+        case "000-E":
+          otpInput.value = "111111";
+          checkToken();
+          break;
+        case "000-B": openLock(); break;
+        case "000-X": openExpirado(); break;
+        case "000-V": openVideo("token"); break;
+        case "001": openLista(); break;
+        case "001-C":
+          st.signers.forEach(function (s) { s.status = "concluido"; });
+          openLista();
+          break;
+        case "BV": openWelcome(); break;
+        case "002": openSelfieIntro(); break;
+        case "002-P":
+          openSelfieIntro();
+          marcarConsentimento(true);
+          pedirCamera();
+          break;
+        case "002-N": openCamOff(); break;
+        case "004": openFaceCam(); break;
+        case "005": openVerify("ok"); break;
+        case "004-OK": openFaceOk(); break;
+        case "004-1":
+          st.faceFails = 1;
+          atualizarContSelfie();
+          openFaceFail("luz");
+          break;
+        case "004-2": openFaceCancel(); break;
+        case "006": openDocChoice(); break;
+        case "007": openDocTips(); break;
+        case "008": openDocCam("frente"); break;
+        case "008-L":
+          st.invertido = true;
+          openDocCam("frente");
+          avisarLadoErrado();
+          break;
+        case "009":
+          st.lado = "frente";
+          openDocReview("frente");
+          break;
+        case "010": openDocCam("verso"); break;
+        case "011":
+          st.lado = "verso";
+          openDocReview("verso");
+          break;
+        case "009-1":
+          st.lado = "frente";
+          st.docFails = 1;
+          atualizarContDoc();
+          openDocFail("reflexo");
+          break;
+        case "006-1": openCnh(); break;
+        case "006-3": cnh = 1; break;
+        case "006-4": cnh = 2; break;
+        case "006-5": cnh = 3; break;
+        case "006-OK": cnh = 0; break;
+        case "DOC-V": openDocVerify(); break;
+        case "DOC-OK": openDocOk(); break;
+        case "012": openAuthR(); break;
+        case "013": openReader(1); break;
+        case "013-L":
+          openReader(1);
+          $("rdBody").scrollTop = $("rdBody").scrollHeight;
+          atualizarLeitura();
+          break;
+        case "014":
+          st.lidos = { 1: true };
+          openReader(2);
+          break;
+        case "014-L":
+          st.lidos = { 1: true };
+          openReader(2);
+          $("rdBody").scrollTop = $("rdBody").scrollHeight;
+          atualizarLeitura();
+          break;
+        case "016-4":
+          forcarSpf();
+          st.lidos = { 1: true, 2: true };
+          openReader(3);
+          break;
+        case "016-4-L":
+          forcarSpf();
+          st.lidos = { 1: true, 2: true };
+          openReader(3);
+          st.spfOk = true;
+          $("spfConsent").classList.add("on");
+          $("spfConsent").setAttribute("aria-checked", "true");
+          $("rdBody").scrollTop = $("rdBody").scrollHeight;
+          atualizarLeitura();
+          break;
+        case "015": openSign(); break;
+        case "015-A":
+          openSign();
+          mostrarAssinando();
+          break;
+        case "015-OK":
+          openSign();
+          mostrarAssinando();
+          mostrarAssinado();
+          break;
+        case "017": openRate(); break;
+        case "017-1":
+          openRate();
+          document.querySelector('#rstars .rstar[data-n="3"]').click();
+          break;
+        case "017-4":
+          openRate();
+          document.querySelector('#rstars .rstar[data-n="3"]').click();
+          enviarAvaliacao();
+          break;
+        case "017-5":
+          openRate();
+          document.querySelector('#rstars .rstar[data-n="5"]').click();
+          enviarAvaliacao();
+          break;
+        case "018": openFinal(); break;
+        default: return false;
+      }
+
+      if (cnh != null) openCnh(ARQ_CNH[cnh]);
+      clearTimers();
+      return true;
+    }
+
+    window.irPara = irParaTela;
 
     // ================================================================
     // Escala do aparelho e relógio

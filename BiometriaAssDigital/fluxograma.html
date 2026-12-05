@@ -1157,7 +1157,8 @@
     }
 
     function screensEnabled(key) {
-      return (key || state.flow) === "atual";
+      var flow = key || state.flow;
+      return flow === "atual" || flow === "remodelado";
     }
 
     // Dimensões mudam conforme o formato: cards simples ou cards com a tela ao lado.
@@ -1218,7 +1219,7 @@
     }
 
     function shotHtml(src) {
-      var file = "screens/atual/" + encodeURIComponent(src.code) + ".jpg";
+      var file = "screens/" + state.flow + "/" + encodeURIComponent(src.code) + ".jpg";
       return '<span class="dn-shot-ph"><span class="dn-spin"></span></span>' +
         '<img class="dn-shot" src="' + file + '" alt="" data-screen-code="' + src.code + '">';
     }
@@ -1327,7 +1328,7 @@
       var el = document.getElementById("flowHintText");
       if (!el) return;
       el.textContent = (state.withScreens && screensEnabled())
-        ? "Arraste o diagrama para navegar. As miniaturas são as telas reais do fluxo atual. Clique em um card para sincronizar os detalhes. Use ← / → para navegar e Esc para sair do modo fluxograma."
+        ? "Arraste o diagrama para navegar. As miniaturas são as telas reais do fluxo exibido. Clique em um card para sincronizar os detalhes. Use ← / → para navegar e Esc para sair do modo fluxograma."
         : "Arraste o diagrama para navegar. Clique em uma tela para sincronizar os detalhes. Use ← / → para navegar e Esc para sair do modo fluxograma.";
     }
 
@@ -1342,9 +1343,10 @@
       });
     }
 
-    // ===== Miniaturas das telas do fluxo atual =====
-    // As imagens ficam em screens/atual/<código>.jpg e são geradas pela réplica
-    // (biometria-atual.html) com o script tools/gerar-telas-atual.mjs.
+    // ===== Miniaturas das telas do fluxo =====
+    // As imagens ficam em screens/<fluxo>/<código>.jpg e são geradas a partir das
+    // próprias simulações com tools/gerar-telas-atual.mjs e
+    // tools/gerar-telas-remodelado.mjs.
     function removeShotPlaceholder(img) {
       var ph = img.parentNode.querySelector(".dn-shot-ph");
       if (ph) ph.remove();
@@ -1600,7 +1602,6 @@
       btn.classList.add("sel");
       state.flow = btn.dataset.flow;
       state.selected = null;
-      if (!screensEnabled()) state.withScreens = false;
       if (document.body.classList.contains("only-flow")) {
         renderFull(state.flow);
       } else {
