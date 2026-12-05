@@ -3864,7 +3864,7 @@
       $("rateCard").classList.remove("sent");
       pintarNota(0);
       // Presencial: volta à lista para a próxima pessoa; remoto: encerra.
-      var faltam = !isRemoto() && st.signers.some(function (s, i) { return i !== st.cur && s.status !== "concluido"; });
+      var faltam = !isRemoto() && (st.signers || []).some(function (s, i) { return i !== st.cur && s.status !== "concluido"; });
       $("rateDone").textContent = isRemoto() ? "Concluir" : (faltam ? "Concluir e chamar o próximo" : "Concluir");
       show("s-rate", "017");
     }
