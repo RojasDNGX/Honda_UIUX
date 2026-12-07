@@ -594,25 +594,41 @@
   }
   .dn-desc {
     font-size: 10.5px;
-    line-height: 1.42;
-    color: #666;
+    line-height: 1.38;
+    color: #555;
     display: -webkit-box;
-    -webkit-line-clamp: 7;
+    -webkit-line-clamp: 8;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .dn-ret { font-size: 10px; line-height: 1.35; font-weight: 700; color: var(--red); }
-  .diagram-node.is-branch.has-screen { gap: 8px; padding: 7px; }
+  .dn-kv {
+    font-size: 10px;
+    line-height: 1.36;
+    color: #333;
+  }
+  .dn-kv b { color: #111; }
+  .dn-kv-msg { color: #8b1b14; }
+  .dn-kv-msg b { color: #b42318; }
+  .dn-ret { font-size: 10px; line-height: 1.35; font-weight: 700; color: var(--red); margin-top: auto; }
+  .diagram-node.is-branch.has-screen { gap: 9px; padding: 7px; align-items: center; }
   .diagram-node.is-branch.has-screen .dn-shot-wrap {
-    flex-basis: 74px;
-    width: 74px;
-    height: 160px;
+    flex-basis: 81px;
+    width: 81px;
+    height: 176px;
     border-radius: 11px;
     box-shadow: 0 0 0 2px #161616, 0 4px 10px rgba(0, 0, 0, 0.16);
   }
+  .diagram-node.is-branch.has-screen .dn-body {
+    align-self: stretch;
+    gap: 4px;
+  }
   .diagram-node.is-branch.has-screen .dn-title {
     font-size: 10.5px;
-    -webkit-line-clamp: 5;
+    -webkit-line-clamp: 4;
+  }
+  .diagram-node.is-branch.has-screen .dn-desc {
+    font-size: 10px;
+    -webkit-line-clamp: 6;
   }
   .diagram-node.is-branch.has-screen .dn-ret { font-size: 9.5px; }
 
@@ -632,6 +648,19 @@
   .detail-top h2 { font-size: 18px; font-weight: 700; color: #111; }
   .detail-crumb { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #999; margin-bottom: 8px; }
   .detail-desc { font-size: 13.5px; color: #555; margin-top: 10px; line-height: 1.6; }
+  .detail-kv { font-size: 13.5px; color: #333; line-height: 1.55; }
+  .detail-kv + .detail-kv { margin-top: 4px; }
+  .detail-kv b { color: #111; }
+  .detail-kv-msg {
+    margin-top: 6px;
+    padding: 8px 11px;
+    border-radius: 8px;
+    background: #fff3f3;
+    border-left: 3px solid #d92d20;
+    color: #7a1c16;
+  }
+  .detail-kv-msg b { color: #b42318; }
+  .detail-kv-note { margin-top: 8px; font-size: 12.5px; color: #666; }
   .detail-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
   .ref-chip { font-size: 11px; font-weight: 700; color: #555; background: #f0f0f0; border-radius: 999px; padding: 2px 9px; }
   .detail-branches { margin-top: 16px; }
@@ -716,6 +745,11 @@
   .flow-branch-code { font-size: 10.5px; font-weight: 800; color: #666; background: #fff; border: 1px solid var(--rk-line); border-radius: 5px; padding: 1px 6px; flex: 0 0 auto; }
   .flow-branch[data-kind="error"] .flow-branch-code { color: #b42318; border-color: #f3c0c0; }
   .flow-branch[data-kind="success"] .flow-branch-code { color: var(--rk-green); border-color: #bfe3c8; }
+  .flow-err-kv { font-size: 12.5px; color: #333; margin-top: 5px; line-height: 1.5; }
+  .flow-err-kv b { color: #111; }
+  .flow-err-kv .err-msg { color: #8b1b14; }
+  .flow-err-kv .err-msg b { color: #b42318; }
+  .flow-err-note { display: block; margin-top: 3px; font-size: 12px; color: #666; }
   .fb-method { margin-top: 16px; background: #fafafa; border: 1px solid var(--rk-line); border-radius: 8px; padding: 11px 14px; font-size: 12.5px; color: #555; line-height: 1.55; }
   .fb-method b { color: #111; }
   .flow .f-out { display: none !important; }
@@ -867,7 +901,7 @@
         <span class="ref-chip" id="detailRef" hidden></span>
       </div>
       <div class="detail-tags" id="detailTags"></div>
-      <p class="detail-desc" id="detailDesc"></p>
+      <div class="detail-desc" id="detailDesc"></div>
       <div class="detail-branches" id="detailBranches"></div>
       </div>
 
@@ -924,21 +958,21 @@
             nodes: [
               {
                 code: "000", title: "Identificação por token", kind: "start", ref: "R01",
-                desc: "Campo de token de 6 dígitos e botão CONTINUAR. Só no envio remoto (SMS, e-mail ou WhatsApp).",
+                desc: "Tela \"Identificação\" com campo \"Digite o Token:\" (6 dígitos), botão CONTINUAR e \"Dicas para facilitar o processo de assinatura.\" (\"CLIQUE AQUI E CONFIRA\"). Só no envio remoto (SMS, e-mail ou WhatsApp).",
                 tags: ["Remoto"],
                 branches: [
-                  { code: "000-1", title: "Código incorreto", kind: "error", ret: "volta à 000" },
-                  { code: "000-2", title: "Token com menos de 6 dígitos", kind: "error", ret: "volta à 000" },
-                  { code: "000-V", title: "Vídeo tutorial pelo \"CLIQUE AQUI E CONFIRA\"", kind: "branch", ret: "Entendi → 000" }
+                  { code: "000-1", title: "Código incorreto", kind: "error", situacao: "Código incorreto", msg: "Código incorreto, tente novamente.", ret: "volta à 000" },
+                  { code: "000-2", title: "Token com menos de 6 dígitos", kind: "error", situacao: "Token com menos de 6 dígitos", msg: "O Token deve possuir 6 dígitos", ret: "volta à 000" },
+                  { code: "000-V", title: "Vídeo tutorial pelo \"CLIQUE AQUI E CONFIRA\"", kind: "branch", desc: "Exibe o vídeo \"Como fazer sua assinatura digital\" e botão \"Entendi\".", ret: "Entendi → 000" }
                 ]
               },
               {
                 code: "001", title: "Assinantes Concessionária", ref: "R03 / R04",
-                desc: "Tabela NOME / CPF-CNPJ com link \"Assinar\" por parte e botão \"Atualizar Lista\". Só no presencial (QR Code).",
+                desc: "Tabela NOME / CPF / CNPJ com link \"Assinar\" por parte e botão \"Atualizar Lista\". Só no presencial (QR Code).",
                 tags: ["Presencial"],
                 branches: [
-                  { code: "001-1", title: "Parte ainda não sincronizada → \"Aguarde\"", kind: "branch" },
-                  { code: "001-2", title: "Parte liberada → \"Assinar\"", kind: "success" }
+                  { code: "001-1", title: "Parte ainda não sincronizada → \"Aguarde\"", kind: "branch", desc: "Exibe \"Aguarde\" (sem link) até sincronizar pelo botão \"Atualizar Lista\"." },
+                  { code: "001-2", title: "Parte liberada → \"Assinar\"", kind: "success", desc: "Exibe o link \"Assinar\" na coluna de ação para iniciar a etapa da parte." }
                 ]
               }
             ]
@@ -946,40 +980,40 @@
           {
             titulo: "Biometria facial",
             nodes: [
-              { code: "002", title: "Captura da Foto (consentimento)", desc: "Termo de autorização da imagem facial, switch \"Li e aceito os termos\" e CONTINUAR." },
-              { code: "003", title: "Dicas importantes para a Captura da Selfie", desc: "Modal com 5 dicas (câmera autorizada, na altura dos olhos, local iluminado, sem acessórios, sem careta)." },
+              { code: "002", title: "Captura da Foto (consentimento)", desc: "Tela \"Captura da Foto\" com termo de autorização da imagem facial, switch \"Li e aceito os termos\" e botão CONTINUAR." },
+              { code: "003", title: "Dicas importantes para Captura da Selfie", desc: "Modal \"Dicas importantes para Captura da Selfie\" com 5 dicas (câmera, nível dos olhos, local iluminado, sem acessórios, sem caretas) e botão \"OK, Entendi\"." },
               {
-                code: "004", title: "Captura facial (liveness)", desc: "2 capturas seguidas: a 1ª normal e a 2ª com o rosto mais próximo.", ref: "R10",
-                branches: [{ code: "004-1", title: "Falha na captura facial", kind: "error", ret: "Tentar novamente → 003" }]
+                code: "004", title: "Captura facial (liveness)", desc: "2 capturas seguidas: na 1ª exibe \"Tente não se mexer\" e na 2ª \"Aproxime o rosto\" → \"Tente não se mexer\".", ref: "R10",
+                branches: [{ code: "004-1", title: "Falha na captura facial", kind: "error", situacao: "Falha na captura facial", msg: "Atenção! — Não foi possível realizar a captura facial. Por favor, tente novamente.", ret: "TENTAR NOVAMENTE → 003" }]
               },
-              { code: "005", title: "Processando", desc: "Spinner vermelho e \"Aguarde um instante...\"." }
+              { code: "005", title: "Processando", desc: "Spinner vermelho com a mensagem \"Aguarde um instante...\"." }
             ]
           },
           {
             titulo: "Documento de identificação",
             nodes: [
-              { code: "006", title: "Escolha da forma de captura", kind: "decision", ref: "R07", desc: "Documentos Digitais (CNH Digital) ou Documentos Físicos (RG, CNH, DNI, RNE e CIN)." },
+              { code: "006", title: "Escolha da forma de captura", kind: "decision", ref: "R07", desc: "Tela \"Escolha Forma de Captura\": Documentos Digitais (\"CNH Digital\") ou Documentos Físicos (\"RG, CNH, DNI, RNE e CIN\")." },
               {
                 code: "006-1", title: "CNH Digital: instruções e envio", ref: "R07",
-                desc: "Passo a passo e envio de um arquivo PDF original único, até 4 MB.",
+                desc: "Tela \"Envio de documento digital\" (4 passos + \"Escolher arquivo\") e seleção de PDF único até 4MB (\"Adicione o documento\" / \"Enviar arquivo\").",
                 branches: [
-                  { code: "006-3", title: "Arquivo com páginas além do permitido", kind: "error" },
-                  { code: "006-4", title: "Arquivo maior que 4 MB", kind: "error" },
-                  { code: "006-5", title: "Arquivo não é uma CNH Digital", kind: "error" }
+                  { code: "006-3", title: "Páginas além do permitido", kind: "error", situacao: "Arquivo PDF com páginas além do permitido", msg: "Arquivo com páginas além do permitido", desc: "Botão \"Enviar arquivo\" fica desabilitado; card exibe \"Toque para substituir\"." },
+                  { code: "006-4", title: "Arquivo maior que 4 MB", kind: "error", situacao: "Arquivo acima do tamanho máximo de 4 MB", msg: "Arquivo com o tamanho maior que o permitido", desc: "Botão \"Enviar arquivo\" fica desabilitado; card exibe \"Toque para substituir\"." },
+                  { code: "006-5", title: "Tipo de documento não aceito", kind: "error", situacao: "Arquivo enviado não é uma CNH Digital", msg: "Tipo de documento não aceito, envie uma CNH Digital", desc: "Botão \"Enviar arquivo\" fica desabilitado; card exibe \"Toque para substituir\"." }
                 ]
               },
-              { code: "007", title: "Documento físico: instruções", ref: "R11", desc: "4 dicas de captura. Sem aviso da ordem obrigatória frente → verso." },
-              { code: "008", title: "Captura da frente", ref: "R07", desc: "Câmera com moldura verde, \"Tente não se mexer\" e contagem regressiva (automática)." },
+              { code: "007", title: "Documento físico: instruções", ref: "R11", desc: "Tela \"Fotografe o documento\" com 4 dicas e botão \"Avançar\". Sem aviso da ordem obrigatória frente → verso." },
+              { code: "008", title: "Captura da frente", ref: "R07", desc: "Câmera com moldura verde, texto \"Tente não se mexer\" e contagem regressiva (captura automática)." },
               {
-                code: "009", title: "Revisão da frente", ref: "R07", desc: "Botões \"Avançar\" e \"Substituir Imagem\".",
-                branches: [{ code: "009-1", title: "Falha na validação da imagem", kind: "error", ret: "Tentar novamente" }]
+                code: "009", title: "Revisão da frente", ref: "R07", desc: "Exibe \"DNI lado com foto\", imagem capturada e botões \"Avançar\" e \"Substituir Imagem\".",
+                branches: [{ code: "009-1", title: "Falha na validação da imagem", kind: "error", situacao: "Falha na validação da imagem (frente ou verso)", msg: "Vamos tentar novamente — Não foi possível validar a imagem enviada. Busque um local bem iluminado e siga as instruções na tela para fotografar o documento com a melhor qualidade.", ret: "Tentar novamente" }]
               },
-              { code: "010", title: "Captura do verso", ref: "R07 / R11", desc: "Enquadre na vertical, moldura verde e miniatura da frente. Captura automática." },
+              { code: "010", title: "Captura do verso", ref: "R07 / R11", desc: "Texto \"Enquadre o documento na posição vertical\", moldura verde e miniatura da frente. Captura automática." },
               {
-                code: "011", title: "Revisão do verso", ref: "R08 / R11", desc: "Botões \"Avançar\" e \"Substituir Imagem\".",
+                code: "011", title: "Revisão do verso", ref: "R08 / R11", desc: "Exibe \"DNI lado sem foto\", imagem capturada e botões \"Avançar\" e \"Substituir Imagem\".",
                 branches: [
-                  { code: "011-1", title: "Ordem invertida (verso antes da frente)", kind: "error", ret: "fluxo termina num aviso genérico" },
-                  { code: "009-2", title: "3ª falha somando frente e verso", kind: "error", ret: "assinatura cancelada" }
+                  { code: "011-1", title: "Ordem invertida (verso antes da frente)", kind: "error", situacao: "Ordem invertida (verso fotografado antes da frente)", msg: "Vamos tentar novamente — Não foi possível validar a imagem enviada. Busque um local bem iluminado e siga as instruções na tela para fotografar o documento com a melhor qualidade.", ret: "sem botão; fluxo encerra" },
+                  { code: "009-2", title: "3ª falha somando frente e verso", kind: "error", situacao: "3ª falha somando frente e verso (cancelamento)", msg: "Atenção! — Desculpe, não foi possível seguir com a assinatura. Por favor, gere um novo QR code ou anexe os documentos via IHS.", desc: "No remoto: \"...solicite à concessionária o reenvio do link de assinatura.\"", ret: "assinatura cancelada" }
                 ]
               }
             ]
@@ -987,14 +1021,14 @@
           {
             titulo: "Autorizações, termos e assinatura",
             nodes: [
-              { code: "012", title: "Autorizações", ref: "R09", desc: "3 switches, nenhum obrigatório. \"Boleto por E-mail\" vem ligado por padrão." },
-              { code: "013", title: "Termos — documento 1 de 2", ref: "R09", desc: "PDF embutido da Proposta de Financiamento. Botões Anterior (desabilitado) e Próximo." },
-              { code: "014", title: "Termos — documento 2 de 2", ref: "R09", desc: "PDF do Orçamento CDC. Botões Anterior e Próximo." },
-              { code: "015", title: "Aceite e ASSINAR", ref: "R09", desc: "Só no fim dos 2 documentos aparecem o switch \"Li e aceito os termos\" e o botão ASSINAR." },
-              { code: "016", title: "Rubrica (opcional)", ref: "R05 / R09", desc: "Área de desenho, botão Limpar e ASSINAR. Pode seguir em branco.", tags: ["Presencial"] },
+              { code: "012", title: "Autorizações", ref: "R09", desc: "Tela \"Autorizações / Eu autorizo:\" com 3 switches (\"Boleto por E-mail e Comunicações\" ligado por padrão, \"Receber\" e \"Compartilhar\" desligados) e CONTINUAR. Nenhum obrigatório." },
+              { code: "013", title: "Termos — documento 1 de 2", ref: "R09", desc: "Tela \"Termos\" com PDF da \"PROPOSTA DE FINANCIAMENTO - PESSOA FÍSICA\" e botões \"Anterior\" (desabilitado) e \"Próximo\"." },
+              { code: "014", title: "Termos — documento 2 de 2", ref: "R09", desc: "Tela \"Termos\" com PDF do \"ORÇAMENTO DE OPERAÇÃO DE CRÉDITO DIRETO AO CONSUMIDOR (CDC) - PRODUTOS\" e botões \"Anterior\" e \"Próximo\"." },
+              { code: "015", title: "Aceite e ASSINAR", ref: "R09", desc: "Ao fim dos 2 documentos, \"Próximo\" fica desabilitado e aparecem o switch \"Li e aceito os termos\" e o botão \"ASSINAR\"." },
+              { code: "016", title: "Rubrica (opcional)", ref: "R05 / R09", desc: "Tela \"Rubrica\" com aviso \"Não é necessário realizar assinatura conforme o documento.\", área de desenho, \"Limpar\" e \"ASSINAR\". Pode seguir em branco.", tags: ["Presencial"] },
               {
-                code: "016-1", title: "SPF: selfie e termo extras", ref: "R06", desc: "Dicas, nova captura facial, processamento, termo do Seguro Proteção Financeira e rubrica do SPF.", tags: ["SPF"],
-                branches: [{ code: "016-5", title: "Rubrica do SPF", kind: "branch", ret: "só no presencial" }]
+                code: "016-1", title: "SPF: selfie e termo extras", ref: "R06", desc: "Modal \"Dicas importantes da Captura da Selfie para Assinatura do SPF\", nova captura facial, \"Aguarde um instante...\" e termo \"PROPOSTA DE ADESÃO - SEGURO PROTEÇÃO FINANCEIRA\".", tags: ["SPF"],
+                branches: [{ code: "016-5", title: "Rubrica do SPF", kind: "branch", desc: "Tela \"Rubrica\" após o termo do seguro (\"Não é necessário realizar assinatura conforme o documento.\"), com \"Limpar\" e \"ASSINAR\".", ret: "só no presencial" }]
               }
             ]
           },
@@ -1002,10 +1036,10 @@
             titulo: "Encerramento",
             nodes: [
               {
-                code: "017", title: "Obrigado! + avaliação", ref: "R02", desc: "Avaliação de 1 a 5 estrelas. Com 5★ segue direto; com até 4★ abre a sugestão de melhoria.",
-                branches: [{ code: "017-1", title: "Nota ≤ 4 → \"Sugerir melhorias\"", kind: "branch", ret: "017-2 → 017-3 → 017-4" }]
+                code: "017", title: "Obrigado! + avaliação", ref: "R02", desc: "\"Obrigado! — Estamos formalizando seu contrato, aguarde o contato da sua concessionária.\" Avaliação de 1 a 5 estrelas e botão \"INÍCIO\" (só presencial).",
+                branches: [{ code: "017-1", title: "Nota ≤ 4 → \"SUGERIR MELHORIAS\"", kind: "branch", desc: "Exibe botão \"SUGERIR MELHORIAS\", modal \"Deixe sua opinião\" e confirmação \"Sua opinião foi enviada com sucesso. Obrigado!\".", ret: "017-2 → 017-3 → 017-4" }]
               },
-              { code: "018", title: "Fim", kind: "end", ref: "R02", desc: "Presencial: \"Assinatura finalizada para todos os assinantes\". Remoto: aviso de sucesso e fecha sozinho." }
+              { code: "018", title: "Fim", kind: "end", ref: "R02", desc: "Presencial: \"Assinantes Concessionária — Assinatura finalizada para todos os assinantes\". Remoto: \"Assinatura Digital — Assinatura finalizada com sucesso.\" (automático)." }
             ]
           }
         ]
@@ -1020,97 +1054,100 @@
             nodes: [
               {
                 code: "000", title: "Token: confirme que é você", kind: "start", ref: "D03",
-                desc: "Campo de 6 casas com teclado numérico e preenchimento automático do SMS. Reenviar liberado após 30 s.",
+                desc: "Tela \"Confirme que é você\": campo de 6 casas com preenchimento do SMS, \"Reenviar em 0:30\" / \"Reenviar código\", \"Ver como funciona\" e botão \"Continuar\".",
                 tags: ["Remoto"],
                 branches: [
-                  { code: "000-E", title: "Código errado: mostra quantas tentativas restam", kind: "error", ret: "volta à 000" },
-                  { code: "000-B", title: "Bloqueio de 5 minutos após 5 tentativas", kind: "error" },
-                  { code: "000-X", title: "Link expirado → \"Atualizar link\"", kind: "branch" },
-                  { code: "000-V", title: "Vídeo \"Como funciona\"", kind: "branch" }
+                  { code: "000-E", title: "Código incorreto (tentativas restantes)", kind: "error", situacao: "Código incorreto no campo de token", msg: "Código incorreto. Confira o SMS e tente de novo. Restam 4 tentativas.", desc: "Atualiza o contador até \"Resta 1 tentativa.\" antes do bloqueio.", ret: "volta à 000" },
+                  { code: "000-B", title: "Bloqueio de 5 minutos após 5 tentativas", kind: "error", situacao: "Token digitado errado 5 vezes (bloqueio temporário)", msg: "Acesso bloqueado por segurança — O código foi digitado errado 5 vezes. Você pode tentar de novo em 5:00 ou pedir um novo código agora.", desc: "Botão \"Enviar novo código\" libera o acesso imediatamente." },
+                  { code: "000-X", title: "Link expirado → \"Atualizar link\"", kind: "branch", desc: "Exibe \"Este link expirou — Ele foi substituído por um link novo, enviado para (11) 9••••-••00. Sua assinatura ainda não foi feita.\" e botão \"Atualizar link\"." },
+                  { code: "000-V", title: "Vídeo \"Como funciona\"", kind: "branch", desc: "Exibe \"Como funciona — Em cerca de 5 minutos você confirma sua identidade e assina o contrato, sem sair de casa.\" e botão \"Entendi\"." }
                 ]
               },
               {
                 code: "001", title: "Assinaturas da proposta", ref: "D04",
-                desc: "Cards por parte com status (Pronto / Aguardando / Concluído), progresso no topo e atualização automática a cada 15 s.",
+                desc: "Cards por parte com status (\"Pronto para assinar\" + \"Iniciar\", \"Aguardando liberação\", \"Concluído\"), progresso no topo e atualização automática a cada 15 s.",
                 tags: ["Presencial"],
-                branches: [{ code: "001-C", title: "Todas as partes concluídas", kind: "success" }]
+                branches: [{ code: "001-C", title: "Todas as partes concluídas", kind: "success", desc: "Exibe \"Todas as pessoas desta proposta já assinaram.\" e \"Todas as assinaturas foram concluídas. A concessionária vai seguir com a formalização do contrato.\"" }]
               },
-              { code: "BV", title: "Boas-vindas", ref: "D05", desc: "Mostra quem está assinando, a proposta, as etapas com tempo estimado e o que ter em mãos." }
+              { code: "BV", title: "Boas-vindas", ref: "D05", desc: "Mostra quem está assinando (ou representante legal em CNPJ), proposta, as 4 etapas com tempo estimado (~5 ou 6 min), o que ter em mãos e botão \"Começar\"." }
             ]
           },
           {
             titulo: "Selfie",
             nodes: [
-              { code: "002", title: "Vamos tirar uma selfie", ref: "D06", desc: "Dicas em 4 cards, consentimento \"Autorizo\" obrigatório e termo completo numa folha." },
+              { code: "002", title: "Vamos tirar uma selfie", ref: "D06", desc: "4 cards de dicas (Lugar iluminado, Sem acessórios, Rosto neutro, Celular na altura dos olhos), checkbox de autorização obrigatória e botão \"Abrir câmera\"." },
               {
-                code: "002-P", title: "Permissão da câmera", ref: "D07", desc: "Pedido ao tocar em \"Abrir câmera\".",
-                branches: [{ code: "002-N", title: "Câmera bloqueada: como liberar e tentar de novo", kind: "error" }]
+                code: "002-P", title: "Permissão da câmera", ref: "D07", desc: "Diálogo do navegador \"assinatura.honda.com.br quer Usar sua câmera\" com opções \"Bloquear\" e \"Permitir\" ao tocar em \"Abrir câmera\".",
+                branches: [{ code: "002-N", title: "Câmera bloqueada pelo usuário", kind: "error", situacao: "Acesso à câmera bloqueado no navegador", msg: "Precisamos da sua câmera — O acesso à câmera foi bloqueado. Sem ele não dá para tirar a selfie.", desc: "Exibe os 3 passos para liberar nas permissões do site e botão \"Já liberei, tentar de novo\"." }]
               },
-              { code: "004", title: "Captura guiada", ref: "D07", desc: "2 capturas com orientação em tempo real (posicione, aproxime, fique parado) e guia por voz opcional." },
-              { code: "005", title: "Verificando sua selfie", ref: "D07", desc: "Diz quanto tempo leva e o que está sendo conferido." },
-              { code: "004-OK", title: "Selfie confirmada", kind: "success", ref: "D18", desc: "Confirma a captura e segue sozinha para a próxima etapa em 4 s." },
+              { code: "004", title: "Captura guiada", ref: "D07", desc: "\"CAPTURA 1 DE 2\" e \"CAPTURA 2 DE 2\" com orientação em tempo real (\"Posicione o rosto dentro da moldura\", \"Agora aproxime o rosto da câmera\") e guia por voz opcional." },
+              { code: "005", title: "Verificando sua selfie", ref: "D07", desc: "\"Isso leva cerca de 10 segundos. Não feche esta tela.\" com checklist (Imagem recebida, Conferindo a qualidade da foto, Confirmando que é uma pessoa real)." },
+              { code: "004-OK", title: "Selfie confirmada", kind: "success", ref: "D18", desc: "\"Selfie confirmada — Próxima etapa: documento de identificação.\" com \"Seguindo para a próxima etapa…\" (avança sozinha em 4 s)." },
               {
-                code: "004-1", title: "Falha com motivo e tentativas", kind: "error", ref: "D08", desc: "Motivo provável (pouca luz, fora da moldura, óculos, movimento), dicas e tentativas restantes.",
-                branches: [{ code: "004-2", title: "3ª falha: assinatura encerrada", kind: "error", ret: "novo QR Code ou novo acesso" }]
+                code: "004-1", title: "Falha com motivo e tentativas", kind: "error", ref: "D08",
+                situacao: "Falha na validação da selfie",
+                msg: "Ficou escuro demais — Não conseguimos ver seu rosto com nitidez por causa da pouca luz.",
+                desc: "Adapta título e 3 dicas ao motivo (pouca luz, fora da moldura, acessório ou movimento), mostra \"Você tem mais X tentativas\" / \"Última tentativa\" e \"Tentar novamente\".",
+                branches: [{ code: "004-2", title: "3ª falha: assinatura encerrada", kind: "error", situacao: "3ª falha na selfie (ou no documento): assinatura encerrada", msg: "Não foi possível confirmar sua identidade — Por segurança, esta assinatura foi encerrada depois de 3 tentativas de selfie.", desc: "Presencial: \"Ler novo QR Code\". Remoto: \"Pedir novo acesso\". Ambos exibem \"Encerrar processo\".", ret: "novo QR Code ou novo acesso" }]
               }
             ]
           },
           {
             titulo: "Documento de identificação",
             nodes: [
-              { code: "006", title: "Qual documento você vai usar?", kind: "decision", ref: "D10", desc: "Dois cartões de escolha: Documento físico (frente e verso) ou CNH Digital (PDF do app)." },
-              { code: "007", title: "Fotografe a frente e depois o verso", ref: "D11", desc: "Ordem explícita no título e num desenho de 2 passos." },
+              { code: "006", title: "Qual documento você vai usar?", kind: "decision", ref: "D10", desc: "\"Escolha um documento de identificação com foto, válido.\" com 2 cartões: \"Documento físico\" e \"CNH Digital\", e botão \"Continuar\"." },
+              { code: "007", title: "Fotografe a frente e depois o verso", ref: "D11", desc: "Ordem explícita (1. Frente · o lado com a foto; 2. Verso · o lado sem foto), 3 dicas e botão \"Fotografar a frente\"." },
               {
-                code: "008", title: "Câmera da frente · 1 de 2", ref: "D11", desc: "Moldura que muda de cor, orientação em texto e captura automática com contagem.",
-                branches: [{ code: "008-L", title: "Verso mostrado primeiro: barrado na hora", kind: "error", ret: "vire e mostre a frente" }]
+                code: "008", title: "Câmera da frente · 1 de 2", ref: "D11", desc: "\"FRENTE DO DOCUMENTO · 1 DE 2\" com texto \"Encaixe a frente do documento (lado com foto) na moldura\", moldura que muda de cor e captura automática.",
+                branches: [{ code: "008-L", title: "Verso mostrado primeiro: barrado na hora", kind: "error", situacao: "Verso apontado na captura da frente", msg: "Este é o verso. Vire o documento e mostre a frente (lado com foto)", ret: "vire e mostre a frente" }]
               },
-              { code: "009", title: "Revisão da frente", ref: "D11", desc: "\"Usar esta foto\" ou \"Tirar outra\", com o que conferir." },
-              { code: "010", title: "Câmera do verso · 2 de 2", ref: "D11", desc: "Mesma captura guiada e automática da frente." },
+              { code: "009", title: "Revisão da frente", ref: "D11", desc: "\"Frente do documento — Confira se a foto ficou nítida, sem reflexo e com o documento inteiro.\" com botões \"Usar esta foto\" e \"Tirar outra\"." },
+              { code: "010", title: "Câmera do verso · 2 de 2", ref: "D11", desc: "\"VERSO DO DOCUMENTO · 2 DE 2\" com texto \"Agora vire e encaixe o verso do documento\" e captura automática." },
               {
-                code: "011", title: "Revisão do verso", ref: "D11", desc: "\"Usar esta foto\" ou \"Tirar outra\".",
-                branches: [{ code: "009-1", title: "Falha com motivo e tentativas restantes", kind: "error", ret: "volta ao lado que falhou" }]
+                code: "011", title: "Revisão do verso", ref: "D11", desc: "\"Verso do documento — Confira se a foto ficou nítida, sem reflexo e com o documento inteiro.\" com botões \"Usar esta foto\" e \"Tirar outra\".",
+                branches: [{ code: "009-1", title: "Falha na foto com motivo e tentativas", kind: "error", situacao: "Falha na validação da foto (frente ou verso)", msg: "Tem reflexo de luz na foto (frente) — Um brilho cobriu parte do documento e não deu para ler os dados.", desc: "Adapta mensagem e dicas para reflexo, desfocada ou cortada; informa tentativas restantes e \"Fotografar a frente/o verso de novo\".", ret: "volta ao lado que falhou" }]
               },
               {
                 code: "006-1", title: "CNH Digital: regras e exportação", ref: "D12",
-                desc: "Passo a passo para exportar o PDF e as regras (PDF original, só a CNH, até 4 MB) antes de escolher.",
+                desc: "\"Envie sua CNH Digital\" com passo a passo do app Carteira Digital de Trânsito, regras (PDF original, só a CNH, até 4 MB) antes de escolher, \"Escolher arquivo\" e \"Enviar CNH Digital\".",
                 branches: [
-                  { code: "006-3", title: "PDF com várias páginas", kind: "error" },
-                  { code: "006-4", title: "Arquivo acima de 4 MB", kind: "error" },
-                  { code: "006-5", title: "Arquivo não é uma CNH", kind: "error" },
-                  { code: "006-OK", title: "Arquivo certo", kind: "success" }
+                  { code: "006-3", title: "PDF com várias páginas", kind: "error", situacao: "PDF selecionado possui mais de uma página", msg: "Este PDF tem várias páginas. Envie só a CNH Digital exportada pelo app." },
+                  { code: "006-4", title: "Arquivo acima de 4 MB", kind: "error", situacao: "Arquivo selecionado excede o limite de 4 MB", msg: "O arquivo tem 55,5 MB e o limite é 4 MB. Exporte de novo pelo app: o PDF da CNH tem cerca de 200 KB." },
+                  { code: "006-5", title: "Arquivo não é uma CNH", kind: "error", situacao: "Arquivo selecionado não é uma CNH Digital", msg: "Este arquivo não é uma CNH Digital. Exporte o PDF pelo app Carteira Digital de Trânsito." },
+                  { code: "006-OK", title: "Arquivo certo", kind: "success", desc: "Exibe \"Arquivo certo: CNH Digital em PDF, dentro do limite.\" e habilita o botão \"Enviar CNH Digital\"." }
                 ]
               },
-              { code: "DOC-V", title: "Conferindo seu documento", ref: "D12", desc: "Tempo estimado e o que está sendo conferido, incluindo a comparação com a selfie." },
-              { code: "DOC-OK", title: "Documento confirmado", kind: "success", ref: "D18", desc: "Segue sozinho para a próxima etapa em 4 s." }
+              { code: "DOC-V", title: "Conferindo seu documento", ref: "D12", desc: "\"Isso leva cerca de 15 segundos. Não feche esta tela.\" com checklist (Documento recebido, Lendo os dados do documento, Comparando com a sua selfie)." },
+              { code: "DOC-OK", title: "Documento confirmado", kind: "success", ref: "D18", desc: "\"Documento confirmado — Próxima etapa: autorizações e contrato.\" com \"Seguindo para a próxima etapa…\" (avança sozinha em 4 s)." }
             ]
           },
           {
             titulo: "Autorizações, contrato e seguro",
             nodes: [
-              { code: "012", title: "Como prefere receber as informações?", ref: "D13", desc: "Cada autorização vira um cartão com chave grande. Nenhuma é obrigatória." },
-              { code: "013", title: "Contrato: Proposta de financiamento", ref: "D02 / D14", desc: "Texto legível, resumo dos valores no topo, A−/A+ e aceite liberado ao fim da rolagem." },
-              { code: "013-L", title: "Proposta lida até o fim", kind: "success", ref: "D14", desc: "Botão \"Aceito\" liberado." },
-              { code: "014", title: "Contrato: Orçamento CDC", ref: "D02 / D14", desc: "Segundo documento em texto, com o mesmo leitor." },
-              { code: "014-L", title: "Orçamento lido até o fim", kind: "success", ref: "D14", desc: "Botão \"Aceito\" liberado." },
-              { code: "016-4", title: "SPF: Seguro Proteção Financeira", kind: "decision", ref: "D16", desc: "3º documento, só para o proponente com SPF. Visual próprio e aceite específico.", tags: ["SPF"] },
-              { code: "016-4-L", title: "Seguro aceito", kind: "success", ref: "D16", desc: "Aceite afirmativo \"Li e concordo\" liberado ao fim da rolagem." },
-              { code: "015", title: "Tudo pronto para assinar", ref: "D15", desc: "Lista os documentos lidos e aceitos. Assinatura eletrônica sem rubrica." },
-              { code: "015-A", title: "Assinando…", ref: "D15", desc: "Processamento da assinatura." },
-              { code: "015-OK", title: "Contrato (e seguro) assinado", kind: "success", ref: "D15 / D18", desc: "Confirmação com a próxima etapa: SPF ou avaliação." }
+              { code: "012", title: "Como prefere receber as informações?", ref: "D13", desc: "\"Nenhuma opção é obrigatória. Você pode mudar isso depois com a concessionária.\" 3 cartões com \"Ver detalhes\" e botão \"Continuar\"." },
+              { code: "013", title: "Contrato: Proposta de financiamento", ref: "D02 / D14", desc: "\"Proposta de financiamento\" (Documento 1 de 3) com \"RESUMO DO SEU FINANCIAMENTO\" no topo, A−/A+ no cabeçalho e rodapé \"Role até o fim para aceitar\"." },
+              { code: "013-L", title: "Proposta lida até o fim", kind: "success", ref: "D14", desc: "Ao rolar até \"Fim do documento\", libera o botão \"Aceito e continuar\"." },
+              { code: "014", title: "Contrato: Orçamento CDC", ref: "D02 / D14", desc: "\"Orçamento do crédito (CDC)\" (Documento 2 de 3) no mesmo leitor em texto, com quadro de resumo no topo e \"Role até o fim para aceitar\"." },
+              { code: "014-L", title: "Orçamento lido até o fim", kind: "success", ref: "D14", desc: "Ao rolar até \"Fim do documento\", libera o botão \"Aceito e continuar\"." },
+              { code: "016-4", title: "SPF: Seguro Proteção Financeira", kind: "decision", ref: "D16", desc: "Documento 3 de 3, só para o proponente com SPF. \"SEGURO INCLUÍDO NA SUA PROPOSTA\", checkbox específico e botão \"Marque a opção acima para aceitar\".", tags: ["SPF"] },
+              { code: "016-4-L", title: "Seguro aceito", kind: "success", ref: "D16", desc: "Com rolagem concluída e checkbox \"Li e concordo com a contratação do Seguro Proteção Financeira...\" marcado, libera o botão \"Aceito\"." },
+              { code: "015", title: "Tudo pronto para assinar", ref: "D15", desc: "Lista os documentos lidos e aceitos com \"Rever\", explica que a assinatura usa a selfie e o documento (sem rubrica) e traz \"Assinar contrato\"." },
+              { code: "015-A", title: "Assinando o contrato…", ref: "D15", desc: "Tela de processamento exibindo \"Assinando o contrato… — Isso leva poucos segundos.\"" },
+              { code: "015-OK", title: "Contrato (e seguro) assinado", kind: "success", ref: "D15 / D18", desc: "Exibe \"Contrato e seguro assinados\" (ou \"Contrato assinado\"), \"Próxima etapa: avaliação (opcional).\" e \"Seguindo para a próxima etapa…\"." }
             ]
           },
           {
             titulo: "Encerramento",
             nodes: [
               {
-                code: "017", title: "Assinatura concluída + avaliação", ref: "D17", desc: "Avaliação opcional com motivos na mesma tela e \"Baixar cópia do contrato\".",
+                code: "017", title: "Assinatura concluída + avaliação", ref: "D17", desc: "\"Baixar cópia do contrato\", \"Como foi assinar pelo celular? (Opcional · leva 10 segundos)\" e botão \"Concluir\" / \"Concluir e chamar o próximo\".",
                 branches: [
-                  { code: "017-1", title: "Até 4★: motivos em um toque + comentário opcional", kind: "branch" },
-                  { code: "017-4", title: "Avaliação enviada", kind: "success" },
-                  { code: "017-5", title: "5★: sem comentário", kind: "success" }
+                  { code: "017-1", title: "Até 4★: motivos em um toque + comentário opcional", kind: "branch", desc: "Exibe \"O que podemos melhorar?\" com 6 opções em um toque, campo opcional e botão \"Enviar avaliação\"." },
+                  { code: "017-4", title: "Avaliação enviada", kind: "success", desc: "Exibe \"Obrigado! Sua opinião vai nos ajudar a melhorar.\"" },
+                  { code: "017-5", title: "5★: sem comentário", kind: "success", desc: "Exibe \"Obrigado pela avaliação!\" diretamente, sem pedir motivos." }
                 ]
               },
-              { code: "018", title: "Tudo certo!", kind: "end", ref: "D17", desc: "Remoto: orienta que já pode fechar a página. Presencial: volta à lista de assinantes." }
+              { code: "018", title: "Tudo certo!", kind: "end", ref: "D17", desc: "Remoto: \"Tudo certo! — Sua assinatura foi finalizada com sucesso. Você já pode fechar esta página.\" Presencial: volta à lista \"Assinaturas da proposta\"." }
             ]
           }
         ]
@@ -1150,10 +1187,14 @@
       return state.happy && (flow === "atual" || flow === "remodelado");
     }
 
+    function escHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
     // Dimensões mudam conforme o formato: cards simples ou cards com a tela ao lado.
     function layoutDims(key) {
       if (state.withScreens && screensEnabled(key)) {
-        return { mainW: 320, mainH: 306, branchW: 236, branchH: 176, branchGap: 26, branchVGap: 10, vGap: 34, colGap: 80, pad: 38, headerH: 40 };
+        return { mainW: 344, mainH: 306, branchW: 304, branchH: 194, branchGap: 26, branchVGap: 10, vGap: 34, colGap: 80, pad: 38, headerH: 40 };
       }
       return { mainW: MAIN_W, mainH: MAIN_H, branchW: BRANCH_W, branchH: BRANCH_H, branchGap: BRANCH_GAP, branchVGap: BRANCH_V_GAP, vGap: V_GAP, colGap: COL_GAP, pad: PAD, headerH: HEADER_H };
     }
@@ -1225,26 +1266,37 @@
         '<img class="dn-shot" src="' + file + '" alt="" data-screen-code="' + src.code + '">';
     }
 
+    function errKvHtml(src, clsWrap) {
+      var sit = src.situacao || src.title || "";
+      var out = '<span class="' + clsWrap + '"><b>Situação:</b> ' + escHtml(sit) + '</span>';
+      if (src.msg) out += '<span class="' + clsWrap + ' dn-kv-msg"><b>Mensagem de erro:</b> &ldquo;' + escHtml(src.msg) + '&rdquo;</span>';
+      return out;
+    }
+
     function nodeHtml(n) {
       var src = n.src;
       var kind = src.kind || "step";
       var withScreens = state.withScreens && screensEnabled();
       var tags = (src.tags || []).map(function (t) {
-        return '<span class="badge ' + (TAG_CLASS[t] || "red") + '">' + t + '</span>';
+        return '<span class="badge ' + (TAG_CLASS[t] || "red") + '">' + escHtml(t) + '</span>';
       }).join("");
       var meta = (!n.isBranch && !happyActive() && src.branches && src.branches.length)
         ? '<span class="dn-meta">' + src.branches.length + ' ramificação' + (src.branches.length > 1 ? 'ões' : '') + '</span>'
         : '';
       var cls = "diagram-node" + (n.isBranch ? " is-branch" : "") + (state.selected === n.id ? " sel" : "") + (withScreens ? " has-screen" : "");
-      var aria = src.code + ' — ' + src.title;
+      var aria = escHtml(src.code + ' — ' + src.title);
 
       if (withScreens) {
+        var hasErrKv = !!(src.situacao || src.msg);
+        var contentHtml = hasErrKv
+          ? errKvHtml(src, "dn-kv") + (src.desc ? '<span class="dn-desc">' + escHtml(src.desc) + '</span>' : '')
+          : '<span class="dn-title">' + escHtml(src.title) + '</span>' + (src.desc ? '<span class="dn-desc">' + escHtml(src.desc) + '</span>' : '');
         var body = '<span class="dn-body">' +
-          '<span class="dn-top"><span class="dn-code">' + src.code + '</span>' + (tags ? '<span class="dn-tags">' + tags + '</span>' : '') + '</span>' +
-          '<span class="dn-title">' + src.title + '</span>' +
+          '<span class="dn-top"><span class="dn-code">' + escHtml(src.code) + '</span>' + (tags ? '<span class="dn-tags">' + tags + '</span>' : '') + '</span>' +
+          contentHtml +
           (n.isBranch
-            ? (src.ret ? '<span class="dn-ret">↩ ' + src.ret + '</span>' : '')
-            : ((src.desc ? '<span class="dn-desc">' + src.desc + '</span>' : '') + meta)) +
+            ? (src.ret ? '<span class="dn-ret">↩ ' + escHtml(src.ret) + '</span>' : '')
+            : meta) +
           '</span>';
         return '<button type="button" class="' + cls + '" data-kind="' + kind + '" data-id="' + n.id + '"' +
           ' style="left:' + n.x + 'px;top:' + n.y + 'px;width:' + n.w + 'px;height:' + n.h + 'px" aria-label="' + aria + '">' +
@@ -1254,8 +1306,8 @@
 
       return '<button type="button" class="' + cls + '" data-kind="' + kind + '" data-id="' + n.id + '"' +
         ' style="left:' + n.x + 'px;top:' + n.y + 'px;width:' + n.w + 'px;height:' + n.h + 'px" aria-label="' + aria + '">' +
-        '<span class="dn-top"><span class="dn-code">' + src.code + '</span>' + (tags ? '<span class="dn-tags">' + tags + '</span>' : '') + '</span>' +
-        '<span class="dn-title">' + src.title + '</span>' + meta +
+        '<span class="dn-top"><span class="dn-code">' + escHtml(src.code) + '</span>' + (tags ? '<span class="dn-tags">' + tags + '</span>' : '') + '</span>' +
+        '<span class="dn-title">' + escHtml(src.title) + '</span>' + meta +
         '</button>';
     }
 
@@ -1486,29 +1538,41 @@
         var nodes = fase.nodes.map(function (n, ni) {
           var kind = n.kind || "step";
           var tags = (n.tags || []).map(function (t) {
-            return '<span class="badge ' + (TAG_CLASS[t] || "red") + '">' + t + '</span>';
+            return '<span class="badge ' + (TAG_CLASS[t] || "red") + '">' + escHtml(t) + '</span>';
           }).join("");
 
           var branches = "";
           if (n.branches && n.branches.length) {
             branches = '<div class="flow-branches">' + n.branches.map(function (b) {
               var bkind = b.kind || "branch";
+              var retHtml = b.ret ? ' <span class="flow-ret">↩ ' + escHtml(b.ret) + '</span>' : '';
+              var bBody = (b.situacao || b.msg)
+                ? '<span><b>Situação:</b> ' + escHtml(b.situacao || b.title) +
+                  (b.msg ? '<br><span style="color:#8b1b14"><b style="color:#b42318">Mensagem de erro:</b> &ldquo;' + escHtml(b.msg) + '&rdquo;</span>' : '') +
+                  (b.desc ? '<br><span style="color:#666">' + escHtml(b.desc) + '</span>' : '') + retHtml + '</span>'
+                : '<span><b>' + escHtml(b.title) + '</b>' + (b.desc ? ' — ' + escHtml(b.desc) : '') + retHtml + '</span>';
               return '<div class="flow-branch" data-kind="' + bkind + '" data-filter="' + filterCat(bkind) + '">' +
-                '<span class="flow-branch-code">' + b.code + '</span>' +
-                '<span>' + b.title + (b.ret ? ' <span class="flow-ret">↩ ' + b.ret + '</span>' : '') + '</span>' +
+                '<span class="flow-branch-code">' + escHtml(b.code) + '</span>' +
+                bBody +
                 '</div>';
             }).join("") + '</div>';
           }
 
+          var bodyHtml = (n.situacao || n.msg)
+            ? '<div class="flow-err-kv"><b>Situação:</b> ' + escHtml(n.situacao || n.title) +
+              (n.msg ? '<br><span class="err-msg"><b>Mensagem de erro:</b> &ldquo;' + escHtml(n.msg) + '&rdquo;</span>' : '') +
+              (n.desc ? '<span class="flow-err-note">' + escHtml(n.desc) + '</span>' : '') + '</div>'
+            : (n.desc ? '<p>' + escHtml(n.desc) + '</p>' : '');
+
           return '<div class="flow-node" data-kind="' + kind + '" data-filter="' + filterCat(kind) + '">' +
-            '<div class="flow-node-top"><span class="flow-code">' + n.code + '</span><b>' + n.title + '</b>' + tags + '</div>' +
-            (n.desc ? '<p>' + n.desc + '</p>' : '') + branches +
+            '<div class="flow-node-top"><span class="flow-code">' + escHtml(n.code) + '</span><b>' + escHtml(n.title) + '</b>' + tags + '</div>' +
+            bodyHtml + branches +
             '</div>' +
             (ni < fase.nodes.length - 1 ? '<div class="flow-arrow">↓</div>' : '');
         }).join("");
 
         return '<section class="flow-phase">' +
-          '<div class="flow-phase-head"><span class="flow-phase-num">' + (fi + 1) + '</span><h3>' + fase.titulo + '</h3></div>' +
+          '<div class="flow-phase-head"><span class="flow-phase-num">' + (fi + 1) + '</span><h3>' + escHtml(fase.titulo) + '</h3></div>' +
           nodes + '</section>';
       }).join("");
 
@@ -1571,21 +1635,35 @@
         return '<span class="badge ' + (TAG_CLASS[t] || "red") + '">' + t + '</span>';
       }).join("");
 
-      document.getElementById("detailDesc").textContent = src.desc || "";
+      var descEl = document.getElementById("detailDesc");
+      if (src.situacao || src.msg) {
+        descEl.innerHTML =
+          '<div class="detail-kv"><b>Situação:</b> ' + escHtml(src.situacao || src.title) + '</div>' +
+          (src.msg ? '<div class="detail-kv detail-kv-msg"><b>Mensagem de erro:</b> &ldquo;' + escHtml(src.msg) + '&rdquo;</div>' : '') +
+          (src.desc ? '<div class="detail-kv-note">' + escHtml(src.desc) + '</div>' : '');
+      } else {
+        descEl.textContent = src.desc || "";
+      }
 
       var bEl = document.getElementById("detailBranches");
       if (n.isBranch) {
-        bEl.innerHTML = '<div class="detail-branch-note">Ramificação de <b>' + n.parent.src.code + " · " + n.parent.src.title + '</b>' +
-          (src.ret ? ' · <span class="flow-ret">↩ ' + src.ret + '</span>' : '') + '</div>';
+        bEl.innerHTML = '<div class="detail-branch-note">Ramificação de <b>' + escHtml(n.parent.src.code + " · " + n.parent.src.title) + '</b>' +
+          (src.ret ? ' · <span class="flow-ret">↩ ' + escHtml(src.ret) + '</span>' : '') + '</div>';
       } else if (src.branches && src.branches.length) {
         if (happyActive()) {
           bEl.innerHTML = '<div class="detail-branch-note">Modo <b>caminho feliz</b> ativo: as ramificações desta tela estão ocultas no diagrama. Desative <b>Caminho feliz</b> para exibi-las novamente.</div>';
         } else {
           bEl.innerHTML = '<h3>Ramificações</h3>' + src.branches.map(function (b, i) {
             var bid = n.id + "-b" + i;
+            var retHtml = b.ret ? ' <span class="flow-ret">↩ ' + escHtml(b.ret) + '</span>' : '';
+            var txtHtml = (b.situacao || b.msg)
+              ? '<span><b>Situação:</b> ' + escHtml(b.situacao || b.title) +
+                (b.msg ? '<br><span style="color:#8b1b14"><b style="color:#b42318">Mensagem de erro:</b> &ldquo;' + escHtml(b.msg) + '&rdquo;</span>' : '') +
+                retHtml + '</span>'
+              : '<span><b>' + escHtml(b.title) + '</b>' + (b.desc ? ' — ' + escHtml(b.desc) : '') + retHtml + '</span>';
             return '<button type="button" class="detail-branch" data-kind="' + (b.kind || "branch") + '" data-id="' + bid + '">' +
-              '<span class="detail-branch-code">' + b.code + '</span>' +
-              '<span>' + b.title + (b.ret ? ' <span class="flow-ret">↩ ' + b.ret + '</span>' : '') + '</span>' +
+              '<span class="detail-branch-code">' + escHtml(b.code) + '</span>' +
+              txtHtml +
               '</button>';
           }).join("");
         }
@@ -2284,15 +2362,37 @@
         y += h + 12;
       }
 
+      function nodeDescText(node) {
+        if (node.situacao || node.msg) {
+          var parts = ["Situação: " + (node.situacao || node.title)];
+          if (node.msg) parts.push('Mensagem de erro: "' + node.msg + '"');
+          if (node.desc) parts.push(node.desc);
+          return parts.join(" · ");
+        }
+        return node.desc || "";
+      }
+
+      function branchText(b) {
+        var tail = b.ret ? "  ·  <- " + b.ret : "";
+        if (b.situacao || b.msg) {
+          var s = "Situação: " + (b.situacao || b.title);
+          if (b.msg) s += ' | Mensagem de erro: "' + b.msg + '"';
+          if (b.desc) s += " | " + b.desc;
+          return s + tail;
+        }
+        return b.title + (b.desc ? " — " + b.desc : "") + tail;
+      }
+
       function nodeMetrics(node, branches) {
         var tw = CONTENT_W - 26;
         var titleLines = wrap(node.title, tw, 9.5, true);
-        var descLines = node.desc ? wrap(node.desc, tw, 8.5, false) : [];
+        var fullDesc = nodeDescText(node);
+        var descLines = fullDesc ? wrap(fullDesc, tw, 8.5, false) : [];
         branches = branches || [];
         var brData = branches.map(function (b) {
           var codeW = textWidth(b.code, 7, true);
           var avail = (CONTENT_W - 24) - 14 - codeW - 6;
-          var lines = wrap(b.title + (b.ret ? "  ·  " + b.ret : ""), avail, 7.5, false);
+          var lines = wrap(branchText(b), avail, 7.5, false);
           return { b: b, lines: lines, codeW: codeW };
         });
         var titleLast = 30 + (titleLines.length - 1) * 12;
