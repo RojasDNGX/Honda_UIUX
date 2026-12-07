@@ -1230,7 +1230,7 @@
             (n.branches || []).forEach(function (b, bi) {
               var bid = id + "-b" + bi;
               var by = y + bi * (D.branchH + D.branchVGap);
-              var bnode = { id: bid, src: b, parent: node, phase: pi, index: ni, x: x + D.mainW + D.branchGap, y: by, w: D.branchW, h: D.branchH, isBranch: true };
+              var bnode = { id: bid, src: b, parent: node, phase: pi, phaseTitle: fase.titulo, index: ni, x: x + D.mainW + D.branchGap, y: by, w: D.branchW, h: D.branchH, isBranch: true };
               branches.push(bnode); byId[bid] = bnode;
               bExtent = Math.max(bExtent, (bi + 1) * (D.branchH + D.branchVGap));
             });
@@ -1619,7 +1619,8 @@
       var kind = src.kind || "step";
       var L = state.layout;
 
-      document.getElementById("detailCrumb").textContent = "Fase " + (n.phase + 1) + " · " + n.phaseTitle;
+      var phaseTitle = n.phaseTitle || (n.parent && n.parent.phaseTitle) || "";
+      document.getElementById("detailCrumb").textContent = "Fase " + (n.phase + 1) + (phaseTitle ? " · " + phaseTitle : "");
       document.getElementById("detailCode").textContent = src.code;
       document.getElementById("detailTitle").textContent = src.title;
 
