@@ -789,7 +789,7 @@
         </div>
         <p class="lead lead-normal">
           Diagrama completo das telas e das <b>ramificações condicionais</b>. Clique em qualquer tela do diagrama para ver os detalhes abaixo.
-          Alterne entre o <b>fluxo atual</b> e o <b>fluxo remodelado</b> e, no fluxo atual, use <b>Caminho feliz</b> para ocultar as ramificações de erro.
+          Alterne entre o <b>fluxo atual</b> e o <b>fluxo remodelado</b> e use <b>Caminho feliz</b> para ocultar as ramificações de erro.
         </p>
         <p class="lead lead-only">
           Use os filtros para destacar <b>decisões</b>, <b>erros/desvios</b> e <b>conclusões</b>. O filtro <b>Conclusão</b> exibe o <b>caminho feliz</b>, sem as ramificações de erro.
@@ -1165,9 +1165,10 @@
       return flow === "atual" || flow === "remodelado";
     }
 
-    // Modo "caminho feliz": por enquanto só no fluxo atual, sem as ramificações.
+    // Modo "caminho feliz": sequência principal, sem ramificações nem telas de erro.
     function happyActive(key) {
-      return state.happy && (key || state.flow) === "atual";
+      var flow = key || state.flow;
+      return state.happy && (flow === "atual" || flow === "remodelado");
     }
 
     // Dimensões mudam conforme o formato: cards simples ou cards com a tela ao lado.
@@ -1186,7 +1187,15 @@
       var y0 = D.headerH + D.pad;
       var phases = [], nodes = [], branches = [], byId = {};
 
-      f.fases.forEach(function (fase, pi) {
+      // No caminho feliz, telas de erro saem da sequência principal.
+      var fases = happy ? f.fases.map(function (fase) {
+        return {
+          titulo: fase.titulo,
+          nodes: fase.nodes.filter(function (n) { return (n.kind || "step") !== "error"; })
+        };
+      }).filter(function (fase) { return fase.nodes.length > 0; }) : f.fases;
+
+      fases.forEach(function (fase, pi) {
         var x = D.pad + pi * (colW + D.colGap);
         var y = y0;
         var phaseNodes = [];
@@ -1355,14 +1364,12 @@
     function syncHappyToggle() {
       var btn = document.getElementById("happyBtn");
       if (!btn) return;
-      var available = state.flow === "atual";
+      var available = screensEnabled();
       btn.hidden = !available;
       var on = available && state.happy;
       btn.classList.toggle("on", on);
       btn.setAttribute("aria-pressed", on ? "true" : "false");
-      btn.title = available
-        ? (on ? "Voltar a exibir as ramificações de erro" : "Ver apenas o caminho feliz, sem as ramificações de erro")
-        : "Disponível apenas no fluxo atual";
+      btn.title = on ? "Voltar a exibir as ramificações de erro" : "Ver apenas o caminho feliz, sem as ramificações de erro";
     }
 
     function syncViewSwitch() {
@@ -1659,8 +1666,6 @@
       btn.classList.add("sel");
       state.flow = btn.dataset.flow;
       state.selected = null;
-      // O caminho feliz está disponível apenas no fluxo atual.
-      if (state.flow !== "atual") state.happy = false;
       if (document.body.classList.contains("only-flow")) {
         renderFull(state.flow);
       } else {
@@ -1669,11 +1674,31 @@
     });
 
     document.getElementById("happyBtn").addEventListener("click", function () {
-      if (state.flow !== "atual") return;
+      if (!screensEnabled()) return;
       state.happy = !state.happy;
-      // Se uma ramificação estava selecionada, mantém o foco na tela de origem.
       var cur = state.layout && state.layout.byId[state.selected];
-      if (state.happy && cur && cur.isBranch) state.selected = cur.parent.id;
+      if (state.happy && cur) {
+        if (cur.isBranch) {
+          // Se uma ramificação estava selecionada, mantém o foco na tela de origem.
+          state.selected = cur.parent.id;
+        } else if ((cur.src.kind || "step") === "error") {
+          // Telas de erro saem do caminho feliz: vai para a tela vizinha.
+          var list = state.layout.nodes;
+          var idx = list.indexOf(cur);
+          var pick = null;
+          for (var d = 1; d < list.length && !pick; d++) {
+            var before = list[idx - d], after = list[idx + d];
+            if (before && before.phase === cur.phase && (before.src.kind || "step") !== "error") pick = before;
+            else if (after && after.phase === cur.phase && (after.src.kind || "step") !== "error") pick = after;
+          }
+          if (!pick) {
+            for (var i = 0; i < list.length; i++) {
+              if ((list[i].src.kind || "step") !== "error") { pick = list[i]; break; }
+            }
+          }
+          state.selected = pick ? pick.id : null;
+        }
+      }
       renderDiagram();
     });
 
