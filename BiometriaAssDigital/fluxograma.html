@@ -789,10 +789,10 @@
         </div>
         <p class="lead lead-normal">
           Diagrama completo das telas e das <b>ramificações condicionais</b>. Clique em qualquer tela do diagrama para ver os detalhes abaixo.
-          Alterne entre o <b>fluxo atual</b> e o <b>fluxo remodelado</b>.
+          Alterne entre o <b>fluxo atual</b> e o <b>fluxo remodelado</b> e, no fluxo atual, use <b>Caminho feliz</b> para ocultar as ramificações de erro.
         </p>
         <p class="lead lead-only">
-          Use os filtros para destacar <b>decisões</b>, <b>erros/desvios</b> e <b>conclusões</b>.
+          Use os filtros para destacar <b>decisões</b>, <b>erros/desvios</b> e <b>conclusões</b>. O filtro <b>Conclusão</b> exibe o <b>caminho feliz</b>, sem as ramificações de erro.
           Alterne entre o <b>fluxo atual</b> e o <b>fluxo remodelado</b>.
         </p>
       </div>
@@ -807,7 +807,7 @@
             <span class="lg-label">Filtros:</span>
             <button type="button" class="lg-btn off" data-filter="decision" aria-pressed="false"><i class="lg-decision"></i> Decisão</button>
             <button type="button" class="lg-btn off" data-filter="error" aria-pressed="false"><i class="lg-error"></i> Erro / desvio</button>
-            <button type="button" class="lg-btn off" data-filter="success" aria-pressed="false"><i class="lg-success"></i> Conclusão</button>
+            <button type="button" class="lg-btn off" data-filter="success" aria-pressed="false" title="Exibe o caminho feliz, sem as ramificações de erro"><i class="lg-success"></i> Conclusão</button>
           </div>
           <button type="button" class="btn-pill" id="onlyBtn" aria-pressed="false" title="Ver o fluxograma completo em cards">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/></svg>
@@ -827,6 +827,10 @@
           Diagrama do fluxo
         </h2>
         <div class="sec-actions">
+          <button type="button" class="btn-pill" id="happyBtn" aria-pressed="false" title="Ver apenas o caminho feliz, sem as ramificações de erro">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            <span>Caminho feliz</span>
+          </button>
           <div class="view-seg" id="diagramViewSeg" role="group" aria-label="Formato do diagrama">
             <button type="button" data-view="cards" class="sel" aria-pressed="true" title="Diagrama atual, só com os cards">Cards</button>
             <button type="button" data-view="screens" aria-pressed="false" title="Cards com a miniatura da respectiva tela do fluxo">Cards + telas</button>
@@ -1146,7 +1150,7 @@
     var linksEl = document.getElementById("links");
     var nodesLayer = document.getElementById("nodesLayer");
 
-    var state = { flow: "atual", selected: null, zoom: 0.9, stacked: false, zoomBeforeFit: 0.9, layout: null, navIdx: 0, withScreens: false };
+    var state = { flow: "atual", selected: null, zoom: 0.9, stacked: false, zoomBeforeFit: 0.9, layout: null, navIdx: 0, withScreens: false, happy: false };
     var activeFilters = { decision: false, error: false, success: false };
 
     function badgeClass(kind) {
@@ -1161,6 +1165,11 @@
       return flow === "atual" || flow === "remodelado";
     }
 
+    // Modo "caminho feliz": por enquanto só no fluxo atual, sem as ramificações.
+    function happyActive(key) {
+      return state.happy && (key || state.flow) === "atual";
+    }
+
     // Dimensões mudam conforme o formato: cards simples ou cards com a tela ao lado.
     function layoutDims(key) {
       if (state.withScreens && screensEnabled(key)) {
@@ -1172,7 +1181,8 @@
     function buildLayout(key) {
       var f = FLUXOS[key];
       var D = layoutDims(key);
-      var colW = D.mainW + D.branchGap + D.branchW;
+      var happy = happyActive(key);
+      var colW = happy ? D.mainW : D.mainW + D.branchGap + D.branchW;
       var y0 = D.headerH + D.pad;
       var phases = [], nodes = [], branches = [], byId = {};
 
@@ -1185,18 +1195,21 @@
           var node = { id: id, src: n, phase: pi, phaseTitle: fase.titulo, index: ni, x: x, y: y, w: D.mainW, h: D.mainH, isBranch: false };
           nodes.push(node); byId[id] = node; phaseNodes.push(node);
 
+          // No modo caminho feliz as ramificações não entram no layout.
           var bExtent = 0;
-          (n.branches || []).forEach(function (b, bi) {
-            var bid = id + "-b" + bi;
-            var by = y + bi * (D.branchH + D.branchVGap);
-            var bnode = { id: bid, src: b, parent: node, phase: pi, index: ni, x: x + D.mainW + D.branchGap, y: by, w: D.branchW, h: D.branchH, isBranch: true };
-            branches.push(bnode); byId[bid] = bnode;
-            bExtent = Math.max(bExtent, (bi + 1) * (D.branchH + D.branchVGap));
-          });
+          if (!happy) {
+            (n.branches || []).forEach(function (b, bi) {
+              var bid = id + "-b" + bi;
+              var by = y + bi * (D.branchH + D.branchVGap);
+              var bnode = { id: bid, src: b, parent: node, phase: pi, index: ni, x: x + D.mainW + D.branchGap, y: by, w: D.branchW, h: D.branchH, isBranch: true };
+              branches.push(bnode); byId[bid] = bnode;
+              bExtent = Math.max(bExtent, (bi + 1) * (D.branchH + D.branchVGap));
+            });
+          }
 
           y += Math.max(D.mainH, bExtent) + D.vGap;
         });
-        phases.push({ index: pi, title: fase.titulo, x: x, y: y0, w: colW, nodes: phaseNodes });
+        phases.push({ index: pi, title: fase.titulo, x: x, y: y0, w: colW, labelW: happy ? colW + D.colGap : colW, nodes: phaseNodes });
       });
 
       var edges = [];
@@ -1231,7 +1244,7 @@
       var tags = (src.tags || []).map(function (t) {
         return '<span class="badge ' + (TAG_CLASS[t] || "red") + '">' + t + '</span>';
       }).join("");
-      var meta = (!n.isBranch && src.branches && src.branches.length)
+      var meta = (!n.isBranch && !happyActive() && src.branches && src.branches.length)
         ? '<span class="dn-meta">' + src.branches.length + ' ramificação' + (src.branches.length > 1 ? 'ões' : '') + '</span>'
         : '';
       var cls = "diagram-node" + (n.isBranch ? " is-branch" : "") + (state.selected === n.id ? " sel" : "") + (withScreens ? " has-screen" : "");
@@ -1301,7 +1314,7 @@
       var f = FLUXOS[state.flow];
 
       var labels = L.phases.map(function (ph) {
-        return '<div class="phase-label" style="left:' + ph.x + 'px;top:12px;width:' + ph.w + 'px">' + (ph.index + 1) + '. ' + ph.title + '</div>';
+        return '<div class="phase-label" style="left:' + ph.x + 'px;top:12px;width:' + (ph.labelW || ph.w) + 'px">' + (ph.index + 1) + '. ' + ph.title + '</div>';
       }).join("");
 
       nodesLayer.innerHTML = labels + L.nodes.map(nodeHtml).join("") + L.branches.map(nodeHtml).join("");
@@ -1313,8 +1326,11 @@
       canvas.style.width = L.width + "px";
       canvas.style.height = L.height + "px";
 
-      document.getElementById("flowSubtitle").textContent = f.label + " · " + f.sub;
+      document.getElementById("flowSubtitle").textContent = f.label + " · " + (happyActive()
+        ? "Caminho feliz: sequência principal, sem as ramificações de erro."
+        : f.sub);
       syncViewSwitch();
+      syncHappyToggle();
       updateFlowHint();
 
       // Mantém a seleção se existir neste fluxo; senão, começa na primeira tela.
@@ -1327,9 +1343,26 @@
     function updateFlowHint() {
       var el = document.getElementById("flowHintText");
       if (!el) return;
+      if (happyActive()) {
+        el.textContent = "Modo caminho feliz: apenas a sequência principal, sem as ramificações de erro. Arraste o diagrama para navegar. Clique em uma tela para sincronizar os detalhes. Use ← / → para navegar e Esc para sair do modo fluxograma.";
+        return;
+      }
       el.textContent = (state.withScreens && screensEnabled())
         ? "Arraste o diagrama para navegar. As miniaturas são as telas reais do fluxo exibido. Clique em um card para sincronizar os detalhes. Use ← / → para navegar e Esc para sair do modo fluxograma."
         : "Arraste o diagrama para navegar. Clique em uma tela para sincronizar os detalhes. Use ← / → para navegar e Esc para sair do modo fluxograma.";
+    }
+
+    function syncHappyToggle() {
+      var btn = document.getElementById("happyBtn");
+      if (!btn) return;
+      var available = state.flow === "atual";
+      btn.hidden = !available;
+      var on = available && state.happy;
+      btn.classList.toggle("on", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.title = available
+        ? (on ? "Voltar a exibir as ramificações de erro" : "Ver apenas o caminho feliz, sem as ramificações de erro")
+        : "Disponível apenas no fluxo atual";
     }
 
     function syncViewSwitch() {
@@ -1407,19 +1440,28 @@
 
     function applyFullFilters() {
       var root = document.getElementById("fullRoot");
+      var f = FLUXOS[state.flow];
+      // O filtro "Conclusão" representa o caminho feliz: mostra a sequência
+      // principal (sem nós de erro) e oculta as ramificações.
+      var happyOn = activeFilters.success;
+      var otherOn = activeFilters.decision || activeFilters.error;
       var anyOn = activeFilters.decision || activeFilters.error || activeFilters.success;
 
       root.querySelectorAll(".flow-node").forEach(function (card) {
         var ownOn = !!activeFilters[card.getAttribute("data-filter")];
+        var isErrorNode = card.getAttribute("data-kind") === "error";
         var hasBranchOn = false;
         card.querySelectorAll(".flow-branch").forEach(function (b) {
-          var on = !anyOn || !!activeFilters[b.getAttribute("data-filter")];
+          var bcat = b.getAttribute("data-filter");
+          var on = happyOn
+            ? (otherOn && bcat !== "success" && !!activeFilters[bcat])
+            : (!anyOn || !!activeFilters[bcat]);
           b.classList.toggle("f-out", !on);
           if (on) hasBranchOn = true;
         });
-        var show = !anyOn || ownOn || hasBranchOn;
+        var show = happyOn ? !isErrorNode : (!anyOn || ownOn || hasBranchOn);
         card.classList.toggle("f-out", !show);
-        card.classList.toggle("ctx", anyOn && show && !ownOn);
+        card.classList.toggle("ctx", !happyOn && anyOn && show && !ownOn);
         var wrap = card.querySelector(".flow-branches");
         if (wrap) {
           var visible = wrap.querySelectorAll(".flow-branch:not(.f-out)").length;
@@ -1435,6 +1477,17 @@
       root.classList.toggle("filtering", anyOn);
       var hasVisible = root.querySelector(".flow-node:not(.f-out)") !== null;
       document.getElementById("fullEmpty").hidden = hasVisible || !anyOn;
+
+      var subEl = document.getElementById("fullSubtitle");
+      if (subEl) {
+        var sub = f.sub;
+        if (happyOn) {
+          sub = otherOn
+            ? "Caminho feliz: sequência principal, com as ramificações selecionadas destacadas."
+            : "Caminho feliz: sequência principal, sem as ramificações de erro.";
+        }
+        subEl.textContent = f.label + " · " + sub;
+      }
     }
 
     // Visão completa em cards: todas as telas, descrições e ramificações.
@@ -1536,13 +1589,17 @@
         bEl.innerHTML = '<div class="detail-branch-note">Ramificação de <b>' + n.parent.src.code + " · " + n.parent.src.title + '</b>' +
           (src.ret ? ' · <span class="flow-ret">↩ ' + src.ret + '</span>' : '') + '</div>';
       } else if (src.branches && src.branches.length) {
-        bEl.innerHTML = '<h3>Ramificações</h3>' + src.branches.map(function (b, i) {
-          var bid = n.id + "-b" + i;
-          return '<button type="button" class="detail-branch" data-kind="' + (b.kind || "branch") + '" data-id="' + bid + '">' +
-            '<span class="detail-branch-code">' + b.code + '</span>' +
-            '<span>' + b.title + (b.ret ? ' <span class="flow-ret">↩ ' + b.ret + '</span>' : '') + '</span>' +
-            '</button>';
-        }).join("");
+        if (happyActive()) {
+          bEl.innerHTML = '<div class="detail-branch-note">Modo <b>caminho feliz</b> ativo: as ramificações desta tela estão ocultas no diagrama. Desative <b>Caminho feliz</b> para exibi-las novamente.</div>';
+        } else {
+          bEl.innerHTML = '<h3>Ramificações</h3>' + src.branches.map(function (b, i) {
+            var bid = n.id + "-b" + i;
+            return '<button type="button" class="detail-branch" data-kind="' + (b.kind || "branch") + '" data-id="' + bid + '">' +
+              '<span class="detail-branch-code">' + b.code + '</span>' +
+              '<span>' + b.title + (b.ret ? ' <span class="flow-ret">↩ ' + b.ret + '</span>' : '') + '</span>' +
+              '</button>';
+          }).join("");
+        }
       } else {
         bEl.innerHTML = "";
       }
@@ -1602,11 +1659,22 @@
       btn.classList.add("sel");
       state.flow = btn.dataset.flow;
       state.selected = null;
+      // O caminho feliz está disponível apenas no fluxo atual.
+      if (state.flow !== "atual") state.happy = false;
       if (document.body.classList.contains("only-flow")) {
         renderFull(state.flow);
       } else {
         renderDiagram();
       }
+    });
+
+    document.getElementById("happyBtn").addEventListener("click", function () {
+      if (state.flow !== "atual") return;
+      state.happy = !state.happy;
+      // Se uma ramificação estava selecionada, mantém o foco na tela de origem.
+      var cur = state.layout && state.layout.byId[state.selected];
+      if (state.happy && cur && cur.isBranch) state.selected = cur.parent.id;
+      renderDiagram();
     });
 
     document.getElementById("diagramViewSeg").addEventListener("click", function (e) {
@@ -1878,6 +1946,7 @@
           restore();
           shot.__flowKey = flowKey;
           shot.__layoutWidth = L.width;
+          shot.__happy = happyActive();
           resolve(shot);
         }).catch(function (err) {
           restore();
@@ -1934,7 +2003,9 @@
       ctx.fillText("Diagrama do fluxo", x + innerPad, y + 34 * S);
       ctx.fillStyle = "#6b6b6b";
       ctx.font = "500 " + (11.5 * S) + "px " + FONT;
-      ctx.fillText(f.label + " · " + f.sub, x + innerPad, y + 53 * S, cardW - innerPad * 2);
+      ctx.fillText(f.label + " · " + (shot.__happy
+        ? "Caminho feliz: sequência principal, sem as ramificações de erro."
+        : f.sub), x + innerPad, y + 53 * S, cardW - innerPad * 2);
 
       // Diagrama.
       var ix = x + innerPad, iy = y + headerH;
@@ -2020,7 +2091,7 @@
       dlBtn.disabled = true;
       dlBtn.setAttribute("aria-busy", "true");
       diagramLoading.hidden = false;
-      var base = "fluxograma-biometria-" + state.flow + "-" + fileStamp();
+      var base = "fluxograma-biometria-" + state.flow + (happyActive() ? "-caminho-feliz" : "") + "-" + fileStamp();
 
       function runExport() {
         captureDiagram()
@@ -2190,7 +2261,7 @@
         var filterLabels = [];
         if (activeFilters.decision) filterLabels.push("Decisão");
         if (activeFilters.error) filterLabels.push("Erro / desvio");
-        if (activeFilters.success) filterLabels.push("Conclusão");
+        if (activeFilters.success) filterLabels.push("Conclusão (caminho feliz)");
         if (filterLabels.length) {
           ensure(14);
           addText(MARGIN, y + 8, "Filtros ativos: " + filterLabels.join(" · "), 7.5, true, C.red);
@@ -2332,17 +2403,29 @@
       }
 
       // Respeita os filtros ativos na visão "apenas fluxograma".
+      // "Conclusão" é o caminho feliz: sequência principal, sem nós de erro.
       function visibleGroups() {
+        var happyOn = activeFilters.success;
+        var otherOn = activeFilters.decision || activeFilters.error;
         var anyOn = activeFilters.decision || activeFilters.error || activeFilters.success;
         return f.fases.map(function (fase) {
           var nodes = fase.nodes.map(function (node) {
+            var kind = node.kind || "step";
             var all = node.branches || [];
-            var branches = !anyOn ? all : all.filter(function (b) {
-              return !!activeFilters[filterCat(b.kind || "branch")];
-            });
-            var ownOn = !anyOn || !!activeFilters[filterCat(node.kind || "step")];
-            var show = !anyOn || ownOn || branches.length > 0;
-            return show ? { node: node, branches: branches, ctx: anyOn && !ownOn } : null;
+            var branches;
+            if (happyOn) {
+              branches = otherOn ? all.filter(function (b) {
+                var bcat = filterCat(b.kind || "branch");
+                return bcat !== "success" && !!activeFilters[bcat];
+              }) : [];
+            } else {
+              branches = !anyOn ? all : all.filter(function (b) {
+                return !!activeFilters[filterCat(b.kind || "branch")];
+              });
+            }
+            var ownOn = !anyOn || !!activeFilters[filterCat(kind)];
+            var show = happyOn ? kind !== "error" : (!anyOn || ownOn || branches.length > 0);
+            return show ? { node: node, branches: branches, ctx: !happyOn && anyOn && !ownOn } : null;
           }).filter(function (entry) { return entry; });
           return { fase: fase, nodes: nodes };
         }).filter(function (group) { return group.nodes.length > 0; });
