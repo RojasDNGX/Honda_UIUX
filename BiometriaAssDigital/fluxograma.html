@@ -289,28 +289,9 @@
   .seg button + button { border-left: 1.5px solid var(--red); }
   .seg button.sel { background: var(--red); color: #fff; }
 
-  /* Alternância entre o diagrama de cards atual e a versão com as telas do fluxo. */
-  .view-seg {
-    display: inline-flex;
-    border: 1.5px solid rgba(214, 0, 28, 0.3);
-    border-radius: 999px;
-    overflow: hidden;
-    background: #fff;
-  }
-  .view-seg button {
-    border: none;
-    background: #fff;
-    color: #333;
-    font-size: 11.5px;
-    font-weight: 700;
-    padding: 6px 11px;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: background 0.15s ease, color 0.15s ease;
-  }
-  .view-seg button + button { border-left: 1px solid rgba(214, 0, 28, 0.18); }
-  .view-seg button:hover { background: rgba(214, 0, 28, 0.06); }
-  .view-seg button.sel { background: var(--red); color: #fff; }
+  /* Alternância entre o diagrama de cards atual e a versão com as telas do fluxo.
+     O botão é único (#viewToggleBtn) e alterna o próprio caption entre os modos. */
+
 
   .btn-pill {
     display: inline-flex;
@@ -828,13 +809,11 @@
         </h2>
         <div class="sec-actions">
           <button type="button" class="btn-pill" id="happyBtn" aria-pressed="false" title="Ver apenas o caminho feliz, sem as ramificações de erro">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
             <span>Caminho feliz</span>
           </button>
-          <div class="view-seg" id="diagramViewSeg" role="group" aria-label="Formato do diagrama">
-            <button type="button" data-view="cards" class="sel" aria-pressed="true" title="Diagrama atual, só com os cards">Cards</button>
-            <button type="button" data-view="screens" aria-pressed="false" title="Cards com a miniatura da respectiva tela do fluxo">Cards + telas</button>
-          </div>
+          <button type="button" class="btn-pill" id="viewToggleBtn" aria-pressed="false" title="Exibir os cards com a miniatura da respectiva tela do fluxo">
+            <span id="viewToggleLabel">Cards + telas</span>
+          </button>
           <div class="zoom-ctrl" aria-label="Zoom do diagrama">
             <button type="button" id="zoomOut" aria-label="Diminuir zoom">−</button>
             <span class="z-label" id="zoomLabel">100%</span>
@@ -1373,14 +1352,17 @@
     }
 
     function syncViewSwitch() {
-      var seg = document.getElementById("diagramViewSeg");
-      if (!seg) return;
-      seg.hidden = !screensEnabled();
-      seg.querySelectorAll("button[data-view]").forEach(function (b) {
-        var on = (b.getAttribute("data-view") === "screens") === state.withScreens;
-        b.classList.toggle("sel", on);
-        b.setAttribute("aria-pressed", on ? "true" : "false");
-      });
+      var btn = document.getElementById("viewToggleBtn");
+      if (!btn) return;
+      var available = screensEnabled();
+      btn.hidden = !available;
+      var on = available && state.withScreens;
+      btn.classList.toggle("on", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      document.getElementById("viewToggleLabel").textContent = on ? "Cards" : "Cards + telas";
+      btn.title = on
+        ? "Voltar ao diagrama só com os cards"
+        : "Exibir os cards com a miniatura da respectiva tela do fluxo";
     }
 
     // ===== Miniaturas das telas do fluxo =====
@@ -1702,12 +1684,9 @@
       renderDiagram();
     });
 
-    document.getElementById("diagramViewSeg").addEventListener("click", function (e) {
-      var btn = e.target.closest("button[data-view]");
-      if (!btn) return;
-      var wantScreens = btn.getAttribute("data-view") === "screens";
+    document.getElementById("viewToggleBtn").addEventListener("click", function () {
+      var wantScreens = !state.withScreens;
       if (wantScreens && !screensEnabled()) return;
-      if (state.withScreens === wantScreens) return;
       state.withScreens = wantScreens;
       renderDiagram();
     });
