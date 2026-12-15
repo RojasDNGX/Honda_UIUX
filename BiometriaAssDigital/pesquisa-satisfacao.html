@@ -1017,7 +1017,7 @@
           </div>
           <div class="form-field full">
             <label for="inFonte">Arquivo / fonte de origem</label>
-            <input id="inFonte" type="text" placeholder="Ex.: Exportacao_2150.csv">
+            <input id="inFonte" type="text" placeholder="Ex.: Exportacao_2200.csv">
           </div>
         </div>
 
@@ -1283,6 +1283,36 @@
         "Confirmou o Top 3 de atritos: Rubrica (+47), Contrato (+24) e Outra forma de assinar (+15).",
         "\"Lentidão e erros\" (+17) superou \"Selfie difícil\" (+15) no consolidado, subindo para 4º isolado."
       ]
+    },
+    {
+      id: "onda-3",
+      ordem: 3,
+      nome: "Exportação 2180 (Adicionada)",
+      curto: "Onda 3 · 13/11–13/12",
+      periodo: "13/11/2026 a 13/12/2026",
+      fonte: "Exportacao_2180.csv",
+      avaliacoesTotais: 22829,
+      notasTotais: { 1: 303, 2: 223, 3: 631, 4: 1178, 5: 20494 },
+      avaliacoesComentario: 235,
+      notasComentario: { 1: 60, 2: 25, 3: 76, 4: 72, 5: 2 },
+      classificacao: { elogiosNeutros: 53, criticasGenericas: 29, criticasEspecificas: 153 },
+      temas: {
+        rubrica: 55,
+        contrato: 25,
+        outra_forma: 12,
+        lentidao: 36,
+        selfie: 9,
+        processo: 24,
+        documento: 12,
+        dispositivo: 5,
+        pontuais: 11
+      },
+      destaques: [
+        "Satisfação geral estável: 22.829 avaliações com média 4,8 ★ (90% nota 5).",
+        "Rubrica segue como 1º atrito (55 menções, 30% das 182 críticas), enquanto lentidão e erros sobe para 36 e assume o 3º lugar no consolidado, à frente de \"outra forma de assinar\".",
+        "Selfie difícil cai de 15 para 9 menções; contrato (25) e processo longo (24) seguem relevantes.",
+        "Para não duplicar, foram desconsiderados os 1.056 registros de 12/11 já presentes na Exportação 2096 e 1 registro sem nota."
+      ]
     }
   ];
 
@@ -1400,8 +1430,8 @@
   // =========================================================================
   var $ = function (id) { return document.getElementById(id); };
   var state = {
-    baseMode: "onda-1",
-    novoId: "onda-2",
+    baseMode: "acum-ate:onda-2",
+    novoId: "onda-3",
     notasMode: "comentarios",
     openTopics: {}
   };
@@ -1450,9 +1480,10 @@
     }
 
     var novoLote = lotes.find(function (l) { return l.id === state.novoId; }) || lotes[lotes.length - 1];
-    // Consolidado: soma baseLista + novoLote (evita duplicar se base e novo forem o mesmo)
+    // Consolidado: soma baseLista + novoLote (sem duplicar um lote já contido na base)
     var mesmoLote = baseLista.length === 1 && baseLista[0].id === novoLote.id;
-    var consLista = mesmoLote ? baseLista.slice() : baseLista.concat([novoLote]);
+    var consLista = baseLista.slice();
+    if (!consLista.some(function (l) { return l.id === novoLote.id; })) consLista.push(novoLote);
     var todosComGeral = lotes.filter(function (l) { return l.avaliacoesTotais != null && l.notasTotais; });
 
     return {
@@ -1475,6 +1506,9 @@
     var baseLabel = d.baseLista.length > 1
       ? "Ondas 1–" + d.baseLista.length
       : d.baseLista[0].curto;
+    var basePeriodo = d.baseLista.length > 1
+      ? d.baseLista[0].periodo.split(" a ")[0] + " a " + d.baseLista[d.baseLista.length - 1].periodo.split(" a ")[1]
+      : d.baseLista[0].periodo;
     var novoLabel = d.novoLote.curto;
 
     $("cmpMeta").innerHTML =
@@ -1484,7 +1518,7 @@
 
     $("kpiSubtitle").textContent = d.mesmoLote
       ? "Visualizando um único lote (" + d.novoLote.periodo + ")"
-      : "Comparando " + baseLabel + " (" + d.baseLista[0].periodo + ") com " + novoLabel + " (" + d.novoLote.periodo + ")";
+      : "Comparando " + baseLabel + " (" + basePeriodo + ") com " + novoLabel + " (" + d.novoLote.periodo + ")";
 
     // 1. KPIs
     var kpiHtml = "";
@@ -1850,11 +1884,11 @@
   $("btnSchema").addEventListener("click", function () {
     $("copyStatus").textContent = "";
     var exemplo = {
-      id: "onda-3",
+      id: "onda-4",
       nome: "Exportação pós-remake",
-      curto: "Onda 3 · 13/11–12/12",
-      periodo: "13/11/2026 a 12/12/2026",
-      fonte: "Exportacao_2150.csv",
+      curto: "Onda 4 · 14/12–13/01",
+      periodo: "14/12/2026 a 13/01/2027",
+      fonte: "Exportacao_2200.csv",
       avaliacoesTotais: 22000,
       notasTotais: { 1: 120, 2: 110, 3: 320, 4: 850, 5: 20600 },
       avaliacoesComentario: 140,
