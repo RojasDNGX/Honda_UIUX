@@ -20,6 +20,7 @@ const puppeteer = require("puppeteer-core");
 
 const TOOLS_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(TOOLS_DIR, "..");
+const REPO_ROOT = path.resolve(ROOT, "..");
 const OUT = path.join(ROOT, "screens", "atual");
 const FLUXO = path.join(ROOT, "fluxograma.html");
 
@@ -78,9 +79,9 @@ const EXTRAS = {
 
 const server = http.createServer((req, res) => {
   let pathname = decodeURIComponent(req.url.split("?")[0]);
-  if (pathname === "/") pathname = "/biometria-atual.html";
-  const file = path.join(ROOT, pathname);
-  if (!file.startsWith(ROOT)) { res.writeHead(403); res.end(); return; }
+  if (pathname === "/") pathname = "/BiometriaAssDigital/biometria-atual.html";
+  const file = path.join(REPO_ROOT, pathname);
+  if (!file.startsWith(REPO_ROOT)) { res.writeHead(403); res.end(); return; }
   fs.readFile(file, (err, buf) => {
     if (err) { res.writeHead(404); res.end("not found"); return; }
     res.writeHead(200, { "Content-Type": MIME[path.extname(file).toLowerCase()] || "application/octet-stream" });
@@ -102,7 +103,7 @@ try {
   const page = await browser.newPage();
   await page.setViewport({ width: 900, height: 1100, deviceScaleFactor: 1 });
   page.on("pageerror", (err) => console.warn("Erro na réplica:", err.message));
-  await page.goto(`http://127.0.0.1:${port}/biometria-atual.html?ref`, { waitUntil: "networkidle2", timeout: 60000 });
+  await page.goto(`http://127.0.0.1:${port}/BiometriaAssDigital/biometria-atual.html?ref`, { waitUntil: "networkidle2", timeout: 60000 });
   await page.waitForFunction("typeof window.irPara === 'function'", { timeout: 20000 });
   await page.evaluate(async () => {
     if (document.fonts && document.fonts.ready) await document.fonts.ready;

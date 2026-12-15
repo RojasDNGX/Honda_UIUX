@@ -177,22 +177,10 @@
     align-items: center;
     justify-content: center;
   }
-  .hp-logo {
-    font-family: "Times New Roman", Georgia, serif;
-    font-weight: 900;
-    font-size: 22px;
-    line-height: 1;
-    letter-spacing: 0.4px;
-    color: #e2001a;
-    -webkit-text-stroke: 0.6px #e2001a;
-    transform: scaleX(1.32);
-  }
-  .hp-logo-sub {
-    margin-top: 3px;
-    font-family: Verdana, Tahoma, sans-serif;
-    font-size: 12px;
-    color: #6b6b6b;
-    letter-spacing: 0.2px;
+  .hp-logo-img {
+    height: 38px;
+    width: auto;
+    display: block;
   }
   .hp .scr-body { padding: 8px 11px 18px 11px; }
   .hp-title { font-size: 20.5px; font-weight: 500; line-height: 1.2; margin: 2px 0 14px 0; }
@@ -816,7 +804,7 @@
 
             <!-- 000 · Identificação por token (só remoto) -->
             <section class="scr hp" id="s-token">
-              <div class="hp-header"><span class="hp-logo">HONDA</span><span class="hp-logo-sub">Serviços Financeiros</span></div>
+              <div class="hp-header"><img class="hp-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></div>
               <div class="scr-body">
                 <h1 class="hp-title">Identificação</h1>
                 <ul class="hp-error" id="tokenError" hidden><li></li></ul>
@@ -831,7 +819,7 @@
 
             <!-- 000-V · Vídeo tutorial -->
             <section class="scr hp" id="s-video">
-              <div class="hp-header"><span class="hp-logo">HONDA</span><span class="hp-logo-sub">Serviços Financeiros</span></div>
+              <div class="hp-header"><img class="hp-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></div>
               <div class="scr-body" style="display:flex;flex-direction:column;justify-content:center;padding-bottom:60px">
                 <div id="videoBox" style="position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:4px;overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center">
                   <div style="position:absolute;left:12px;top:10px;color:#ddd;font-size:12px">Como fazer sua assinatura digital</div>
@@ -845,7 +833,7 @@
 
             <!-- 001 · Assinantes Concessionária (só presencial) -->
             <section class="scr hp" id="s-lista">
-              <div class="hp-header"><span class="hp-logo">HONDA</span><span class="hp-logo-sub">Serviços Financeiros</span></div>
+              <div class="hp-header"><img class="hp-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></div>
               <div class="scr-body">
                 <h1 class="hp-title" style="margin-bottom:18px">Assinantes Concessionária</h1>
                 <table class="sig-table">
@@ -859,7 +847,7 @@
 
             <!-- 002 · Captura da Foto (consentimento) -->
             <section class="scr hp" id="s-consent">
-              <div class="hp-header"><span class="hp-logo">HONDA</span><span class="hp-logo-sub">Serviços Financeiros</span></div>
+              <div class="hp-header"><img class="hp-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></div>
               <div class="scr-body">
                 <h1 class="hp-title">Captura da Foto</h1>
                 <p class="hp-text">Autorizo a captura da minha imagem facial com a finalidade única e exclusiva de viabilizar a minha identificação cadastral no momento do cadastro e formalização da(s) contratação(ões) junto á Honda, bem como para fins relacionados à prevenção a fraude e proteção ao crédito por meio da autenticação da minha identidade. Autorizo ainda que a Honda compartilhe a minha imagem facial com outras empresas do grupo Honda ou com terceiros conforme necessário para atingir as finalidades aqui descritas.</p>
@@ -871,7 +859,7 @@
 
             <!-- 003 / 016-1 · Modal de dicas da selfie -->
             <section class="scr hp" id="s-tips">
-              <div class="hp-header"><span class="hp-logo">HONDA</span><span class="hp-logo-sub">Serviços Financeiros</span></div>
+              <div class="hp-header"><img class="hp-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></div>
               <div class="scr-body"></div>
               <div class="app-footer">Honda Serviços Financeiros</div>
               <div class="modal-dim" style="bottom:26px">
@@ -937,7 +925,7 @@
 
             <!-- 004-1 (falha facial) / 009-2 (cancelamento): mesmo layout "Atenção!" -->
             <section class="scr hp" id="s-alert">
-              <div class="hp-header"><span class="hp-logo">HONDA</span><span class="hp-logo-sub">Serviços Financeiros</span></div>
+              <div class="hp-header"><img class="hp-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></div>
               <div class="scr-body">
                 <h1 class="hp-title center" style="margin-top:4px">Atenção!</h1>
                 <p class="hp-text center" id="alertText" style="padding:0 8px"></p>
@@ -948,7 +936,7 @@
 
             <!-- 006 · Escolha da forma de captura do documento -->
             <section class="scr hp" id="s-doc-choice">
-              <div class="hp-header"><span class="hp-logo">HONDA</span><span class="hp-logo-sub">Serviços Financeiros</span></div>
+              <div class="hp-header"><img class="hp-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></div>
               <div class="scr-body">
                 <h1 class="hp-title" style="margin-bottom:10px">Agora vamos capturar seu documento de identificação.</h1>
                 <div style="font-size:16px;font-weight:500;margin-bottom:34px">Escolha Forma de Captura</div>
@@ -1096,7 +1084,7 @@
 
             <!-- 012 · Autorizações -->
             <section class="scr hp" id="s-auth">
-              <div class="hp-header"><span class="hp-logo">HONDA</span><span class="hp-logo-sub">Serviços Financeiros</span></div>
+              <div class="hp-header"><img class="hp-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></div>
               <div class="scr-body">
                 <h1 class="hp-title">Autorizações</h1>
                 <div class="hp-text" style="margin-bottom:30px">Eu autorizo:</div>
@@ -1119,7 +1107,7 @@
 
             <!-- 013 / 014 / 015 / 016-4 · Termos (visualizador de PDF) -->
             <section class="scr hp" id="s-termos">
-              <div class="hp-header"><span class="hp-logo">HONDA</span><span class="hp-logo-sub">Serviços Financeiros</span></div>
+              <div class="hp-header"><img class="hp-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></div>
               <div class="scr-body">
                 <h1 class="hp-title" style="font-size:22px;margin-bottom:12px">Termos</h1>
                 <div class="pdfv">
@@ -1150,7 +1138,7 @@
 
             <!-- 016 / 016-5 · Rubrica (só presencial) -->
             <section class="scr hp" id="s-rubrica">
-              <div class="hp-header"><span class="hp-logo">HONDA</span><span class="hp-logo-sub">Serviços Financeiros</span></div>
+              <div class="hp-header"><img class="hp-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></div>
               <div class="scr-body" style="padding-left:11px;padding-right:11px">
                 <h1 class="hp-title" style="margin-bottom:8px">Rubrica</h1>
                 <div class="hp-text" style="color:#6c757d;margin-bottom:20px">Não é necessário realizar assinatura conforme o documento.</div>
@@ -1163,7 +1151,7 @@
 
             <!-- 017 · Obrigado! (avaliação) e ramificação 017-1 a 017-4 -->
             <section class="scr hp" id="s-obrigado">
-              <div class="hp-header"><span class="hp-logo">HONDA</span><span class="hp-logo-sub">Serviços Financeiros</span></div>
+              <div class="hp-header"><img class="hp-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></div>
               <div class="scr-body">
                 <h1 class="hp-title">Obrigado!</h1>
                 <p class="hp-text">Estamos formalizando seu contrato, aguarde o contato da sua concessionária.</p>
@@ -1191,7 +1179,7 @@
 
             <!-- 018 · Fim -->
             <section class="scr hp" id="s-fim">
-              <div class="hp-header"><span class="hp-logo">HONDA</span><span class="hp-logo-sub">Serviços Financeiros</span></div>
+              <div class="hp-header"><img class="hp-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></div>
               <div class="scr-body">
                 <h1 class="hp-title" id="fimTitle">Assinantes Concessionária</h1>
                 <p class="hp-text" id="fimText">Assinatura finalizada para todos os assinantes</p>

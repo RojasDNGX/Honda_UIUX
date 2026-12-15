@@ -60,14 +60,11 @@
     text-decoration: none;
     cursor: pointer;
   }
-  .logo .honda-word {
-    font-size: 24px;
-    font-weight: 800;
-    color: #cc0000;
-    letter-spacing: 1px;
-    line-height: 1;
+  .logo img {
+    height: 38px;
+    width: auto;
+    display: block;
   }
-  .logo .sub { font-size: 12px; color: #555; }
   .env-user {
     display: flex;
     flex-direction: column;
@@ -547,7 +544,7 @@
   @media (max-width: 600px) {
     body { font-size: 12px; }
     .header-row-inner { gap: 10px; padding: 8px 12px; }
-    .honda-word { font-size: 20px; }
+    .logo img { height: 30px; }
     .clock { font-size: 18px; }
     /* Metadados secundários somem no celular para não espremer o essencial */
     .env-user, .times, .code { display: none; }
@@ -577,8 +574,7 @@
   <div class="header-row">
     <div class="header-row-inner">
       <a class="logo" href="kta-remake.html">
-        <span class="honda-word">HONDA</span>
-        <span class="sub">Serviços Financeiros</span>
+        <img src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros">
       </a>
 
       <div class="env-user">

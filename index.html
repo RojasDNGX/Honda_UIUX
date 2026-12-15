@@ -10,14 +10,15 @@
   body {
     position: relative;
     min-height: 100vh;
-    background: #D6001C;
-    color: #fff;
+    background: radial-gradient(circle at 50% 18%, #ffffff 0%, #f3f4f6 55%, #e8eaee 100%);
+    color: #1f1f1f;
     font-family: -apple-system, "Segoe UI", Roboto, Arial, Helvetica, sans-serif;
     display: flex;
     flex-direction: column;
     align-items: center;
     padding: 60px 20px 30px 20px;
-    overflow: hidden;
+    border-top: 4px solid #D6001C;
+    overflow-x: hidden;
   }
 
   /* Linhas de velocidade animadas ao fundo, evocando movimento/motor. */
@@ -27,8 +28,8 @@
     inset: -10% -10%;
     background-image: repeating-linear-gradient(
       -35deg,
-      rgba(255,255,255,0.055) 0px,
-      rgba(255,255,255,0.055) 2px,
+      rgba(214,0,28,0.045) 0px,
+      rgba(214,0,28,0.045) 2px,
       transparent 2px,
       transparent 46px
     );
@@ -54,22 +55,24 @@
   }
 
   .title {
-    font-size: 34px;
+    font-size: 32px;
     font-weight: 700;
-    color: #fff;
-    margin-bottom: 8px;
+    color: #222;
+    margin-bottom: 18px;
     opacity: 0;
     animation: riseIn 0.6s ease 0.05s forwards;
   }
 
-  .honda-word {
-    font-size: 52px;
-    font-weight: 800;
-    color: #fff;
-    letter-spacing: 10px;
-    margin-bottom: 56px;
+  .honda-brand {
+    margin-bottom: 52px;
     opacity: 0;
     animation: riseIn 0.6s ease 0.18s forwards, hondaGlow 3.4s ease-in-out 0.8s infinite;
+  }
+  .honda-logo {
+    display: block;
+    height: 68px;
+    width: auto;
+    max-width: 82vw;
   }
 
   @keyframes riseIn {
@@ -77,8 +80,8 @@
     to { opacity: 1; transform: translateY(0); }
   }
   @keyframes hondaGlow {
-    0%, 100% { text-shadow: 0 0 0 rgba(255,255,255,0); }
-    50% { text-shadow: 0 0 26px rgba(255,255,255,0.6); }
+    0%, 100% { filter: drop-shadow(0 0 0 rgba(214,0,28,0)); }
+    50% { filter: drop-shadow(0 4px 16px rgba(214,0,28,0.18)); }
   }
 
   /* Grade de 4 cards lado a lado; em telas mais estreitas vira 2x2. */
@@ -95,6 +98,11 @@
   @media (max-width: 1180px) {
     .links { grid-template-columns: repeat(2, 1fr); width: 680px; }
   }
+  @media (max-width: 560px) {
+    .links { grid-template-columns: 1fr; width: 100%; }
+    .title { font-size: 24px; }
+    .honda-logo { height: 54px; }
+  }
   .link-item {
     min-width: 0;
     display: flex;
@@ -108,12 +116,13 @@
     flex-direction: column;
     position: relative;
     overflow: hidden;
-    border: 2px solid #fff;
+    border: 2px solid #D6001C;
     border-radius: 28px;
-    background: transparent;
+    background: #D6001C;
     color: #fff;
     text-decoration: none;
     cursor: pointer;
+    box-shadow: 0 6px 18px rgba(214,0,28,0.18);
     transition: background 0.25s ease, color 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
   }
   .nav-button:active { transform: scale(0.98); }
@@ -121,7 +130,7 @@
     background: #fff;
     color: #D6001C;
     transform: scale(1.02);
-    box-shadow: 0 14px 34px rgba(0,0,0,0.3), 0 0 0 6px rgba(255,255,255,0.12);
+    box-shadow: 0 14px 34px rgba(16,24,40,0.14), 0 0 0 5px rgba(214,0,28,0.12);
   }
 
   .nav-button-label {
@@ -234,8 +243,9 @@
     position: relative;
     z-index: 1;
     font-size: 13px;
-    color: rgba(255,255,255,0.85);
+    color: #6b6b6b;
     text-align: center;
+    padding-top: 24px;
   }
 </style>
 </head>
@@ -243,7 +253,9 @@
 
   <div class="hero">
     <div class="title">Propostas de UI / UX</div>
-    <div class="honda-word">HONDA</div>
+    <div class="honda-brand">
+      <img class="honda-logo" src="assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros">
+    </div>
 
     <nav class="links">
       <div class="link-item">

@@ -66,19 +66,10 @@
     text-decoration: none;
     cursor: pointer;
   }
-  .brand .brand-word {
-    display: flex;
-    justify-content: space-between;
-    width: 100%;
-    font-size: 15px;
-    font-weight: 800;
-    color: #D6001C;
-  }
-  .brand .brand-sub {
-    font-size: 10px;
-    color: var(--secondary);
-    font-weight: 500;
-    white-space: nowrap;
+  .brand img {
+    height: 32px;
+    width: auto;
+    display: block;
   }
   .navbar-spacer { flex: 1; }
 
@@ -603,7 +594,7 @@
   /* Smartphones: reduz ruído visual e evita apertar demais os elementos */
   @media (max-width: 600px) {
     .navbar-inner { padding: 10px 16px; gap: 10px 14px; }
-    .brand .brand-word { font-size: 13px; }
+    .brand img { height: 26px; }
     .stat-pill { padding: 6px 10px; font-size: 12px; }
     .btn-primary { padding: 8px 14px; font-size: 12px; }
     .board { padding: 12px; }
@@ -624,8 +615,7 @@
   <div class="navbar">
     <div class="navbar-inner">
       <a class="brand" href="kta-atual.html">
-        <span class="brand-word"><span>H</span><span>O</span><span>N</span><span>D</span><span>A</span></span>
-        <span class="brand-sub">Serviços Financeiros</span>
+        <img src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros">
       </a>
 
       <div class="navbar-spacer"></div>

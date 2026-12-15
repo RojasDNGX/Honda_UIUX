@@ -247,17 +247,8 @@
     position: relative;
     border-bottom: 1px solid #f0f0f0;
   }
-  .rk-logo { display: flex; flex-direction: column; align-items: center; line-height: 1; }
-  .rk-logo b {
-    font-family: "Times New Roman", Georgia, serif;
-    font-weight: 900;
-    font-size: 19px;
-    letter-spacing: 0.4px;
-    color: #e2001a;
-    -webkit-text-stroke: 0.5px #e2001a;
-    transform: scaleX(1.32);
-  }
-  .rk-logo span { font-family: Verdana, Tahoma, sans-serif; font-size: 10px; color: #777; margin-top: 3px; }
+  .rk-logo { display: flex; align-items: center; justify-content: center; }
+  .rk-logo-img { height: 32px; width: auto; display: block; }
   .rk-back {
     position: absolute;
     left: 12px;
@@ -1234,7 +1225,7 @@
             <section class="scr" id="s-intro">
               <div class="rk-header">
                 <button type="button" class="rk-back" id="introBack" aria-label="Voltar à Home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
-                <span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span>
+                <span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span>
               </div>
               <div class="rk-body">
                 <div class="rk-eyebrow">Antes de começar</div>
@@ -1252,7 +1243,7 @@
 
             <!-- 000 · Token (remoto) -->
             <section class="scr" id="s-token">
-              <div class="rk-header"><span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span></div>
+              <div class="rk-header"><span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span></div>
               <div class="rk-body">
                 <div class="rk-eyebrow">Assinatura digital</div>
                 <h1 class="rk-title">Confirme que é você</h1>
@@ -1279,7 +1270,7 @@
 
             <!-- 000-B · Bloqueio após 5 tentativas -->
             <section class="scr" id="s-lock">
-              <div class="rk-header"><span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span></div>
+              <div class="rk-header"><span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span></div>
               <div class="rk-body" style="text-align:center">
                 <div class="rk-hero-ic" style="background:#fff0f2">
                   <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#D6001C" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="#D6001C"/></svg>
@@ -1295,7 +1286,7 @@
 
             <!-- 000-X · Link expirado (remoto): o link foi renovado e um novo foi enviado -->
             <section class="scr" id="s-expirado">
-              <div class="rk-header"><span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span></div>
+              <div class="rk-header"><span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span></div>
               <div class="rk-body" style="text-align:center">
                 <div class="rk-hero-ic" style="background:#fff0f2;margin-top:24px">
                   <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#D6001C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/><path d="M3 3l18 18"/></svg>
@@ -1315,7 +1306,7 @@
             <section class="scr" id="s-video">
               <div class="rk-header">
                 <button type="button" class="rk-back" id="videoBack" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
-                <span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span>
+                <span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span>
               </div>
               <div class="rk-body">
                 <h1 class="rk-title">Como funciona</h1>
@@ -1332,7 +1323,7 @@
 
             <!-- 001 · Assinaturas da proposta (presencial) -->
             <section class="scr" id="s-lista">
-              <div class="rk-header"><span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span></div>
+              <div class="rk-header"><span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span></div>
               <div class="rk-body">
                 <div class="rk-eyebrow">Proposta nº 1000000001-1</div>
                 <h1 class="rk-title">Assinaturas da proposta</h1>
@@ -1358,7 +1349,7 @@
             <section class="scr" id="s-welcome">
               <div class="rk-header">
                 <button type="button" class="rk-back" id="welcomeBack" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
-                <span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span>
+                <span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span>
               </div>
               <div class="rk-body">
                 <div class="rk-eyebrow" id="wEyebrow">Olá!</div>
@@ -1387,7 +1378,7 @@
             <section class="scr" id="s-selfie">
               <div class="rk-header">
                 <button type="button" class="rk-back" id="selfieBack" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
-                <span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span>
+                <span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span>
               </div>
               <div class="rk-body">
                 <div class="stepbar" data-etapa="0"></div>
@@ -1433,7 +1424,7 @@
             <section class="scr" id="s-camoff">
               <div class="rk-header">
                 <button type="button" class="rk-back" id="camoffBack" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
-                <span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span>
+                <span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span>
               </div>
               <div class="rk-body">
                 <div class="rk-hero-ic" style="background:#fff0f2;margin-top:4px">
@@ -1496,7 +1487,7 @@
 
             <!-- 005 · Verificação da selfie -->
             <section class="scr" id="s-fverify">
-              <div class="rk-header"><span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span></div>
+              <div class="rk-header"><span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span></div>
               <div class="rk-body">
                 <div class="stepbar" data-etapa="0"></div>
                 <h1 class="rk-title">Verificando sua selfie</h1>
@@ -1512,7 +1503,7 @@
 
             <!-- 004-OK · Selfie confirmada -->
             <section class="scr" id="s-fok">
-              <div class="rk-header"><span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span></div>
+              <div class="rk-header"><span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span></div>
               <div class="rk-body" style="text-align:center">
                 <div class="stepbar" data-etapa="0" style="text-align:left"></div>
                 <div class="rk-hero-ic" style="background:var(--rk-green-bg);margin-top:30px">
@@ -1527,7 +1518,7 @@
 
             <!-- 004-1 · Falha na selfie, com motivo e tentativas restantes -->
             <section class="scr" id="s-ffail">
-              <div class="rk-header"><span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span></div>
+              <div class="rk-header"><span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span></div>
               <div class="rk-body" style="text-align:center">
                 <div class="stepbar" data-etapa="0" style="text-align:left"></div>
                 <div class="rk-hero-ic" style="background:var(--rk-amber-bg);margin-top:6px" id="ffailIc"></div>
@@ -1542,7 +1533,7 @@
 
             <!-- 004-2 · Assinatura cancelada (3ª falha) -->
             <section class="scr" id="s-fcancel">
-              <div class="rk-header"><span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span></div>
+              <div class="rk-header"><span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span></div>
               <div class="rk-body" style="text-align:center">
                 <div class="rk-hero-ic" style="background:#fff0f2;margin-top:24px">
                   <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#D6001C" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5v.5"/></svg>
@@ -1584,7 +1575,7 @@
 
             <!-- FIM · Assinatura encerrada (fecha o sistema de assinatura) -->
             <section class="scr" id="s-fend">
-              <div class="rk-header"><span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span></div>
+              <div class="rk-header"><span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span></div>
               <div class="rk-body" style="text-align:center">
                 <div class="rk-hero-ic" style="background:var(--rk-soft);margin-top:60px">
                   <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg>
@@ -1598,7 +1589,7 @@
 
             <!-- 006 · Qual documento você vai usar? -->
             <section class="scr" id="s-docchoice">
-              <div class="rk-header"><span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span></div>
+              <div class="rk-header"><span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span></div>
               <div class="rk-body">
                 <div class="stepbar" data-etapa="1"></div>
                 <h1 class="rk-title">Qual documento você vai usar?</h1>
@@ -1622,7 +1613,7 @@
             <section class="scr" id="s-doctips">
               <div class="rk-header">
                 <button type="button" class="rk-back" data-doc-back aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
-                <span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span>
+                <span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span>
               </div>
               <div class="rk-body">
                 <div class="stepbar" data-etapa="1"></div>
@@ -1666,7 +1657,7 @@
 
             <!-- 009 / 011 · Revisão da foto -->
             <section class="scr" id="s-docreview">
-              <div class="rk-header"><span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span></div>
+              <div class="rk-header"><span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span></div>
               <div class="rk-body">
                 <div class="stepbar" data-etapa="1"></div>
                 <h1 class="rk-title" id="docRevTitle">Frente do documento</h1>
@@ -1686,7 +1677,7 @@
 
             <!-- 009-1 · Falha na foto do documento -->
             <section class="scr" id="s-docfail">
-              <div class="rk-header"><span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span></div>
+              <div class="rk-header"><span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span></div>
               <div class="rk-body" style="text-align:center">
                 <div class="stepbar" data-etapa="1" style="text-align:left"></div>
                 <div class="rk-hero-ic" style="background:var(--rk-amber-bg);margin-top:6px" id="docFailIc"></div>
@@ -1703,7 +1694,7 @@
             <section class="scr" id="s-cnh">
               <div class="rk-header">
                 <button type="button" class="rk-back" data-doc-back aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
-                <span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span>
+                <span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span>
               </div>
               <div class="rk-body">
                 <div class="stepbar" data-etapa="1"></div>
@@ -1741,7 +1732,7 @@
 
             <!-- DOC-V · Verificação do documento -->
             <section class="scr" id="s-docverify">
-              <div class="rk-header"><span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span></div>
+              <div class="rk-header"><span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span></div>
               <div class="rk-body">
                 <div class="stepbar" data-etapa="1"></div>
                 <h1 class="rk-title">Conferindo seu documento</h1>
@@ -1757,7 +1748,7 @@
 
             <!-- DOC-OK · Documento confirmado -->
             <section class="scr" id="s-docok">
-              <div class="rk-header"><span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span></div>
+              <div class="rk-header"><span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span></div>
               <div class="rk-body" style="text-align:center">
                 <div class="stepbar" data-etapa="1" style="text-align:left"></div>
                 <div class="rk-hero-ic" style="background:var(--rk-green-bg);margin-top:30px">
@@ -1772,7 +1763,7 @@
 
             <!-- 012 · Autorizações -->
             <section class="scr" id="s-auth">
-              <div class="rk-header"><span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span></div>
+              <div class="rk-header"><span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span></div>
               <div class="rk-body">
                 <div class="stepbar" data-etapa="2"></div>
                 <h1 class="rk-title">Como prefere receber as informações?</h1>
@@ -1810,7 +1801,7 @@
             <section class="scr" id="s-reader">
               <div class="rk-header">
                 <button type="button" class="rk-back" id="rdBack" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
-                <span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span>
+                <span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span>
               </div>
               <div class="rd-top">
                 <div class="stepbar" data-etapa="2" style="margin-bottom:12px"></div>
@@ -1824,7 +1815,7 @@
 
             <!-- 015 · Confirmar e assinar (sem rubrica) -->
             <section class="scr" id="s-sign">
-              <div class="rk-header"><span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span></div>
+              <div class="rk-header"><span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span></div>
               <div class="rk-body">
                 <div class="stepbar" data-etapa="2"></div>
                 <h1 class="rk-title">Tudo pronto para assinar</h1>
@@ -1845,7 +1836,7 @@
 
             <!-- 015-A / 015-OK · Assinando e contrato assinado -->
             <section class="scr" id="s-signed">
-              <div class="rk-header"><span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span></div>
+              <div class="rk-header"><span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span></div>
               <div class="rk-body" style="text-align:center">
                 <div class="stepbar" data-etapa="2" style="text-align:left"></div>
                 <div class="rk-hero-ic" id="signedIc" style="margin-top:30px"></div>
@@ -1858,7 +1849,7 @@
 
             <!-- 017 · Assinatura concluída + avaliação (opcional) -->
             <section class="scr" id="s-rate">
-              <div class="rk-header"><span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span></div>
+              <div class="rk-header"><span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span></div>
               <div class="rk-body">
                 <div class="stepbar" data-etapa="3"></div>
                 <div class="done-head">
@@ -1891,7 +1882,7 @@
 
             <!-- 018 · Fim (remoto) -->
             <section class="scr" id="s-final">
-              <div class="rk-header"><span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span></div>
+              <div class="rk-header"><span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span></div>
               <div class="rk-body" style="text-align:center">
                 <div class="rk-hero-ic" style="background:var(--rk-green-bg);margin-top:70px"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1e8e3e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
                 <h1 class="rk-title">Tudo certo!</h1>
@@ -1902,7 +1893,7 @@
 
             <!-- Próximas etapas: ainda em construção no remake -->
             <section class="scr" id="s-next">
-              <div class="rk-header"><span class="rk-logo"><b>HONDA</b><span>Serviços Financeiros</span></span></div>
+              <div class="rk-header"><span class="rk-logo"><img class="rk-logo-img" src="../assets/logo-honda-sf.png" alt="HONDA Serviços Financeiros"></span></div>
               <div class="rk-body" style="text-align:center">
                 <div class="rk-hero-ic" style="background:var(--rk-soft)">
                   <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>
