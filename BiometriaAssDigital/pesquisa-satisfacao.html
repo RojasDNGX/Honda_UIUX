@@ -431,6 +431,7 @@
   /* Composição dos comentários */
   .comp-list { display: flex; flex-direction: column; gap: 10px; }
   .comp-row {
+    width: 100%;
     background: #f8f8f9;
     border: 1px solid #ececec;
     border-radius: 8px;
@@ -439,16 +440,41 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    font-family: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
   }
+  .comp-row:hover {
+    background: #fff;
+    border-color: rgba(214, 0, 28, 0.35);
+    box-shadow: 0 2px 8px rgba(16, 24, 40, 0.06);
+  }
+  .comp-row:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
   .comp-row.emphasis {
     background: #fff8f9;
     border-color: rgba(214,0,28,0.2);
   }
-  .comp-title { font-weight: 700; font-size: 13px; color: #1f1f1f; }
-  .comp-desc { font-size: 11.5px; color: #777; margin-top: 2px; }
-  .comp-metrics { text-align: right; white-space: nowrap; }
+  .comp-row.emphasis:hover { background: #fff5f6; border-color: rgba(214, 0, 28, 0.45); }
+  .comp-main { display: block; min-width: 0; flex: 1 1 auto; }
+  .comp-title { display: block; font-weight: 700; font-size: 13px; color: #1f1f1f; }
+  .comp-desc { display: block; font-size: 11.5px; color: #777; margin-top: 2px; }
+  .comp-side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+  .comp-metrics { display: block; text-align: right; white-space: nowrap; }
   .comp-metrics b { font-size: 16px; color: #111; display: block; line-height: 1.2; }
   .comp-metrics span { font-size: 11.5px; color: #666; }
+  .comp-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--red);
+    white-space: nowrap;
+  }
+  .comp-link svg { transition: transform 0.15s ease; }
+  .comp-row:hover .comp-link svg, .comp-row:focus-visible .comp-link svg { transform: translateX(2px); }
 
   .fb-method {
     margin-top: 14px;
@@ -778,6 +804,7 @@
     font-size: 12.5px;
     font-weight: 600;
   }
+  .form-hint { font-size: 11px; color: #777; line-height: 1.4; }
   .modal-foot {
     padding: 14px 20px;
     border-top: 1px solid var(--rk-line);
@@ -801,6 +828,145 @@
     white-space: pre;
   }
 
+  /* ===== Modal: drill-down de comentários ===== */
+  .modal-coments { max-width: 780px; height: min(88vh, 840px); }
+  .modal-coments .modal-head { align-items: flex-start; }
+  .cm-head-text { min-width: 0; }
+  .modal-head .cm-sub { font-size: 12px; color: var(--rk-muted); margin-top: 2px; line-height: 1.4; }
+  .cm-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--rk-line);
+    background: #fff;
+  }
+  .cm-scope button { padding: 6px 12px; }
+  .cm-scope button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+  .cm-search-wrap { position: relative; flex: 1 1 220px; min-width: 180px; max-width: 300px; }
+  .cm-search-wrap svg {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999;
+    pointer-events: none;
+  }
+  .cm-search-wrap input {
+    width: 100%;
+    border: 1px solid #d0d0d0;
+    border-radius: 8px;
+    padding: 7px 10px 7px 32px;
+    font-size: 13px;
+    color: #111;
+    background: #fff;
+    outline: none;
+  }
+  .cm-search-wrap input:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(214,0,28,0.1); }
+  .cm-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--rk-line);
+    background: #fafafa;
+    flex-shrink: 0;
+  }
+  .cm-topic {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid #dcdcdc;
+    background: #fff;
+    color: #444;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
+  }
+  .cm-topic span { font-size: 10.5px; color: #888; font-weight: 700; }
+  .cm-topic:hover { border-color: rgba(214,0,28,0.45); color: var(--red); }
+  .cm-topic[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #fff; }
+  .cm-topic[aria-pressed="true"] span { color: rgba(255,255,255,0.85); }
+  .cm-topic:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+  .cm-status {
+    padding: 10px 20px 0;
+    font-size: 12px;
+    color: #555;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .cm-status b { color: #111; }
+  .cm-warn { color: var(--rk-amber); font-weight: 600; }
+  .cm-body { gap: 10px; padding: 12px 20px 18px; flex: 1 1 auto; min-height: 0; }
+  .cm-card {
+    background: #f8f8f9;
+    border: 1px solid #ececec;
+    border-radius: 10px;
+    padding: 11px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .cm-card-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .cm-stars { display: inline-flex; align-items: center; gap: 1px; font-size: 13px; line-height: 1; margin-right: 2px; }
+  .cm-stars .on { color: #e59a00; }
+  .cm-stars .off { color: #d5d5d5; }
+  .cm-chip {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .cm-chip.wave { background: #eef2f8; color: #3b557a; }
+  .cm-chip.tema { background: rgba(214,0,28,0.07); color: #a10015; }
+  .cm-chip.gen { background: var(--rk-amber-bg); color: var(--rk-amber); }
+  .cm-chip.esp { background: rgba(214,0,28,0.09); color: var(--red); }
+  .cm-text { font-size: 13px; color: #222; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .cm-empty {
+    text-align: center;
+    padding: 28px 16px;
+    color: #666;
+    font-size: 13px;
+    line-height: 1.55;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .cm-empty-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #f1f1f2;
+    color: #999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cm-empty b { color: #222; font-size: 13.5px; }
+  .cm-empty code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 11.5px;
+    background: #f1f1f2;
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+  .cm-foot { padding: 12px 20px; }
+  .cm-foot-note { font-size: 12px; color: #666; }
+  .cm-foot-note b { color: #111; }
+  .cm-more { min-width: 132px; justify-content: center; }
+
   .footer {
     text-align: center;
     padding: 10px 0 34px 0;
@@ -823,6 +989,27 @@
     .mini-grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .compare-fields { grid-template-columns: 1fr; gap: 10px; }
     .cmp-arrow { display: none; }
+
+    /* Modal de comentários vira bottom sheet no celular */
+    #modalComents { align-items: flex-end; padding: 0; }
+    .modal-coments {
+      max-width: none;
+      height: 92vh;
+      height: 92dvh;
+      max-height: 92vh;
+      max-height: 92dvh;
+      border-radius: 16px 16px 0 0;
+    }
+    .modal-coments .modal-head { padding: 14px 16px 12px; }
+    .cm-toolbar { padding: 10px 16px; }
+    .cm-scope { display: flex; width: 100%; }
+    .cm-scope button { flex: 1; padding: 7px 8px; }
+    .cm-search-wrap { max-width: none; flex-basis: 100%; }
+    .cm-topics { padding: 9px 16px; }
+    .cm-status { padding: 9px 16px 0; }
+    .cm-body { padding: 10px 16px 14px; }
+    .cm-foot { padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
+    .cm-foot .btn-pill { padding: 8px 12px; }
   }
 </style>
 </head>
@@ -1022,7 +1209,7 @@
         </div>
 
         <div>
-          <div class="sim-sec-title">Notas das avaliações com comentário (obrigatório)</div>
+          <div class="sim-sec-title">Notas das avaliações com comentário (obrigatório sem comentários em JSON)</div>
           <div class="mini-grid-5">
             <div class="form-field"><label for="inN1">★ 1</label><input id="inN1" type="number" min="0" value="0"></div>
             <div class="form-field"><label for="inN2">★ 2</label><input id="inN2" type="number" min="0" value="0"></div>
@@ -1058,6 +1245,12 @@
         </div>
 
         <div class="form-field">
+          <label for="inComentarios">Comentários individuais (opcional — array JSON)</label>
+          <textarea id="inComentarios" rows="4" placeholder='[{"texto": "O contrato continua pequeno no celular", "nota": 2, "grupo": "especifica", "temas": ["contrato"]}]'></textarea>
+          <span class="form-hint">Se preenchido, os comentários passam a ser listados no drill-down e substituem os agregados manuais acima: notas, classificação, tópicos e total são recalculados. Use <code>grupo</code> = elogio, generica ou especifica e <code>temas</code> com ids de tópicos (ex.: rubrica, contrato, lentidao).</span>
+        </div>
+
+        <div class="form-field">
           <label for="inDestaques">Destaques / citações novas (opcional, uma por linha)</label>
           <textarea id="inDestaques" rows="3" placeholder="Ex.: Rubrica: menos reclamações após área em tela cheia"></textarea>
         </div>
@@ -1085,6 +1278,9 @@
         <p class="sec-sub">
           Para incorporar uma nova onda permanentemente ao projeto, basta adicionar um novo objeto ao array <code>LOTES_BASE</code> em <code>BiometriaAssDigital/pesquisa-satisfacao.html</code> (seguindo o modelo abaixo). Todos os totais, médias, rankings e variações são recalculados automaticamente.
         </p>
+        <p class="sec-sub">
+          Cada comentário tem <code>texto</code>, <code>nota</code> (1 a 5), <code>grupo</code> (<code>elogio</code>, <code>generica</code> ou <code>especifica</code>) e <code>temas</code> (lista com os ids de <code>TEMAS</code>, como <code>rubrica</code>, <code>contrato</code>, <code>lentidao</code>…). Quando o array <code>comentarios</code> existe, os campos <code>avaliacoesComentario</code>, <code>notasComentario</code>, <code>classificacao</code> e <code>temas</code> são derivados dele automaticamente. Lotes sem <code>comentarios</code> (como os adicionados manualmente) continuam usando os agregados informados, mas o drill-down exibe um aviso de que não há textos individuais.
+        </p>
         <div class="code-box" id="schemaCode"></div>
       </div>
       <div class="modal-foot">
@@ -1092,6 +1288,43 @@
         <div style="display:flex;gap:8px;">
           <button type="button" class="btn-pill outline" id="btnCopyJson">Copiar JSON atual</button>
           <button type="button" class="btn-pill" data-close="modalSchema">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: drill-down de comentários da composição -->
+  <div class="modal-back" id="modalComents" hidden>
+    <div class="modal modal-coments" role="dialog" aria-modal="true" aria-labelledby="cmTitle" tabindex="-1">
+      <div class="modal-head">
+        <div class="cm-head-text">
+          <h3 id="cmTitle">Comentários</h3>
+          <div class="cm-sub" id="cmSub"></div>
+        </div>
+        <button type="button" class="modal-close" data-close="modalComents" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="cm-toolbar">
+        <div class="seg cm-scope" id="cmScope" role="group" aria-label="Escopo dos comentários">
+          <button type="button" data-scope="cons">Consolidado</button>
+          <button type="button" data-scope="base">Antes</button>
+          <button type="button" data-scope="novo">Adicionado</button>
+        </div>
+        <div class="cm-search-wrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input id="cmSearch" type="search" placeholder="Buscar comentário…" aria-label="Buscar nos comentários" autocomplete="off">
+        </div>
+      </div>
+      <div class="cm-topics" id="cmTopics" hidden></div>
+      <div class="cm-status">
+        <span id="cmCount"></span>
+        <span class="sec-sub" id="cmScopeNote"></span>
+      </div>
+      <div class="modal-body cm-body" id="cmBody"></div>
+      <div class="modal-foot cm-foot">
+        <span class="cm-foot-note" id="cmFootNote" aria-live="polite"></span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button type="button" class="btn-pill outline cm-more" id="cmMore" hidden>Carregar mais</button>
+          <button type="button" class="btn-pill" data-close="modalComents">Fechar</button>
         </div>
       </div>
     </div>
@@ -1222,8 +1455,50 @@
     }
   ];
 
+  var TEMA_POR_ID = {};
+  var TEMA_CURTO = {
+    rubrica: "Rubrica",
+    contrato: "Contrato",
+    outra_forma: "Outra forma",
+    lentidao: "Lentidão e erros",
+    selfie: "Selfie",
+    processo: "Processo",
+    documento: "Documento",
+    dispositivo: "Dispositivo",
+    pontuais: "Pontuais"
+  };
+  TEMAS.forEach(function (t) { TEMA_POR_ID[t.id] = t; });
+
+  // Grupos da seção "Composição dos comentários" (também usados no drill-down)
+  var GRUPOS_COMP = [
+    {
+      key: "elogio",
+      titulo: "Elogios, neutros ou vazios",
+      desc: "Ex.: \"Bom\", \"Ok\", \".\""
+    },
+    {
+      key: "generica",
+      titulo: "Críticas genéricas (sem motivo)",
+      desc: "Ex.: \"Péssimo\", \"Muito difícil\""
+    },
+    {
+      key: "especifica",
+      titulo: "Críticas ou sugestões específicas",
+      desc: "Comentários que apontam um ponto claro de melhoria"
+    },
+    {
+      key: "total",
+      titulo: "Total com crítica (base do ranking)",
+      desc: "Críticas genéricas + específicas (denominador dos % abaixo)",
+      emphasis: true
+    }
+  ];
+
   // =========================================================================
   // 2. LOTES DE FEEDBACK (adicionar futuras ondas aqui no mesmo formato)
+  //    Cada lote pode trazer "comentarios": [{ texto, nota, grupo, temas }].
+  //    Quando presente, os agregados (notasComentario, classificacao, temas)
+  //    são derivados automaticamente desse array.
   // =========================================================================
   var LOTES_BASE = [
     {
@@ -1235,20 +1510,314 @@
       fonte: "avaliacoes_assinatura_remota_honda_estudo_caso.xlsx · aba \"Comentarios_Anonimos\"",
       avaliacoesTotais: null,
       notasTotais: null,
-      avaliacoesComentario: 305,
-      notasComentario: { 1: 52, 2: 43, 3: 100, 4: 108, 5: 2 },
-      classificacao: { elogiosNeutros: 82, criticasGenericas: 24, criticasEspecificas: 199 },
-      temas: {
-        rubrica: 73,
-        contrato: 41,
-        outra_forma: 27,
-        lentidao: 20,
-        selfie: 20,
-        processo: 12,
-        documento: 11,
-        dispositivo: 7,
-        pontuais: 12
-      },
+      // Comentários individuais: { texto, nota (1–5), grupo ("elogio" | "generica" | "especifica"), temas (ids de TEMAS) }
+      comentarios: [
+        { texto: "Ótimo,obrigado", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Ótimo atendimento", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Ótimo", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Ótimo", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Ótima", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "É necessário deixar o assinante ver o contrato sem a necessidade de subir a CNH e selfie.", nota: 2, grupo: "especifica", temas: ["contrato"] },
+        { texto: "É muito ruim de escrever", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "É horrível assinar numa tela.", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Áreas mas amplas e legível", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "X", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Voltar a página anterior e depois avançar não funciona. Fica informando que arquivo não existe.", nota: 4, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Vocês devem permitir que o assinante veja o contrato for do sistema de assinatura para que ele possa verificar se está tudo certo e só depois entrar no sistema de assinatura com longin facial e código.", nota: 3, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Via gov. Seria melhor e mais moderno", nota: 4, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Ver o contrato na tela do celular é bem inconveniente e leva muito tempp", nota: 3, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Vcs tinha da mais valor moto da gente ok", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Uma porcaria", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Uma Bosta", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Um pouco difícil", nota: 2, grupo: "generica", temas: [] },
+        { texto: "Um pouco demorado", nota: 2, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Tudo ok", nota: 1, grupo: "elogio", temas: [] },
+        { texto: "Top", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "ter opção de apagar, no celular fica muito ruim, ou de retroceder a ação", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Tem que ter mas espaço", nota: 5, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Tem que ser mas rápido o site", nota: 3, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Tem que melhorar", nota: 4, grupo: "generica", temas: [] },
+        { texto: "Sobre o código tem q ser mais claro", nota: 2, grupo: "especifica", temas: ["pontuais"] },
+        { texto: "Site pesado para processar. Arquivo de termos não apareceu para visualização.", nota: 3, grupo: "especifica", temas: ["lentidao", "contrato"] },
+        { texto: "Site muito ruim, A parte de tirar a foto n funciona com nenhuma luz do mundo.", nota: 1, grupo: "especifica", temas: ["selfie"] },
+        { texto: "Site muito difícil de acompanhar, é necessário ter paciência para terminar a assinatura. Precisa melhorar muito!", nota: 1, grupo: "especifica", temas: ["processo", "pontuais"] },
+        { texto: "Sistema lento. Possibilitar baixar em PDF o contrato, pois com o zoom da ferramenta fica difícil a visualização.", nota: 4, grupo: "especifica", temas: ["lentidao", "contrato"] },
+        { texto: "Sistema de assinatura horrível!!", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "ser mais rápido para assinar", nota: 3, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Sem mais...", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Selfie muito difícil de tirar", nota: 3, grupo: "especifica", temas: ["selfie"] },
+        { texto: "Seja mais fácil assinatura", nota: 2, grupo: "generica", temas: [] },
+        { texto: "Satisfatório", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Rápida e prática", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Ruim de escrever só com o dedo, sem poder usar uma caneta", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Ruim", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Reconhecimento facial dificulta o processo", nota: 2, grupo: "especifica", temas: ["selfie"] },
+        { texto: "Receber assinatura do gov", nota: 4, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Que seja por meio do gov", nota: 3, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "que seja digitando ou que tenha uma precisão melhor", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Quase não consegui o tempo e muito longo pra vc conseguir.", nota: 3, grupo: "especifica", temas: ["processo"] },
+        { texto: "Péssimo sistema não dá pra ler o contrato numa janela minúscula do navegador. Seria melhor por assinatura física", nota: 1, grupo: "especifica", temas: ["contrato", "outra_forma"] },
+        { texto: "Péssimo assinar assim", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Péssimo", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Processo difícil, chato, não aceita as fotos nem os documentos, é preciso repetir as tentativas várias vezes. Precisa ser mais ágil.", nota: 1, grupo: "especifica", temas: ["documento", "processo"] },
+        { texto: "Preciso melhorar", nota: 3, grupo: "generica", temas: [] },
+        { texto: "Pouco Espaço da assinatura.", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Pouco espaço", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Porque é muito ruim essa maneira de assinar", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Poderia utilizar como assinatura, fotos da pessoa", nota: 3, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Poderia ser melhor", nota: 4, grupo: "generica", temas: [] },
+        { texto: "Poderia ser mais simples a captura da imagem", nota: 4, grupo: "especifica", temas: ["selfie"] },
+        { texto: "Poderia ser mais fácil pra escrever", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Poderia ser digitado, da muito trabalho assina em um local pequeno como esse aí. Mas dá certo né", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Poderia ser assinatura pelo GOV", nota: 3, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Poderia ser assinatura digital pelo gov", nota: 1, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Poderia realçar os pontos fundamentais como valores para facilitar a conferência em smartphone", nota: 4, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Poderia permitir a abertura em iPad e facilitar o modo de visualização, porque colocando zoom tem que deslocar o documento para ler", nota: 4, grupo: "especifica", temas: ["contrato", "dispositivo"] },
+        { texto: "Poderia o espaço da assinatura ser maior!", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Poder fazer via computador.", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Pode melhorar muito. A pessoa nao consegue escrever direito na tela.", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Pessoalmente é melho !", nota: 3, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Pessimo para ler o documento", nota: 1, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Permitir assinatura via gov facilitaria para assinar", nota: 1, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "para ler fica difícil", nota: 4, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Outra maneira de assinar muito ruim essa dai", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Otimo", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "otimo", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Otima", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Otima", nota: 1, grupo: "elogio", temas: [] },
+        { texto: "Opção de teclado", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Ok", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Ok", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Ok", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Ok", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "O site é muito lento para passar as informações, e até pra tira a foto", nota: 3, grupo: "especifica", temas: ["lentidao", "selfie"] },
+        { texto: "O espaço para assinatura é muito pequeno. O que impede a leitura com facilidade.", nota: 4, grupo: "especifica", temas: ["rubrica", "contrato"] },
+        { texto: "O contrato não tem como ampliar pra ler.então o certo é vc puder ler um contrato antes de assinar.", nota: 4, grupo: "especifica", temas: ["contrato"] },
+        { texto: "O contrato deve ter uma 2a. Opção além de digital , pois o processo de identificação da foto nem sempre é facil, depende muito do provedor e no meu caso tive de abaixar outro para dar certo , nem Google, nem cthome funcionou , só no Mozilla", nota: 3, grupo: "especifica", temas: ["contrato", "outra_forma", "dispositivo", "selfie"] },
+        { texto: "O campo poderia ser maior", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "O cambo da assinatura pode ser maior, para melhor preenchimento.", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "O botão próximo fiação escondido", nota: 4, grupo: "especifica", temas: ["pontuais"] },
+        { texto: "O aplicativo tem uma resolução ruim e o enquadramento também não é bom", nota: 5, grupo: "especifica", temas: ["selfie"] },
+        { texto: "Não é necessário seguro prestação sendo que a gente já tem um banco que já cobre tudo isso eu sou cliente correntista do Itaú de muitos anos e tudo que eu tiver devendo e tal cobre e fora que eu sou autônomo gente eu sou permissionário do táxi o meu táxi não fica parado sempre tem alguém rodando então não tem dificilmente o seguro vai querer me cobrir prestações eu vou ter que pagar mesmo", nota: 4, grupo: "especifica", temas: ["pontuais"] },
+        { texto: "Não vir a assinatura", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Não sei assinar assim, foi tranquilo eu", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Não muito boa", nota: 2, grupo: "generica", temas: [] },
+        { texto: "Não muito boa", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Não fica fácil de assinar porque você vai escrevendo e não vai ficando visível as letras fica muito bagunçado.", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Não e. Muito confortável pra assinar", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Não dá para ver direito o contrato", nota: 3, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Não deu pra a fica igual", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Não consegui ler os termos", nota: 3, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Não consegui fazer a assinatura.", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Não consegui dá um zum pra ler o contrato", nota: 2, grupo: "especifica", temas: ["contrato"] },
+        { texto: "não consegui aumentar o texto para ler melhor no celular", nota: 3, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Não abre no Google Chrome", nota: 1, grupo: "especifica", temas: ["dispositivo"] },
+        { texto: "NÃO", nota: 3, grupo: "generica", temas: [] },
+        { texto: "Nota máxima só para Jesus", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Nos dar um eletrônico", nota: 1, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Normal", nota: 1, grupo: "elogio", temas: [] },
+        { texto: "Nao dá pra incluir passaporte e vira uma dor de cabeca pra quem não tem a identidade. Se um estrangeiro quiser comprar algo ele nao consegue, sendo o passaporte um documento mul vezes mais seguro e aceito para entrada nos paises. Levei uns 5 dias pra resolverem. Tem que programar melhor a entrada de documentos no site", nota: 1, grupo: "especifica", temas: ["documento"] },
+        { texto: "Nao dava para enxergar os ternos", nota: 2, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Nao conseguir escrever da melhor forma", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Nada a reclamar", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Nada a declarar", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Nada a declara", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Na tela do celular e difícil fazer", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Na", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Muito travado e seria bom se desse pra limpar só uma parte e não tudo", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Muito satisfeito 😁", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Muito ruim, assinar manualmente.", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Muito ruim visualizar um contrato em uma tela de celular. Letras minúsculas, mal consigo enxergar.", nota: 3, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Muito ruim pra escrever", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Muito ruim pra assinar com o dedo", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Muito ruim para a self", nota: 1, grupo: "especifica", temas: ["selfie"] },
+        { texto: "Muito ruim ler termos no celular", nota: 3, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Muito ruim de usar, carrega com atraso e os aguarde instantes\" demora MUITO, não são instantes.\"", nota: 1, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Muito ruim de assinar,melhor no papel", nota: 3, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Muito ruim captura de foto de documento tem gente que nao consegue poderia melhorar mais", nota: 1, grupo: "especifica", temas: ["selfie"] },
+        { texto: "Muito ruim", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Muito pequeno o quadrado", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Muito pequena a tela", nota: 3, grupo: "especifica", temas: ["dispositivo"] },
+        { texto: "Muito lento e as vezes fica voltando tudo pro início", nota: 1, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Muito lento", nota: 1, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Muito lendo e trava demais, também nos aceitou o documento em PDF. Não gostei", nota: 2, grupo: "especifica", temas: ["lentidao", "documento"] },
+        { texto: "Muito difícil de escreve", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Muito difícil assinar dessa forma", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Muito difícil assinar c dedo", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Muito demorado o processo Reconhecimento facial e mais anexo de documentos que já foram enviados . Basta fazer um link para assinatura digital ou assinar pelo gov.br", nota: 1, grupo: "especifica", temas: ["lentidao", "selfie", "processo", "outra_forma"] },
+        { texto: "Muito chato de fazer, deveria ser uma ferramenta melhor como exemplo o gov.", nota: 3, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Muito caro", nota: 2, grupo: "especifica", temas: ["pontuais"] },
+        { texto: "Muito burocrático", nota: 3, grupo: "especifica", temas: ["processo"] },
+        { texto: "Muito burocrático", nota: 4, grupo: "especifica", temas: ["processo"] },
+        { texto: "Muito bom dimais", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Muito bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Muito bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Muito bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Muito bom", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Muito bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Muito bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "muita dificuldade com a captação da facial", nota: 3, grupo: "especifica", temas: ["selfie"] },
+        { texto: "Muita coisa para formalizar", nota: 1, grupo: "especifica", temas: ["processo"] },
+        { texto: "Mt pequeno a forma de ler", nota: 3, grupo: "especifica", temas: ["contrato"] },
+        { texto: "MELHORIA NO SISTEMA DE FOTOS", nota: 4, grupo: "especifica", temas: ["selfie"] },
+        { texto: "Melhoras o jeito de escrever", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Melhorar um pouco", nota: 4, grupo: "generica", temas: [] },
+        { texto: "Melhorar tipo de assinatura", nota: 4, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Melhorar o sistema - lento", nota: 4, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Melhorar o envio por WhatsApp", nota: 4, grupo: "especifica", temas: ["pontuais"] },
+        { texto: "Melhorar o atendimento", nota: 2, grupo: "especifica", temas: ["pontuais"] },
+        { texto: "Melhorar muito", nota: 3, grupo: "generica", temas: [] },
+        { texto: "Melhorar mais no acesso documentos", nota: 1, grupo: "especifica", temas: ["documento"] },
+        { texto: "Melhorar a espessura do traço, deixá-lo mais fino , e aumentar o campo de preenchimento", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Melhora por q é muito ruim escrever dessa forma", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Melhora na questão de assinatura pro cliente em quadrado maior", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Melhor toch", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Melhor se pedir verificação por foto e cpf", nota: 2, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Melhor assinar no papel", nota: 3, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Meio lento", nota: 3, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Mais rápido", nota: 4, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Mais rapides", nota: 2, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Mais explicação", nota: 4, grupo: "especifica", temas: ["pontuais"] },
+        { texto: "Letras muuuito miúdas. Tem q ficar maximizado", nota: 3, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Letras muito pequenas, difíceis de ler", nota: 3, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Letras muito pequena", nota: 3, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Letras maiores", nota: 4, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Letra pequenas de mais .", nota: 4, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Lento e burocrático", nota: 3, grupo: "especifica", temas: ["lentidao", "processo"] },
+        { texto: "Leitor de documentação não reconhece o documento", nota: 3, grupo: "especifica", temas: ["documento"] },
+        { texto: "Horrível pra escrever", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Horrível pra digitar pelo cllr", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Horrível a possibilidade de abrir apenas pelo celular, impossibilitando de ler em melhores condições o contrato", nota: 3, grupo: "especifica", temas: ["contrato", "dispositivo"] },
+        { texto: "Gostei 👍", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Gostaria de poder imprimir o que estou assinando.", nota: 4, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Foto da erro direto", nota: 4, grupo: "especifica", temas: ["selfie"] },
+        { texto: "Foi tranquilo", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Foi bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Foi bm", nota: 2, grupo: "elogio", temas: [] },
+        { texto: "Ficou muito boa", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Ficou mais ou menos", nota: 3, grupo: "generica", temas: [] },
+        { texto: "Fazer no computador", nota: 3, grupo: "especifica", temas: ["dispositivo"] },
+        { texto: "Fazer esses contratos com letras maiores", nota: 3, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Facilitar muito que agente faz tudo sem sair de casa", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Facilidade", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Excelente!", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Excelente atendimento", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Excelente", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Estar bom o atendimento", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Estar bem melhor", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Estamos em um século que o carteira (rg) digitar está em alta vamos usar Sóbre o majs top atendimento bom e os funcionários super compreensivos", nota: 1, grupo: "especifica", temas: ["documento"] },
+        { texto: "Esses termos não deu pra ler", nota: 4, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Esquisito", nota: 3, grupo: "generica", temas: [] },
+        { texto: "Espaço pequeno e deveria ter opção de assinatura do .gov.", nota: 3, grupo: "especifica", temas: ["rubrica", "outra_forma"] },
+        { texto: "Espaço pequeno", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Espaço para a leitura do contrato é muito pequeno. Prejudica a leitura.", nota: 4, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Espaço pada assinatura muito pequeno", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Espaço muito pequeno", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Espaço muito pequeno", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Espaço maior para assinatura", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Espaço", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Enviaram ontem cedo o link não registrou meu rosto . Só no outro dia a tarde reenvia de novo. Eu solicitando outro ontem o dia todo. Descaso achei.", nota: 3, grupo: "especifica", temas: ["selfie", "pontuais"] },
+        { texto: "Encontrar outras medidas que facilite o cliente", nota: 4, grupo: "especifica", temas: ["outra_forma", "pontuais"] },
+        { texto: "Diminuir grafia", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Difícil para assinar.", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Difícil ler no celular", nota: 4, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Difícil de usar.", nota: 3, grupo: "generica", temas: [] },
+        { texto: "Difícil concluir", nota: 4, grupo: "generica", temas: [] },
+        { texto: "Difícil assinar", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Difícil anexar documento", nota: 2, grupo: "especifica", temas: ["documento"] },
+        { texto: "Difícil anexar dicumento", nota: 3, grupo: "especifica", temas: ["documento"] },
+        { texto: "Difícil", nota: 4, grupo: "generica", temas: [] },
+        { texto: "dificuldades de enviar documentos", nota: 3, grupo: "especifica", temas: ["documento"] },
+        { texto: "Dificuldade em ler as cláusulas, foi necessário pintar e aumentar a fonte. Sugestão de envio de minuta PDF para leitura.", nota: 2, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Deveriam oferecer a possibilidade de assinatura digital ao invés de fotografia.", nota: 4, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Deveriam mandar o contrato antes de assinar. Acho totalmente errado e a vendedora não mandou !", nota: 4, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Deveria ser sensível ao toque de uma caneta", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Deveria poder assinar pelo gov. Pq a pessoa que pode estar ocupada ou não ter uma caneta específica para telas, não consegue escrever direito na tela do celular com o dedo. Tipo eu.", nota: 3, grupo: "especifica", temas: ["outra_forma", "rubrica"] },
+        { texto: "Deveria haver a opção de baixar o documento.", nota: 4, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Deveria enviar antes para o cliente dar uma pré lida e a possibilidade de correção nos dados. Ter mais transparência antes da assinatura.", nota: 1, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Deveria dar a opção para escrever na tela.", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Deveri aí atualizar o sistema do banco tô com maior problema por conta do rg digital ,minha geração e digital", nota: 1, grupo: "especifica", temas: ["documento"] },
+        { texto: "Deu erro ao longo do processo", nota: 4, grupo: "especifica", temas: ["processo"] },
+        { texto: "Demora muito para capturar a foto!", nota: 1, grupo: "especifica", temas: ["selfie"] },
+        { texto: "Deixe um nome já pronto para usar, é muito ruim desenhar as letras na tela do celular", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Deixar ler em dispositivo computador", nota: 1, grupo: "especifica", temas: ["dispositivo", "contrato"] },
+        { texto: "Deixar assinar com caneta", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Da opções de assinaturas", nota: 2, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Conexão ruim", nota: 3, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Como baixar para ler ?", nota: 3, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Como a assinatura convencional é com uma caneta, talvez para a execução da assinatura eletrônica seja interessante um dispositivo similar.", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "coloquem opção pra assinar digitalmente pelo gov", nota: 1, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Colocar auxílio sonoro para ajudar pessoas com visão reduzida na hora de fazer a selfie", nota: 3, grupo: "especifica", temas: ["selfie", "pontuais"] },
+        { texto: "Campo para assinatura muito pequeno", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Boq", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Bom obrigado", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Bom dia!!!", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Bom + pode melhorar", nota: 4, grupo: "generica", temas: [] },
+        { texto: "Bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Boa tarde i obrigado", nota: 2, grupo: "elogio", temas: [] },
+        { texto: "Boa comunicação! 👏🏽", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Boa", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Boa", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Boa", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Boa", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Boa", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "boa", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Boa", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Boa", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Boa", nota: 2, grupo: "elogio", temas: [] },
+        { texto: "Biometria facial tem muita dificuldade para capturar as informações.", nota: 1, grupo: "especifica", temas: ["selfie"] },
+        { texto: "Biometria facial deveria ser no final e não no início.", nota: 3, grupo: "especifica", temas: ["processo"] },
+        { texto: "Bem atendido", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Baixar o documento", nota: 1, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Babaquisse", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Aumentar o tempo para assinatura.", nota: 3, grupo: "especifica", temas: ["processo"] },
+        { texto: "Aumentar o tamanho para a assinatura", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Aumentar a área da assinatura", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Aumenta o campo de assinatura", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Assinatura poderia ser feita através de aplicativos ou até mesmo utilizar o teclado.", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Assinatura muito ruim de fazer com pouco espaço", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Assinatura gov é uma opção melhor para esse caso", nota: 2, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Assinatura em folha a4 lisa e upload da foto", nota: 3, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Assinatura do gov", nota: 2, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Assinar pelo GOV", nota: 4, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "assinar nesse “touch” é impossível.", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Assinar com o dedo é difícil", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Assinar assim nao fica bom", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "As letras poderiam ter mais visibilidade ok é porque são pequenas demais", nota: 4, grupo: "especifica", temas: ["contrato"] },
+        { texto: "As letras não ficam muito boas, acredito que deveria ter uma suavidade a mais no toque.", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Aqui pede pra exportar documento em pdf e é onde fica complicado e na minha opinião deveria ser mais fácil aceitando documentos pela câmera", nota: 4, grupo: "especifica", temas: ["documento"] },
+        { texto: "Anexar os documentos e selfie no final", nota: 3, grupo: "especifica", temas: ["processo", "selfie"] },
+        { texto: "Algumas informações incompletas, como os termos, por exemplo", nota: 3, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Algo mais intuitivo e de fácil manuseio", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Ainda há demora para carregar a página,", nota: 1, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Agora vai", nota: 2, grupo: "elogio", temas: [] },
+        { texto: "Achei ruim", nota: 3, grupo: "generica", temas: [] },
+        { texto: "Achei que demorou muito", nota: 4, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Achei estranho, não apareceu minha escrita! Fiquei na dúvida se concretizei a assinatura ou não!!!", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Achei assinatura grosseira", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "A tela para assinar é pequena desproporcional com que é pedido", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "A foto muito tempo pra capturar", nota: 4, grupo: "especifica", temas: ["selfie"] },
+        { texto: "A cor esta preto no preto", nota: 4, grupo: "especifica", temas: ["pontuais"] },
+        { texto: "A captura de foto é muito difícil.", nota: 4, grupo: "especifica", temas: ["selfie"] },
+        { texto: "10", nota: 2, grupo: "elogio", temas: [] },
+        { texto: "10", nota: 2, grupo: "elogio", temas: [] },
+        { texto: "1", nota: 3, grupo: "elogio", temas: [] },
+        { texto: ".", nota: 3, grupo: "elogio", temas: [] },
+        { texto: ".", nota: 3, grupo: "elogio", temas: [] },
+        { texto: ".", nota: 4, grupo: "elogio", temas: [] },
+        { texto: ".", nota: 4, grupo: "elogio", temas: [] },
+        { texto: ".", nota: 4, grupo: "elogio", temas: [] },
+        { texto: ".", nota: 4, grupo: "elogio", temas: [] },
+        { texto: ".", nota: 1, grupo: "elogio", temas: [] },
+        { texto: ".", nota: 4, grupo: "elogio", temas: [] },
+        { texto: ".", nota: 4, grupo: "elogio", temas: [] },
+        { texto: ",", nota: 3, grupo: "elogio", temas: [] },
+      ],
       destaques: [
         "Base inicial que guiou a criação do fluxo remodelado (biometria-remake.html).",
         "Não continha registros de avaliação sem comentário (apenas os 305 comentários).",
@@ -1264,20 +1833,211 @@
       fonte: "Exportacao_2096.csv",
       avaliacoesTotais: 21469,
       notasTotais: { 1: 269, 2: 242, 3: 566, 4: 1147, 5: 19245 },
-      avaliacoesComentario: 202,
-      notasComentario: { 1: 43, 2: 15, 3: 69, 4: 73, 5: 2 },
-      classificacao: { elogiosNeutros: 59, criticasGenericas: 19, criticasEspecificas: 124 },
-      temas: {
-        rubrica: 47,
-        contrato: 24,
-        outra_forma: 15,
-        lentidao: 17,
-        selfie: 15,
-        processo: 6,
-        documento: 7,
-        dispositivo: 6,
-        pontuais: 8
-      },
+      // Comentários individuais: { texto, nota (1–5), grupo ("elogio" | "generica" | "especifica"), temas (ids de TEMAS) }
+      comentarios: [
+        { texto: "lixo, no celular nada se lê, captura de foto péssima, vontade de desistir do carro....", nota: 1, grupo: "especifica", temas: ["contrato", "selfie"] },
+        { texto: "Não desisti por já ter dado entrada. nunca mais.", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Sai muito diferente", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Poderia ser através do GOV.BR", nota: 3, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "aumentar o espaço pra assinatura", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Bon", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Imprimir antes de ler !", nota: 1, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Na questão de tirar a foto do documento quando tira diz que n existe", nota: 3, grupo: "especifica", temas: ["documento"] },
+        { texto: "Espaço maior para assinatura", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Uma tela maior", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Poder das zoom no espaço sem limpar a tela", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Fiz varias tentativas", nota: 4, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "horrível", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Usar certificado digital ou gov br no lugar de rubrica", nota: 4, grupo: "especifica", temas: ["rubrica", "outra_forma"] },
+        { texto: "Bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Assinar em pdf", nota: 1, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Assinar digitalmente sem precisar desenhar é melhor", nota: 3, grupo: "especifica", temas: ["rubrica", "outra_forma"] },
+        { texto: "Moderado", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Muito rui", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Sistema lento", nota: 1, grupo: "especifica", temas: ["lentidao"] },
+        { texto: ".", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "voltar apenas um passo inves de voltar tudo", nota: 4, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Inclui documentos Muito difícil", nota: 1, grupo: "especifica", temas: ["documento"] },
+        { texto: "Assinatura sai muito feia", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "As fotografias foram de difícil execução", nota: 3, grupo: "especifica", temas: ["selfie"] },
+        { texto: "Achei meio difícil poderia ser mais fácil", nota: 4, grupo: "generica", temas: [] },
+        { texto: "Bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Não tem pontos", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Assinatura digital, pelo GOV. Seria bem melhor.", nota: 3, grupo: "especifica", temas: ["rubrica", "outra_forma"] },
+        { texto: "O campo de assinatura ser maior.", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Ok", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Normal", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Muito bom o atendimento digital", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Facilita por um lado, porém, a assinatura sai diferente da realidade.", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Gsgs", nota: 1, grupo: "elogio", temas: [] },
+        { texto: "Foi um pouco trabalhoso, mais também foi ótimo opção via Internet", nota: 4, grupo: "especifica", temas: ["processo"] },
+        { texto: "Seria legal um processo presencial", nota: 3, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Não gostei de escrever com o dedo. E possível escrever com a caneta específica?", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Ler pelo notebook não restringir apenas o celular", nota: 1, grupo: "especifica", temas: ["dispositivo"] },
+        { texto: "Bom", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Poderia ser um pó mais rápido.", nota: 3, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Vocês obrigam a assinatura via celular e não permitem abrir o link para assinatura em computador. Como consequência os formulários com os dados do contrato ficam ilegíveis na tela pequena do celular. Tive que usar lupa", nota: 1, grupo: "especifica", temas: ["dispositivo", "contrato"] },
+        { texto: "Bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Foi mais ou menos", nota: 2, grupo: "generica", temas: [] },
+        { texto: "...", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Tamanho e processo muito confuso.", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Ser mais prático e legivel", nota: 4, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Boa", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "É ruim de escrever com o dedo", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Não entendi muitas coisas", nota: 4, grupo: "especifica", temas: ["pontuais"] },
+        { texto: "Bom", nota: 2, grupo: "elogio", temas: [] },
+        { texto: "Assinatura digital de verdade padrão ICP Brasil.", nota: 1, grupo: "especifica", temas: ["rubrica", "outra_forma"] },
+        { texto: "Aumentar espaço para assinar", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Outras opções", nota: 1, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Ok", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Boa", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "E um pouco duvidoso", nota: 4, grupo: "generica", temas: [] },
+        { texto: "Rápido e fácil", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Rápido e fácil", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Bacana", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Para a importância do documento as letras são muito pequenas. O jeito de aumentar não é muito funcional.", nota: 3, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Não conseguiu tirar uma foto se quer pois não apareceu a opção de botão da foto a procura do documento digital também é muito ruim também pois não é compatível com os app de documento pdf", nota: 2, grupo: "especifica", temas: ["selfie", "dispositivo"] },
+        { texto: "Colocar uma caneta", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Boa noite", nota: 2, grupo: "elogio", temas: [] },
+        { texto: "Tá ótimo", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Boa", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Boa", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Muito difícil", nota: 4, grupo: "generica", temas: [] },
+        { texto: "Aumentar letra", nota: 2, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Letras miúdas com dificuldade na compreensão, Vou exigir cópia para a releitura", nota: 1, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Poderia ser mais agil", nota: 4, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Muito bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Abrir outros documentos", nota: 4, grupo: "especifica", temas: ["documento"] },
+        { texto: "Mais ou menos", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Assinatura via data de nascimento ou biometria", nota: 1, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Muito lento e burocrático na hora de tirar fotos do documento poderia ser mais simplificada como assinatura do gov", nota: 2, grupo: "especifica", temas: ["lentidao", "processo", "documento", "outra_forma"] },
+        { texto: "Ter uma prévia para o cliente ler antes de assinar, teve documentos que não apareceram , só estou assinando pq a vendedora colocou pressão que tenho que assinar hoje", nota: 1, grupo: "especifica", temas: ["contrato", "documento"] },
+        { texto: "Aceite colocar pontos", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Biometria", nota: 2, grupo: "especifica", temas: ["selfie"] },
+        { texto: "Não conseguir assinar", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Faltou uma explicação mais detalhada da op", nota: 4, grupo: "especifica", temas: ["pontuais"] },
+        { texto: "Difícil", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Aumentar a fonte", nota: 4, grupo: "especifica", temas: ["contrato"] },
+        { texto: "🙌", nota: 1, grupo: "elogio", temas: [] },
+        { texto: "Fazer via meu gov", nota: 3, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Melhorias", nota: 4, grupo: "generica", temas: [] },
+        { texto: "A captação da foto não funcionou (tentei diversas vezes). E, quando redirecionada para que eu mesma fizesse a selfie, não constava “botão” para fazer a selfie. Tive que solicitar novo link. A leitura do contrato é difícil também (ferramenta Zoom funciona precariamente).", nota: 3, grupo: "especifica", temas: ["selfie", "contrato"] },
+        { texto: "Menos trabalho", nota: 3, grupo: "especifica", temas: ["processo"] },
+        { texto: "Bom", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Um pouco difícil escrever com a ponta do dedo", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Ok", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Melhoras pra assinar", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Tamanho do documento para leitura Exportação para leitura", nota: 4, grupo: "especifica", temas: ["contrato"] },
+        { texto: "...", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Mais espaço assinar", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Esclarecer melhor", nota: 4, grupo: "especifica", temas: ["pontuais"] },
+        { texto: "Dificuldade imensa para ler.", nota: 1, grupo: "especifica", temas: ["contrato"] },
+        { texto: "8", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Não consigo ver minha assinatura na tela", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "sugiro que a assinatura seja de modo horizontal", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Campo de assinatura maior", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: ".", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Um espaço maior.", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Uma assinatura por pfd seria uma boa opção", nota: 3, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Mais agilidade", nota: 4, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Nao gosto teste tipo de assinatura", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Aplicativo muito ruim", nota: 3, grupo: "generica", temas: [] },
+        { texto: "Difícil", nota: 3, grupo: "generica", temas: [] },
+        { texto: "Basta funcionar", nota: 1, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Muito complicado", nota: 3, grupo: "generica", temas: [] },
+        { texto: "Ok", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Sem comentários", nota: 2, grupo: "elogio", temas: [] },
+        { texto: "Difícil capturar a imagem e não vi minha assinatura", nota: 3, grupo: "especifica", temas: ["selfie", "rubrica"] },
+        { texto: "Um pouco difícil", nota: 3, grupo: "generica", temas: [] },
+        { texto: "Não entendi porque teve essa etapa novamente se já tínhamos feito uma ontem…", nota: 4, grupo: "especifica", temas: ["processo"] },
+        { texto: "Etapa da foto do documento dá muito erro. E não é problema da câmera. No mais, é bem prático fazer isto online, não precisar ir até a concessionária", nota: 4, grupo: "especifica", temas: ["documento"] },
+        { texto: ".....", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Ótimo", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Mais espaço", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: ".", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Bom", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Um espaço maior", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "A assinatura final pode ser melhorada, a finalização é confusa. Eu iria fazer pelo WhatsApp Web mas creio que não daria para assinar. Acho que precisa deixar mais claro.", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Letra muito pequena e um zoom muito ruim", nota: 3, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Muito bom", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Estou tentando desde ontem Vamos ver se agora funciona", nota: 1, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Tive muita dificuldade com facial!", nota: 1, grupo: "especifica", temas: ["selfie"] },
+        { texto: "Facilitar o jeito fotográfico,para quando for tirar foto do documento físico.", nota: 4, grupo: "especifica", temas: ["documento"] },
+        { texto: "Link deu trabalho pra abrir no aparelho que não era IPhone", nota: 3, grupo: "especifica", temas: ["dispositivo"] },
+        { texto: "Assinar igual ao doc é muito difícil nesse sistema", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Mais pratico", nota: 1, grupo: "especifica", temas: ["processo"] },
+        { texto: "Ótimo", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Na hora da self sempre tem uma dificuldade", nota: 3, grupo: "especifica", temas: ["selfie"] },
+        { texto: "Assinar digitalmente através da tela sempre será pessimo", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Um espaço maior", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Muito ruim para ler o contrato e fica dando bug no link e nas telas", nota: 5, grupo: "especifica", temas: ["contrato", "lentidao"] },
+        { texto: "Poderia ser um pouco mais fluido e ter a opção de voltar um pouco só sem apagar tudo.", nota: 3, grupo: "especifica", temas: ["lentidao", "rubrica"] },
+        { texto: "Sou idoso com assimetria facial. Foi bem trabalhoso fazer isso.", nota: 3, grupo: "especifica", temas: ["selfie", "pontuais"] },
+        { texto: "Essa biometria é péssima", nota: 3, grupo: "especifica", temas: ["selfie"] },
+        { texto: "Precisa ser enviado o documento para leitura previa assim como esclarecimento de cada ponto que indique valores differentes", nota: 2, grupo: "especifica", temas: ["contrato", "pontuais"] },
+        { texto: "Melhorar facial", nota: 4, grupo: "especifica", temas: ["selfie"] },
+        { texto: "Que confiram os dados antes de enviar ao cliente", nota: 1, grupo: "especifica", temas: ["processo"] },
+        { texto: "Muito ruim ler o que está escrito, mesmo sem nenhum problema de vista, imagina quem tem, mesmo virando o celular não dava pra ampliar direito, bem chato de ler", nota: 3, grupo: "especifica", temas: ["contrato", "dispositivo"] },
+        { texto: "Difícil demais", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Não gostei desse contrato do final eu sou abrigada a assinar uma coisa que não quero", nota: 4, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Campo de assinatura muito difícil de assinar manualmente", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Lento e repetitivo", nota: 4, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Boa", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Espaço para assistir pequeno", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Bom", nota: 5, grupo: "elogio", temas: [] },
+        { texto: "Espaço pequeno", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Muito complicado", nota: 3, grupo: "generica", temas: [] },
+        { texto: "Difícil", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Difícil", nota: 1, grupo: "generica", temas: [] },
+        { texto: ".", nota: 1, grupo: "elogio", temas: [] },
+        { texto: "muito chato essa questão das fotos e quando não le perde tudo", nota: 4, grupo: "especifica", temas: ["selfie", "lentidao"] },
+        { texto: "Jeito melhor de escrever ou com facial", nota: 3, grupo: "especifica", temas: ["rubrica", "selfie"] },
+        { texto: "Poderia melhorar as imagens para facilitar a leitura .", nota: 4, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Muito pequeno o espaço", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Devia aparecer assinatura automática e o cliente escolhe", nota: 1, grupo: "especifica", temas: ["rubrica", "outra_forma"] },
+        { texto: "Poderiam enviar por email. Não dá pra ler direito no celular", nota: 3, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Letras pouco definidas", nota: 3, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Boa", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "mal consegui colocar uma linha", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Melhorar a facial", nota: 4, grupo: "especifica", temas: ["selfie"] },
+        { texto: "Bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Melhoria na comunicação", nota: 3, grupo: "especifica", temas: ["pontuais"] },
+        { texto: "Está ótimo adianta bastante pra o comprador e o vendedor .", nota: 4, grupo: "elogio", temas: [] },
+        { texto: ".", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "não e que eu sou ruim pra assinar assim em celular mas facilita muito assim porque todos trabalham e isso é bom", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Muito difícil", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Precisa deixar claro que a assinatura é confirmada apenas com a fácial", nota: 4, grupo: "especifica", temas: ["pontuais"] },
+        { texto: "Muito difícil sair igual . Sugiro outra forma de melhorar.", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Dificuldade enquadrado e não prossegue", nota: 3, grupo: "especifica", temas: ["selfie"] },
+        { texto: "Opção de tirar foto de um documento assinado", nota: 1, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Deveria estar disponível a impressão para o consumidor", nota: 3, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Fazer assinatura automática", nota: 3, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Falta a opção de impressão", nota: 3, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Horrível assinar por aqui, não consigo visualizar o documento assinado, já assinei esse contrato várias vezes e estou preocupada com isso. Favor entrar em contato comigo via telefone", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Precisei ir até a Honda, pois meu celular não co segui finalisar o processo, já usei outros aplicativos mais dinâmicos.", nota: 1, grupo: "especifica", temas: ["dispositivo"] },
+        { texto: "Dificuldade na Assinatura digital.", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: ".", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Nenhuma", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Sistema muito lento", nota: 3, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Muito pequeno pra escreve o nome , minha letra fico feia demais", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Nas assinaturas", nota: 4, grupo: "generica", temas: [] },
+        { texto: "Gostaria de entender como se assina o documento", nota: 3, grupo: "especifica", temas: ["pontuais"] },
+        { texto: "Ok", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Muita das vezes o aplicativo trava e tem que mandar várias vezes pro cliente. Assinar e o sistema do banco tá travando muito.", nota: 3, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Fonte muito pequena do contrato, não permite zoom e dificulta a leitura do documento.", nota: 4, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Difícil de digitar", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Fica muito pequeno o contrato para leitura e não é fácil manipular para ler", nota: 4, grupo: "especifica", temas: ["contrato"] },
+        { texto: "As operações demoraram se concretizar e biometria facial demorou até esgotar, na foto do documento faltou mais explicação para realizar o ato.", nota: 4, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "demora", nota: 1, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Muito bom", nota: 3, grupo: "elogio", temas: [] },
+      ],
       destaques: [
         "Trouxe a satisfação geral completa: 21.469 avaliações com média 4,8 ★ (90% nota 5).",
         "Confirmou o Top 3 de atritos: Rubrica (+47), Contrato (+24) e Outra forma de assinar (+15).",
@@ -1293,25 +2053,249 @@
       fonte: "Exportacao_2180.csv",
       avaliacoesTotais: 22829,
       notasTotais: { 1: 303, 2: 223, 3: 631, 4: 1178, 5: 20494 },
-      avaliacoesComentario: 235,
-      notasComentario: { 1: 60, 2: 25, 3: 76, 4: 72, 5: 2 },
-      classificacao: { elogiosNeutros: 53, criticasGenericas: 29, criticasEspecificas: 153 },
-      temas: {
-        rubrica: 55,
-        contrato: 25,
-        outra_forma: 12,
-        lentidao: 36,
-        selfie: 9,
-        processo: 24,
-        documento: 12,
-        dispositivo: 5,
-        pontuais: 11
-      },
+      // Comentários individuais: { texto, nota (1–5), grupo ("elogio" | "generica" | "especifica"), temas (ids de TEMAS) }
+      comentarios: [
+        { texto: "3 tentativas de assinatura, e fizemos a mesma coisa", nota: 1, grupo: "especifica", temas: ["processo"] },
+        { texto: "A assinatura final é muito ruim o sensor, tive que tentar 8 vezes e nao saiu bom", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "A assinatura poderia ser concluída no ato da venda, por exemplo a compra foi dia 05/12/2026 hoje 10/12/2026 que estou assinando a continuidade da venda ser DE imediato a tecnologia está aí para inovar as empresas do mercado.", nota: 2, grupo: "especifica", temas: ["processo", "rubrica"] },
+        { texto: "A pág não aceita zoom e a gente não consegue ler. Horrível vc assinar algo que vc não consegue ter clareza das informações.", nota: 2, grupo: "especifica", temas: ["contrato"] },
+        { texto: "A página dos termos está vazia. Deveria ter uma orientação.", nota: 4, grupo: "especifica", temas: ["contrato"] },
+        { texto: "A páginas finais do contrato não é possível dar zoom da forma comum n9ncelular.", nota: 4, grupo: "especifica", temas: ["contrato"] },
+        { texto: "A tela poderia ser maior pra ter um espaço pra assinar", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Achei mto lento e o leitor de PDF nao funciona para ler direito no celular muito pequeno. Tem que ser em HTML mesmo de alguma forma sei la. Muito ruim", nota: 3, grupo: "especifica", temas: ["lentidao", "contrato"] },
+        { texto: "Achei ótimo cem burocracia", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Ajudou", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Antes era melhor pôs agilidade era muito mas rápido", nota: 1, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Aplicativo muito falho", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Aplicativo muito lento....as fases são boas e claras, mas demorar demais!!!", nota: 3, grupo: "especifica", temas: ["lentidao", "processo"] },
+        { texto: "As fotos não carrega direito", nota: 4, grupo: "especifica", temas: ["selfie"] },
+        { texto: "assinatura digital sem ser com a facial", nota: 4, grupo: "especifica", temas: ["outra_forma", "rubrica"] },
+        { texto: "Assinatura não deveria ser assim muito ruim p assinar com essa caneta", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Assinatura pelo gov ou providenciar caneta mais eficiente,como a da Samsung.", nota: 3, grupo: "especifica", temas: ["rubrica", "outra_forma"] },
+        { texto: "Assucena feliz com a compra.", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Atendimento muito bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Atendimento um pouco lento", nota: 1, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Atendimento um pouco lento", nota: 2, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Aumentar o espaço da assinatura, ou colocar na horizontal, o espaço tá pequeno para desenhar a assinatura com o dedo", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Bahjjjjjjjk", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Bem bugadinho o link, mais o atendimento é excelente.", nota: 3, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Bem.", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Boa", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Boa", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Boa só um pouco estanho mais deu certo", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Bom", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Bom", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Bom", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "bom", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Bom", nota: 1, grupo: "elogio", temas: [] },
+        { texto: "Bom", nota: 1, grupo: "elogio", temas: [] },
+        { texto: "Bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Bom mas lento", nota: 3, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Campo maior para assinatura", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Cansativo,muito demorado o processo.", nota: 3, grupo: "especifica", temas: ["processo", "lentidao"] },
+        { texto: "Colocar caneta para assinar", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Colocar o contrato logo no início", nota: 4, grupo: "especifica", temas: ["processo", "contrato"] },
+        { texto: "Colocar opção de aceitar ou não o seguro de proteção financeira.", nota: 3, grupo: "especifica", temas: ["pontuais"] },
+        { texto: "Colocar pauta", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Dá pra melhorar!!!", nota: 4, grupo: "generica", temas: [] },
+        { texto: "Da pra ser mais fácil", nota: 3, grupo: "generica", temas: [] },
+        { texto: "Da uma opção de dar zoom e escreve o nome por extenso", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Deixar mais espaço pra escrever", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Deixar o quadrado do tamanho da tela do celular", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Demora", nota: 3, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Demora carregar, muito erro. Quase desisti. A Honda é ótima, mas o app precisa melhorar muito.", nota: 1, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Demora muito", nota: 1, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Demora para carregar Foi necessário fazer 2x o processo para finalizar a assinatura", nota: 2, grupo: "especifica", temas: ["lentidao", "processo"] },
+        { texto: "Demorou carregar e deu muitos erros até dar certo.", nota: 1, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Deu erro no documento, apareceu um telefone que não é meu, acho que é um dos telefones do meu pai, deu erro em mostrar algumas páginas do documento e ainda foi difícil assinar.", nota: 1, grupo: "especifica", temas: ["documento", "lentidao"] },
+        { texto: "Deveria aceitar usar objeto ponte agudo", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Deveria deixar assinar com a tela deitada", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Deveria funcionar no mozila Firefox.", nota: 1, grupo: "especifica", temas: ["dispositivo"] },
+        { texto: "Difícil", nota: 4, grupo: "generica", temas: [] },
+        { texto: "Difícil acesso", nota: 5, grupo: "generica", temas: [] },
+        { texto: "Difícil de leitura , letras minúsculas e difícil usar a lupa.", nota: 3, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Difícil e complicado", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Difícil utilizar", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Dificuldade no processo", nota: 2, grupo: "especifica", temas: ["processo"] },
+        { texto: "Digital seria melhor", nota: 3, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "E um pouco difícil assinar, deveria ter outras opções pra ficar melhor assinatura, obrigada.", nota: 3, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Em vez de uma assinatura digital, mandar uma foto da própria assinatura. Ou então juntar as duas opções.", nota: 1, grupo: "especifica", temas: ["outra_forma", "rubrica"] },
+        { texto: "Enviar assinatura digital da galeria", nota: 1, grupo: "especifica", temas: ["outra_forma", "rubrica"] },
+        { texto: "Era melhor digitar", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Era pra conseguir fazer uma assinatura melhor", nota: 2, grupo: "generica", temas: [] },
+        { texto: "Espaço curto", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Espaço pequeno", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Espaço pequeno pra assinatura", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Espaço pequeno.", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Está muito complicado esse processo pra gente fazer. Só a foto bastaria,a loja fazia o restante.", nota: 1, grupo: "especifica", temas: ["processo", "outra_forma"] },
+        { texto: "Eu posso gostar", nota: 2, grupo: "elogio", temas: [] },
+        { texto: "Eu queria saber se era nome todo ou só nome ou sobre nome fiquei em dúvida e assinei tudo porém fiz o resto em baixo que não deu.", nota: 4, grupo: "especifica", temas: ["pontuais"] },
+        { texto: "Exige muita assinatura, dificuldade de enviar documentos em PDF. Isso demora muito o envio, o link expira muito rápido, foi só isso minha dificuldade.", nota: 3, grupo: "especifica", temas: ["documento", "lentidao", "rubrica", "processo"] },
+        { texto: "Facilitem para as pessoas que não sabem usar dados moveis", nota: 3, grupo: "especifica", temas: ["pontuais"] },
+        { texto: "Falha muito", nota: 3, grupo: "generica", temas: [] },
+        { texto: "Falta mais segurança.....", nota: 3, grupo: "especifica", temas: ["pontuais"] },
+        { texto: "Ficou Boa", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Fiz duas vezes a assinatura do contrato . Isso dá margem pra indução do erro .", nota: 1, grupo: "especifica", temas: ["processo", "rubrica"] },
+        { texto: "Foi rápido e fácil", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Foi boa", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Foi meu nome que é grande e o espaço ficou pequeno", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Foram incontáveis tentativas. Processo repleto de falhas, interação com usuário das piores que já experimentei. Quase desisti, sem brincadeira…", nota: 1, grupo: "especifica", temas: ["processo"] },
+        { texto: "Foto do documento Muito difícil de enviar o site não aceita", nota: 3, grupo: "especifica", temas: ["documento"] },
+        { texto: "Gratificante", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Hoje foi horrível 4 vezes tentando é", nota: 1, grupo: "especifica", temas: ["processo"] },
+        { texto: "Horrível nossa assinatura", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Já avaliei anteriormente, mas reforço aqui o quão problemático foi o processo. Inúmeras tentativas, tive que ir à loja pois julgaram que o problema era o usuário e não o sistema, e mesmo assim só conseguiram resolver dias depois. Enfim, como mencionei anteriormente, quase desisti da compra.", nota: 1, grupo: "especifica", temas: ["processo"] },
+        { texto: "Lento e não atualiza telas de forma fluida. Já utilizei sistemas muito melhores", nota: 3, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Lento! Desnecessário! Se já estou na concessionária porque preciso assinar digital?!", nota: 2, grupo: "especifica", temas: ["lentidao", "processo"] },
+        { texto: "Letra muito pequenas", nota: 3, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Local de assinatura muito pequeno, assinar contrato via PDF é melhor", nota: 1, grupo: "especifica", temas: ["rubrica", "contrato"] },
+        { texto: "Mais espaço", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Mais ou menos", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Mais rapidez", nota: 4, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Melhora a forma de assinatura", nota: 5, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Melhorar a agilidade de entrega", nota: 4, grupo: "especifica", temas: ["pontuais"] },
+        { texto: "Melhorar a forma do processo", nota: 3, grupo: "especifica", temas: ["processo"] },
+        { texto: "Melhorar taxa de juros", nota: 4, grupo: "especifica", temas: ["pontuais"] },
+        { texto: "Menos burocracia", nota: 4, grupo: "especifica", temas: ["processo"] },
+        { texto: "Menos complexos", nota: 3, grupo: "generica", temas: [] },
+        { texto: "Mostrar o que eu estou assinando logo no inicio", nota: 4, grupo: "especifica", temas: ["processo", "contrato"] },
+        { texto: "mt difícil de assinar, mas deu tudo certo", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Muita borocracia", nota: 2, grupo: "especifica", temas: ["processo"] },
+        { texto: "muita burocracia", nota: 3, grupo: "especifica", temas: ["processo"] },
+        { texto: "muita burocracia", nota: 3, grupo: "especifica", temas: ["processo"] },
+        { texto: "Muita demora em abrir o sistema para assinar e não é compatível com todos os telefones.", nota: 3, grupo: "especifica", temas: ["lentidao", "dispositivo"] },
+        { texto: "Muito bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Muito bom", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Muito bom gostei muito", nota: 1, grupo: "elogio", temas: [] },
+        { texto: "Muito burocratico", nota: 1, grupo: "especifica", temas: ["processo"] },
+        { texto: "Muito demorada", nota: 3, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Muito difícil de assinar.", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Muito difícil para assinar, teria que ter a opção de apagar letra por letra.", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Muito lento", nota: 4, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Muito lento o sistema cai de mais e sobre a foto muito demorado para tirar", nota: 3, grupo: "especifica", temas: ["lentidao", "selfie"] },
+        { texto: "Muito pequeno e se possivelmente de baixar copia!", nota: 1, grupo: "especifica", temas: ["rubrica", "contrato"] },
+        { texto: "Muito pequeno o espaço", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Muito ruim assinar assim", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Muito ruim de abrir arquivos e anexos", nota: 2, grupo: "especifica", temas: ["documento"] },
+        { texto: "Muito ruim de ler o contrato nesse formato. Eu deveria receber uma minuta antecipadamente para pode ler com calma e levantar dúvidas. Desse jeito tudo fica muito mais difícil.", nota: 1, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Muito ruim para dar prosseguimento ao processo e chegar até a fase da assinatura.", nota: 2, grupo: "especifica", temas: ["processo"] },
+        { texto: "Muito ruim para escrever", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Na parte da selfie poderia ser uma so", nota: 3, grupo: "especifica", temas: ["selfie"] },
+        { texto: "Nada a declarar", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Nada para sugerir", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Nada reclama", nota: 1, grupo: "elogio", temas: [] },
+        { texto: "Nada.", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Não permite leitura prévia.", nota: 4, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Não assinei", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Não carregou todos os documentos", nota: 3, grupo: "especifica", temas: ["documento"] },
+        { texto: "Não conseguir escrever direito", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Não conseguir voltar pra lê o contrato, depois que passei a página não volta mais.", nota: 3, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Não dá para assinar direito", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Não dá pra ler direito", nota: 1, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Nao eh possivel ver no computador e nem todas as paginas! Apenas a primeira folha!", nota: 1, grupo: "especifica", temas: ["dispositivo", "contrato"] },
+        { texto: "Não fica legal", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Não gostei", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Não gosto de assinar assim", nota: 2, grupo: "generica", temas: [] },
+        { texto: "Não tenho uma opinião", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Nem todo mundo tem rubrica, a tela deveria ser maior", nota: 2, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Ninguém consegue assinar. Com senha seria muito melhor.", nota: 1, grupo: "especifica", temas: ["outra_forma", "rubrica"] },
+        { texto: "Obrigado", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Ok", nota: 2, grupo: "elogio", temas: [] },
+        { texto: "Ok", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Ok", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Ok", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Ok", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "otima", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Ótima opção segurança sempre", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Otimo", nota: 2, grupo: "elogio", temas: [] },
+        { texto: "Otimo", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Ótimo", nota: 2, grupo: "elogio", temas: [] },
+        { texto: "Ótimo", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Ótimo", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Ótimo", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Ótimo serviço", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Páginas em branco (documentos não existe e aparece a janela li e aceito) parece uma incoerência) deveria aparece apenas as páginas preenchidas.", nota: 4, grupo: "especifica", temas: ["contrato", "documento"] },
+        { texto: "Para ler no celular é muito ruim", nota: 3, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Para mim é aceitável por ter o serviço digital , porque se torna mais fácil e rápido não tendo que perde tempo indo até vocês,por outro lado o contrato para mim que tenho problema de vista e meio ruim para ler, fora isso , está tudo bem e eficiente.", nota: 4, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Para pessoas idosas o campo de assinatura no celular foi um pouco difícil", nota: 4, grupo: "especifica", temas: ["rubrica", "pontuais"] },
+        { texto: "Parar de coagir os clientes para contratação do seguro proteção financeira. Isso é venda casada", nota: 1, grupo: "especifica", temas: ["pontuais"] },
+        { texto: "Péssimo", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Péssimo", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Poder utilizar algum objeto.", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Poder virar a tela do telefone , para ter mais espaço para assinar", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Poderia ser de uma forma mais eficaz", nota: 3, grupo: "generica", temas: [] },
+        { texto: "Poderia tem como digitar nome .. seria melhor", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Poderia ter a opção de baixar os documentos para visualizar melhor ou expandir na tela", nota: 4, grupo: "especifica", temas: ["contrato", "documento"] },
+        { texto: "Poderia ter uma linha para orientar a ficar com a assinatura mais linear, sei lá", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Pou espaço pra assinar", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Precisa ter a opção de imprimir os contratos antes e depois de assinar!!!!!!!!", nota: 2, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Precisa ter opçao de ler o arquivo mais facilmente", nota: 3, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Precisar melhorar", nota: 3, grupo: "generica", temas: [] },
+        { texto: "prefiro fazer pessoalmente.", nota: 4, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Processo difícil e complicado..", nota: 1, grupo: "especifica", temas: ["processo"] },
+        { texto: "Processo lento", nota: 1, grupo: "especifica", temas: ["processo", "lentidao"] },
+        { texto: "Quadro, um pouquinho apertado pra quem tem um nome grande sugero, melhorias", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Que os campos de leitura de contrato estajam mais visíveis. Pois, a letras estavam muito pequenas com pouca visão para a leitura do contrato.", nota: 2, grupo: "especifica", temas: ["contrato"] },
+        { texto: "Rápido e prático", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "refazer o sistema..nada amigável", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Regular", nota: 3, grupo: "elogio", temas: [] },
+        { texto: "Resolver pelo iPhone é muito ruimmmmm", nota: 1, grupo: "especifica", temas: ["dispositivo"] },
+        { texto: "Ruim demais pra assinar", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Ruim lerdo", nota: 2, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Se demorasse menos seria melhor ,mais valeu a experiência", nota: 4, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Sem sugestão", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Ser disponivel por wapp web, para facilitar a leitura. Muito ruim ler no celular. Tambem reforço que NÃO contratei o seguro do carro. Já possuo seguradora", nota: 1, grupo: "especifica", temas: ["contrato", "pontuais"] },
+        { texto: "Ser mais fácil", nota: 3, grupo: "generica", temas: [] },
+        { texto: "Seria melhor assinatura pelo Gov.", nota: 4, grupo: "especifica", temas: ["outra_forma", "rubrica"] },
+        { texto: "Seria muito bom abrir no computador, fica mais fácil ler o contrato.", nota: 3, grupo: "especifica", temas: ["dispositivo", "contrato"] },
+        { texto: "Serviço horrível", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Serviço pessimo, bem no WiFi funciona direito e a opção de focar não foca", nota: 1, grupo: "especifica", temas: ["lentidao", "selfie"] },
+        { texto: "Sim precisa muito melhorar", nota: 3, grupo: "generica", temas: [] },
+        { texto: "Sistema apresenta baixa qualidade, tornando a experiência difícil.", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Sistema de captura de fotos ruim de mais", nota: 1, grupo: "especifica", temas: ["selfie"] },
+        { texto: "Sistema de identificação de pessoas durante a validação facial não funciona bem", nota: 1, grupo: "especifica", temas: ["selfie"] },
+        { texto: "sistema lento", nota: 1, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Sistema lento, pesado e antigo.", nota: 2, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Sistema muito lento.", nota: 3, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Sistema não demonstra os dois documentos de assistência", nota: 1, grupo: "especifica", temas: ["documento"] },
+        { texto: "Sistema poderia ser mais rápido", nota: 4, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Sistema um pouquinho lento", nota: 4, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Site demora muito para carregar ou fazer os reconhecimentos", nota: 3, grupo: "especifica", temas: ["lentidao", "selfie"] },
+        { texto: "So aceita cnh digital", nota: 3, grupo: "especifica", temas: ["documento"] },
+        { texto: "Só o aceite do termo é a assinatura?", nota: 1, grupo: "especifica", temas: ["rubrica", "outra_forma"] },
+        { texto: "Sobre o seguro, venda casada sem explicar para o comprador não é correto.", nota: 4, grupo: "especifica", temas: ["pontuais"] },
+        { texto: "Sugiro que aceitem o documento de RG digital como arquivo, também sugiro mais transparência na realização do processo com datas dos passo a passo o tempo que levará para concretizar a proposta. Mais clareza na proposta na hora de explicar para o cliente. Não precisa de planejamento concreto com datas e dias para a efetivação e entrega do produto.", nota: 1, grupo: "especifica", temas: ["documento", "pontuais"] },
+        { texto: "Tá ótimo!", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Talvez um espaço maior", nota: 3, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Tem dificuldades para capturar o rosto do cliente.", nota: 4, grupo: "especifica", temas: ["selfie"] },
+        { texto: "Tem que ser mais prático", nota: 4, grupo: "generica", temas: [] },
+        { texto: "Ter mais espaço no campo de escrita", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Tipo poder escrever qualquer coisa ponta adaptável pro aplicativo", nota: 4, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Tive dificuldade para conseguir fazer as fotos do meu documento de identidade", nota: 3, grupo: "especifica", temas: ["documento"] },
+        { texto: "Tive muita dificuldade.", nota: 4, grupo: "generica", temas: [] },
+        { texto: "Tive muitos erros de rede e repetir funções, melhorar estabilidade do sistema", nota: 3, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Tornar mais simples .", nota: 3, grupo: "generica", temas: [] },
+        { texto: "travamento", nota: 3, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Trocar o app, não funciona.", nota: 1, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Trocar o app, terceira tentativa onde TD está ok e retornam dizendo que deu erro", nota: 1, grupo: "especifica", temas: ["lentidao"] },
+        { texto: "Um pouco difícil pra tirar foto", nota: 4, grupo: "especifica", temas: ["selfie"] },
+        { texto: "Um pouco pequeno para a tela do celular mas informações claras no geral.", nota: 4, grupo: "elogio", temas: [] },
+        { texto: "Um pouco ruim", nota: 4, grupo: "generica", temas: [] },
+        { texto: "Uma bosta", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Uma bosta", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Uma bosta n indico", nota: 1, grupo: "generica", temas: [] },
+        { texto: "Usar o gov.br", nota: 4, grupo: "especifica", temas: ["outra_forma"] },
+        { texto: "Veio folhas em branco para assinar. Isso não é correto. Envie somente os documentos. Nada de folha em Branco. Vou assinar, pois preciso do meu carro no início do mês.", nota: 4, grupo: "especifica", temas: ["contrato", "documento"] },
+        { texto: "Você não tem escolha, fica sempre ridículo essa assinatura", nota: 1, grupo: "especifica", temas: ["rubrica"] },
+        { texto: "Yyy", nota: 1, grupo: "elogio", temas: [] },
+      ],
       destaques: [
         "Satisfação geral estável: 22.829 avaliações com média 4,8 ★ (90% nota 5).",
         "Rubrica segue como 1º atrito (55 menções, 30% das 182 críticas), enquanto lentidão e erros sobe para 36 e assume o 3º lugar no consolidado, à frente de \"outra forma de assinar\".",
         "Selfie difícil cai de 15 para 9 menções; contrato (25) e processo longo (24) seguem relevantes.",
-        "Para não duplicar, foram desconsiderados os 1.056 registros de 12/11 já presentes na Exportação 2096 e 1 registro sem nota."
+        "Para não duplicar, foram desconsiderados os 1.056 registros de 12/11 já presentes na Exportação 2096, 1 registro sem nota e 12 registros só com pontuação/emoji (sem texto útil)."
       ]
     }
   ];
@@ -1346,7 +2330,7 @@
 
   function obterTodosLotes() {
     return LOTES_BASE.concat(carregarLotesCustom()).map(function (l, idx) {
-      return Object.assign({}, l, { ordem: idx + 1 });
+      return Object.assign({}, prepararLote(l), { ordem: idx + 1 });
     });
   }
 
@@ -1356,6 +2340,110 @@
   var fmtInt = function (n) { return Number(n || 0).toLocaleString("pt-BR"); };
   var fmtDec = function (n) { return Number(n || 0).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }); };
   var fmtPct = function (num, den) { return den ? Math.round((num / den) * 100) : 0; };
+
+  var GRUPO_VALIDO = { elogio: true, generica: true, especifica: true };
+
+  function normalizarComentario(c) {
+    if (!c || typeof c !== "object") return null;
+    var texto = String(c.texto == null ? "" : c.texto).replace(/\s+/g, " ").trim();
+    if (!texto) return null;
+    var nota = Number(c.nota);
+    if (!(nota >= 1 && nota <= 5)) return null;
+    nota = Math.round(nota);
+    var temas = [];
+    if (Array.isArray(c.temas)) {
+      c.temas.forEach(function (t) {
+        var id = String(t || "");
+        if (TEMA_POR_ID[id] && temas.indexOf(id) === -1) temas.push(id);
+      });
+    }
+    var grupo = GRUPO_VALIDO[c.grupo] ? c.grupo : (temas.length ? "especifica" : "elogio");
+    if (grupo !== "especifica") temas = [];
+    return { texto: texto, nota: nota, grupo: grupo, temas: temas };
+  }
+
+  function derivarDeComentarios(coms) {
+    var out = {
+      avaliacoesComentario: coms.length,
+      notasComentario: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+      classificacao: { elogiosNeutros: 0, criticasGenericas: 0, criticasEspecificas: 0 },
+      temas: {}
+    };
+    TEMAS.forEach(function (t) { out.temas[t.id] = 0; });
+    coms.forEach(function (c) {
+      out.notasComentario[c.nota] += 1;
+      if (c.grupo === "generica") {
+        out.classificacao.criticasGenericas += 1;
+      } else if (c.grupo === "especifica") {
+        out.classificacao.criticasEspecificas += 1;
+        c.temas.forEach(function (id) { out.temas[id] = (out.temas[id] || 0) + 1; });
+      } else {
+        out.classificacao.elogiosNeutros += 1;
+      }
+    });
+    return out;
+  }
+
+  function prepararLote(l) {
+    var out = Object.assign({}, l);
+    out.comentarios = Array.isArray(l.comentarios)
+      ? l.comentarios.map(normalizarComentario).filter(Boolean)
+      : [];
+    out.temComentarios = out.comentarios.length > 0;
+    if (out.temComentarios) {
+      var agg = derivarDeComentarios(out.comentarios);
+      out.avaliacoesComentario = agg.avaliacoesComentario;
+      out.notasComentario = agg.notasComentario;
+      out.classificacao = agg.classificacao;
+      out.temas = agg.temas;
+    } else {
+      var nc = out.notasComentario || {};
+      out.notasComentario = {
+        1: Number(nc[1] || 0), 2: Number(nc[2] || 0), 3: Number(nc[3] || 0),
+        4: Number(nc[4] || 0), 5: Number(nc[5] || 0)
+      };
+      var cl = out.classificacao || {};
+      out.classificacao = {
+        elogiosNeutros: Number(cl.elogiosNeutros || 0),
+        criticasGenericas: Number(cl.criticasGenericas || 0),
+        criticasEspecificas: Number(cl.criticasEspecificas || 0)
+      };
+      var tm = out.temas || {};
+      out.temas = {};
+      TEMAS.forEach(function (t) { out.temas[t.id] = Number(tm[t.id] || 0); });
+      out.avaliacoesComentario = Number(out.avaliacoesComentario || 0);
+    }
+    return out;
+  }
+
+  function contarGrupoAgg(agg, key) {
+    if (!agg || !agg.classificacao) return 0;
+    if (key === "elogio") return agg.classificacao.elogiosNeutros || 0;
+    if (key === "generica") return agg.classificacao.criticasGenericas || 0;
+    if (key === "especifica") return agg.classificacao.criticasEspecificas || 0;
+    return (agg.classificacao.criticasGenericas || 0) + (agg.classificacao.criticasEspecificas || 0);
+  }
+
+  function escHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function normalizarBusca(s) {
+    var out = String(s || "").toLowerCase();
+    if (out.normalize) out = out.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return out;
+  }
+
+  function rotuloOnda(lote) {
+    if (!lote) return "";
+    var curto = String(lote.curto || "").split(" · ")[0].trim();
+    return curto || ("Onda " + lote.ordem);
+  }
 
   function mediaNotas(notas) {
     if (!notas) return null;
@@ -1566,62 +2654,28 @@
     // 2. Distribuição das notas
     renderNotas(d);
 
-    // 3. Composição dos comentários
-    var compItems = [
-      {
-        titulo: "Elogios, neutros ou vazios",
-        desc: "Ex.: \"Bom\", \"Ok\", \".\"",
-        antes: d.base.classificacao.elogiosNeutros,
-        novo: d.novo.classificacao.elogiosNeutros,
-        depois: d.cons.classificacao.elogiosNeutros,
-        baseAntes: d.base.avaliacoesComentario,
-        baseDepois: d.cons.avaliacoesComentario
-      },
-      {
-        titulo: "Críticas genéricas (sem motivo)",
-        desc: "Ex.: \"Péssimo\", \"Muito difícil\"",
-        antes: d.base.classificacao.criticasGenericas,
-        novo: d.novo.classificacao.criticasGenericas,
-        depois: d.cons.classificacao.criticasGenericas,
-        baseAntes: d.base.avaliacoesComentario,
-        baseDepois: d.cons.avaliacoesComentario
-      },
-      {
-        titulo: "Críticas ou sugestões específicas",
-        desc: "Comentários que apontam um ponto claro de melhoria",
-        antes: d.base.classificacao.criticasEspecificas,
-        novo: d.novo.classificacao.criticasEspecificas,
-        depois: d.cons.classificacao.criticasEspecificas,
-        baseAntes: d.base.avaliacoesComentario,
-        baseDepois: d.cons.avaliacoesComentario
-      },
-      {
-        titulo: "Total com crítica (base do ranking)",
-        desc: "Críticas genéricas + específicas (denominador dos % abaixo)",
-        antes: d.base.totalCriticas,
-        novo: d.novo.totalCriticas,
-        depois: d.cons.totalCriticas,
-        baseAntes: d.base.avaliacoesComentario,
-        baseDepois: d.cons.avaliacoesComentario,
-        emphasis: true
-      }
-    ];
-
-    $("compList").innerHTML = compItems.map(function (c) {
-      var pAntes = fmtPct(c.antes, c.baseAntes);
-      var pDepois = fmtPct(c.depois, c.baseDepois);
-      return '<div class="comp-row' + (c.emphasis ? ' emphasis' : '') + '">' +
-        '<div>' +
-          '<div class="comp-title">' + c.titulo + '</div>' +
-          '<div class="comp-desc">' + c.desc + '</div>' +
-        '</div>' +
-        '<div class="comp-metrics">' +
-          '<b>' + fmtInt(c.depois) + ' (' + pDepois + '%)</b>' +
-          '<span>' + (d.mesmoLote
-            ? fmtInt(c.antes) + ' (' + pAntes + '%)'
-            : fmtInt(c.antes) + ' (' + pAntes + '%) + ' + fmtInt(c.novo)) + '</span>' +
-        '</div>' +
-      '</div>';
+    // 3. Composição dos comentários (linhas clicáveis → drill-down por grupo)
+    $("compList").innerHTML = GRUPOS_COMP.map(function (g) {
+      var antes = contarGrupoAgg(d.base, g.key);
+      var novo = contarGrupoAgg(d.novo, g.key);
+      var depois = contarGrupoAgg(d.cons, g.key);
+      var pAntes = fmtPct(antes, d.base.avaliacoesComentario);
+      var pDepois = fmtPct(depois, d.cons.avaliacoesComentario);
+      return '<button type="button" class="comp-row comp-click' + (g.emphasis ? ' emphasis' : '') + '" data-comp-group="' + g.key + '" title="Clique para ver os comentários">' +
+        '<span class="comp-main">' +
+          '<span class="comp-title">' + g.titulo + '</span>' +
+          '<span class="comp-desc">' + g.desc + '</span>' +
+        '</span>' +
+        '<span class="comp-side">' +
+          '<span class="comp-metrics">' +
+            '<b>' + fmtInt(depois) + ' (' + pDepois + '%)</b>' +
+            '<span>' + (d.mesmoLote
+              ? fmtInt(antes) + ' (' + pAntes + '%)'
+              : fmtInt(antes) + ' (' + pAntes + '%) + ' + fmtInt(novo)) + '</span>' +
+          '</span>' +
+          '<span class="comp-link">Ver comentários <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></span>' +
+        '</span>' +
+      '</button>';
     }).join("");
 
     // 4. Ranking por tópico
@@ -1813,7 +2867,219 @@
   }
 
   // =========================================================================
-  // 5. EVENTOS E MODAIS (comparação, expansão de tópicos, adição de lotes)
+  // 5. DRILL-DOWN DOS COMENTÁRIOS (modal por grupo da composição)
+  // =========================================================================
+  var CM_PAGE = 25;
+  var cmState = { group: "total", scope: "cons", search: "", tema: "", limit: CM_PAGE };
+
+  function pertenceAoCmGrupo(c, key) {
+    if (key === "total") return c.grupo === "generica" || c.grupo === "especifica";
+    return c.grupo === key;
+  }
+
+  function lotesDoEscopo(d, scope) {
+    if (scope === "base") return d.baseLista;
+    if (scope === "novo") return [d.novoLote];
+    return d.consLista;
+  }
+
+  function rotuloLotes(lotes) {
+    if (!lotes || !lotes.length) return "";
+    if (lotes.length === 1) return lotes[0].curto;
+    return "Ondas " + lotes[0].ordem + "–" + lotes[lotes.length - 1].ordem;
+  }
+
+  function agregadoDoEscopo(d, scope) {
+    if (scope === "base") return d.base;
+    if (scope === "novo") return d.novo;
+    return d.cons;
+  }
+
+  function coletarComentarios(lotes, grupoKey) {
+    var arr = [];
+    lotes.forEach(function (l) {
+      if (!l.temComentarios) return;
+      l.comentarios.forEach(function (c) {
+        if (!pertenceAoCmGrupo(c, grupoKey)) return;
+        arr.push({
+          texto: c.texto,
+          nota: c.nota,
+          grupo: c.grupo,
+          temas: c.temas,
+          lote: l,
+          busca: normalizarBusca(c.texto)
+        });
+      });
+    });
+    return arr;
+  }
+
+  function renderComentarioCard(c) {
+    var stars = "";
+    for (var s = 1; s <= 5; s++) {
+      stars += '<span class="' + (s <= c.nota ? 'on' : 'off') + '">★</span>';
+    }
+    var meta = '<span class="cm-stars" role="img" aria-label="Nota ' + c.nota + ' de 5" title="Nota ' + c.nota + ' de 5">' + stars + '</span>';
+    meta += '<span class="cm-chip wave" title="' + escHtml(c.lote.curto || c.lote.nome) + '">' + escHtml(rotuloOnda(c.lote)) + '</span>';
+    if (cmState.group === "total") {
+      meta += c.grupo === "generica"
+        ? '<span class="cm-chip gen">Genérica</span>'
+        : '<span class="cm-chip esp">Específica</span>';
+    }
+    if (c.grupo === "especifica") {
+      c.temas.forEach(function (id) {
+        var t = TEMA_POR_ID[id];
+        meta += '<span class="cm-chip tema" title="' + escHtml(t ? t.titulo : id) + '">' + escHtml(TEMA_CURTO[id] || id) + '</span>';
+      });
+    }
+    return '<article class="cm-card">' +
+      '<div class="cm-card-meta">' + meta + '</div>' +
+      '<p class="cm-text">' + escHtml(c.texto) + '</p>' +
+    '</article>';
+  }
+
+  function renderComentarios(preserveScroll) {
+    var d = resolverSelecao();
+    if (d.mesmoLote) cmState.scope = "cons";
+    var grupoKey = cmState.group;
+    var grupoInfo = GRUPOS_COMP.filter(function (g) { return g.key === grupoKey; })[0] || GRUPOS_COMP[0];
+    var lista = lotesDoEscopo(d, cmState.scope);
+    var esperado = contarGrupoAgg(agregadoDoEscopo(d, cmState.scope), grupoKey);
+
+    // Escopo (oculto quando base e novo são o mesmo lote)
+    var segScope = $("cmScope");
+    segScope.hidden = !!d.mesmoLote;
+    segScope.querySelectorAll("button[data-scope]").forEach(function (b) {
+      var ativo = b.dataset.scope === cmState.scope;
+      b.classList.toggle("sel", ativo);
+      b.setAttribute("aria-pressed", ativo ? "true" : "false");
+    });
+
+    var escopoRotulo = d.mesmoLote ? "Lote único" : ({ cons: "Consolidado", base: "Antes", novo: "Adicionado" }[cmState.scope] || "Consolidado");
+    $("cmTitle").textContent = "Comentários · " + grupoInfo.titulo;
+    $("cmSub").textContent = escopoRotulo + " — " + rotuloLotes(lista);
+
+    var todos = coletarComentarios(lista, grupoKey);
+    var faltantes = Math.max(0, esperado - todos.length);
+
+    // Tópicos disponíveis (apenas grupos com críticas específicas)
+    var temasDisponiveis = [];
+    if (grupoKey === "especifica" || grupoKey === "total") {
+      var contagemTemas = {};
+      todos.forEach(function (c) {
+        c.temas.forEach(function (id) { contagemTemas[id] = (contagemTemas[id] || 0) + 1; });
+      });
+      var ordemTema = {};
+      TEMAS.forEach(function (t, i) { ordemTema[t.id] = i; });
+      temasDisponiveis = TEMAS.filter(function (t) { return (contagemTemas[t.id] || 0) > 0; }).map(function (t) {
+        return {
+          id: t.id,
+          titulo: t.titulo,
+          curto: TEMA_CURTO[t.id] || t.id,
+          count: contagemTemas[t.id],
+          fixo: !!t.fixoNoFim
+        };
+      });
+      temasDisponiveis.sort(function (a, b) {
+        if (a.fixo !== b.fixo) return a.fixo ? 1 : -1;
+        if (b.count !== a.count) return b.count - a.count;
+        return ordemTema[a.id] - ordemTema[b.id];
+      });
+      if (cmState.tema && !temasDisponiveis.some(function (t) { return t.id === cmState.tema; })) cmState.tema = "";
+    } else {
+      cmState.tema = "";
+    }
+
+    var topicsEl = $("cmTopics");
+    if (temasDisponiveis.length) {
+      topicsEl.hidden = false;
+      topicsEl.innerHTML = temasDisponiveis.map(function (t) {
+        return '<button type="button" class="cm-topic" data-tema="' + t.id + '" aria-pressed="' + (cmState.tema === t.id ? 'true' : 'false') + '" title="' + escHtml(t.titulo) + '">' +
+          escHtml(t.curto) + ' <span>' + fmtInt(t.count) + '</span></button>';
+      }).join("");
+    } else {
+      topicsEl.hidden = true;
+      topicsEl.innerHTML = "";
+    }
+
+    // Busca + filtro por tópico
+    var buscaNorm = normalizarBusca(cmState.search.trim());
+    var filtrados = todos.filter(function (c) {
+      if (cmState.tema && c.temas.indexOf(cmState.tema) === -1) return false;
+      if (buscaNorm && c.busca.indexOf(buscaNorm) === -1) return false;
+      return true;
+    });
+
+    $("cmScopeNote").textContent = "Total no comparador: " + fmtInt(esperado);
+    var countHtml = '<b>' + fmtInt(todos.length) + '</b> ' + (todos.length === 1 ? 'comentário' : 'comentários') + ' com texto individual';
+    if (faltantes > 0) {
+      countHtml += ' · <span class="cm-warn">' + fmtInt(faltantes) + ' sem texto individual (lote manual)</span>';
+    }
+    $("cmCount").innerHTML = countHtml;
+
+    var mostrados = Math.min(cmState.limit, filtrados.length);
+    var footHtml = "Mostrando <b>" + fmtInt(mostrados) + "</b> de <b>" + fmtInt(filtrados.length) + "</b>";
+    if (filtrados.length !== todos.length) footHtml += " (filtrados de " + fmtInt(todos.length) + ")";
+    $("cmFootNote").innerHTML = footHtml;
+
+    var body = $("cmBody");
+    var scrollAnterior = body.scrollTop;
+    var moreBtn = $("cmMore");
+
+    if (!filtrados.length) {
+      moreBtn.hidden = true;
+      if (!todos.length) {
+        if (esperado > 0) {
+          body.innerHTML = '<div class="cm-empty">' +
+            '<div class="cm-empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>' +
+            '<b>Sem comentários individuais neste lote</b>' +
+            '<div>Os ' + fmtInt(esperado) + ' comentários contabilizados no comparador pertencem a um lote adicionado manualmente, sem o texto de cada comentário. Para listar os comentários reais, inclua o campo <code>comentarios</code> no lote (veja “Estrutura JSON p/ futuros lotes”).</div>' +
+          '</div>';
+        } else {
+          body.innerHTML = '<div class="cm-empty">' +
+            '<div class="cm-empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>' +
+            '<b>Nenhum comentário neste grupo</b>' +
+            '<div>O escopo selecionado não possui comentários em “' + escHtml(grupoInfo.titulo) + '”.</div>' +
+          '</div>';
+        }
+      } else {
+        var filtroTxt = [];
+        if (cmState.search.trim()) filtroTxt.push('busca por “' + escHtml(cmState.search.trim()) + '”');
+        if (cmState.tema) filtroTxt.push('tópico “' + escHtml(TEMA_CURTO[cmState.tema] || cmState.tema) + '”');
+        body.innerHTML = '<div class="cm-empty">' +
+          '<div class="cm-empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>' +
+          '<b>Nenhum comentário encontrado</b>' +
+          '<div>Nenhum comentário corresponde a ' + filtroTxt.join(" e ") + '.</div>' +
+          '<button type="button" class="btn-pill outline" id="cmLimparFiltros">Limpar busca e filtros</button>' +
+        '</div>';
+      }
+      body.scrollTop = 0;
+    } else {
+      body.innerHTML = filtrados.slice(0, mostrados).map(renderComentarioCard).join("");
+      moreBtn.hidden = mostrados >= filtrados.length;
+      body.scrollTop = preserveScroll ? scrollAnterior : 0;
+    }
+  }
+
+  function abrirComentarios(groupKey, trigger) {
+    cmState.group = groupKey;
+    cmState.scope = "cons";
+    cmState.search = "";
+    cmState.tema = "";
+    cmState.limit = CM_PAGE;
+    $("cmSearch").value = "";
+    abrirModal("modalComents", true, trigger);
+    renderComentarios();
+  }
+
+  function fecharComentariosLimpar() {
+    $("cmSearch").value = "";
+    cmState.search = "";
+    cmState.tema = "";
+  }
+
+  // =========================================================================
+  // 6. EVENTOS E MODAIS (comparação, expansão de tópicos, adição de lotes)
   // =========================================================================
   $("selBase").addEventListener("change", function () {
     state.baseMode = this.value;
@@ -1863,17 +3129,123 @@
     '</div>';
   }).join("");
 
-  function abrirModal(id, abrir) {
-    $(id).hidden = !abrir;
+  var modalFocusAnterior = {};
+
+  function abrirModal(id, abrir, trigger) {
+    var el = $(id);
+    if (!el) return;
+    if (abrir) {
+      modalFocusAnterior[id] = trigger || document.activeElement;
+      el.hidden = false;
+      document.body.style.overflow = "hidden";
+      if (id === "modalComents") {
+        var dlg = el.querySelector(".modal-coments");
+        if (dlg) dlg.focus();
+      }
+    } else {
+      if (el.hidden) return;
+      el.hidden = true;
+      if (id === "modalComents") fecharComentariosLimpar();
+      if (!document.querySelector(".modal-back:not([hidden])")) document.body.style.overflow = "";
+      var foc = modalFocusAnterior[id];
+      delete modalFocusAnterior[id];
+      if (foc && typeof foc.focus === "function") {
+        try { foc.focus(); } catch (e) {}
+      }
+    }
   }
+
+  function focaveisDoModal(container) {
+    return Array.prototype.slice.call(container.querySelectorAll(
+      'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+    )).filter(function (n) {
+      return n.offsetParent !== null || n === document.activeElement;
+    });
+  }
+
+  document.addEventListener("keydown", function (e) {
+    var aberto = document.querySelector(".modal-back:not([hidden])");
+    if (!aberto) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      abrirModal(aberto.id, false);
+      return;
+    }
+    if (aberto.id !== "modalComents" || e.key !== "Tab") return;
+    var focaveis = focaveisDoModal(aberto);
+    if (!focaveis.length) {
+      e.preventDefault();
+      return;
+    }
+    var primeiro = focaveis[0];
+    var ultimo = focaveis[focaveis.length - 1];
+    var dlg = aberto.querySelector(".modal-coments");
+    if (e.shiftKey) {
+      if (document.activeElement === primeiro || document.activeElement === dlg) {
+        e.preventDefault();
+        ultimo.focus();
+      }
+    } else if (document.activeElement === ultimo) {
+      e.preventDefault();
+      primeiro.focus();
+    } else if (!aberto.contains(document.activeElement)) {
+      e.preventDefault();
+      primeiro.focus();
+    }
+  });
 
   document.querySelectorAll("[data-close]").forEach(function (el) {
     el.addEventListener("click", function () { abrirModal(el.dataset.close, false); });
   });
   document.querySelectorAll(".modal-back").forEach(function (back) {
     back.addEventListener("click", function (e) {
-      if (e.target === back) back.hidden = true;
+      if (e.target === back) abrirModal(back.id, false);
     });
+  });
+
+  // Drill-down: abrir pelo grupo clicado na composição
+  $("compList").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-comp-group]");
+    if (!btn) return;
+    abrirComentarios(btn.dataset.compGroup, btn);
+  });
+
+  $("cmScope").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-scope]");
+    if (!btn) return;
+    cmState.scope = btn.dataset.scope;
+    cmState.limit = CM_PAGE;
+    renderComentarios();
+  });
+
+  $("cmSearch").addEventListener("input", function () {
+    cmState.search = this.value;
+    cmState.limit = CM_PAGE;
+    renderComentarios();
+  });
+
+  $("cmTopics").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-tema]");
+    if (!btn) return;
+    var t = btn.dataset.tema;
+    cmState.tema = (cmState.tema === t) ? "" : t;
+    cmState.limit = CM_PAGE;
+    renderComentarios();
+  });
+
+  $("cmBody").addEventListener("click", function (e) {
+    if (!e.target.closest("#cmLimparFiltros")) return;
+    cmState.search = "";
+    cmState.tema = "";
+    cmState.limit = CM_PAGE;
+    $("cmSearch").value = "";
+    renderComentarios();
+    $("cmSearch").focus();
+  });
+
+  $("cmMore").addEventListener("click", function () {
+    cmState.limit += CM_PAGE;
+    renderComentarios(true);
   });
 
   $("btnAddLote").addEventListener("click", function () {
@@ -1891,10 +3263,11 @@
       fonte: "Exportacao_2200.csv",
       avaliacoesTotais: 22000,
       notasTotais: { 1: 120, 2: 110, 3: 320, 4: 850, 5: 20600 },
-      avaliacoesComentario: 140,
-      notasComentario: { 1: 20, 2: 15, 3: 45, 4: 58, 5: 2 },
-      classificacao: { elogiosNeutros: 48, criticasGenericas: 12, criticasEspecificas: 80 },
-      temas: { rubrica: 0, contrato: 18, outra_forma: 12, lentidao: 14, selfie: 16, processo: 9, documento: 11, dispositivo: 5, pontuais: 7 },
+      comentarios: [
+        { texto: "Muito mais rápido e fácil de assinar.", nota: 5, grupo: "elogio", temas: [] },
+        { texto: "Ainda é burocrático.", nota: 3, grupo: "generica", temas: [] },
+        { texto: "O contrato continua pequeno no celular.", nota: 2, grupo: "especifica", temas: ["contrato"] }
+      ],
       destaques: ["Resumo dos principais pontos percebidos na nova onda."]
     };
     $("schemaCode").textContent = JSON.stringify(exemplo, null, 2);
@@ -1902,7 +3275,7 @@
   });
 
   $("btnCopyJson").addEventListener("click", function () {
-    var payload = JSON.stringify(obterTodosLotes(), null, 2);
+    var payload = JSON.stringify(LOTES_BASE.concat(carregarLotesCustom()), null, 2);
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(payload).then(function () {
         $("copyStatus").textContent = "JSON dos lotes copiado para a área de transferência!";
@@ -1934,27 +3307,72 @@
       return;
     }
 
-    var notasCom = {
-      1: Number($("inN1").value || 0),
-      2: Number($("inN2").value || 0),
-      3: Number($("inN3").value || 0),
-      4: Number($("inN4").value || 0),
-      5: Number($("inN5").value || 0)
-    };
-    var totalCom = notasCom[1] + notasCom[2] + notasCom[3] + notasCom[4] + notasCom[5];
-    if (totalCom <= 0) {
-      err.textContent = "Informe ao menos 1 avaliação com comentário nas estrelas (★1 a ★5).";
-      err.hidden = false;
-      return;
+    var textoComentarios = $("inComentarios").value.trim();
+    var comentariosNovos = [];
+    if (textoComentarios) {
+      var parsed;
+      try {
+        parsed = JSON.parse(textoComentarios);
+      } catch (e) {
+        err.textContent = "JSON de comentários inválido: " + e.message;
+        err.hidden = false;
+        return;
+      }
+      if (!Array.isArray(parsed)) {
+        err.textContent = "O campo de comentários deve ser um array JSON: [{ texto, nota, grupo, temas }].";
+        err.hidden = false;
+        return;
+      }
+      if (!parsed.length) {
+        err.textContent = "Informe ao menos 1 comentário no array ou deixe o campo em branco para usar os agregados manuais.";
+        err.hidden = false;
+        return;
+      }
+      comentariosNovos = parsed.map(normalizarComentario).filter(Boolean);
+      if (parsed.length !== comentariosNovos.length) {
+        err.textContent = "Todos os comentários precisam ter 'texto' preenchido e 'nota' de 1 a 5.";
+        err.hidden = false;
+        return;
+      }
     }
 
-    var elogios = Number($("inElogios").value || 0);
-    var gen = Number($("inGen").value || 0);
-    var esp = Number($("inEsp").value || 0);
-    if (elogios + gen + esp !== totalCom) {
-      err.textContent = "A soma da classificação (" + (elogios + gen + esp) + ") deve ser igual ao total de comentários (" + totalCom + ").";
-      err.hidden = false;
-      return;
+    var notasCom, totalCom, elogios, gen, esp, temas;
+    if (comentariosNovos.length) {
+      var aggNovo = derivarDeComentarios(comentariosNovos);
+      notasCom = aggNovo.notasComentario;
+      totalCom = aggNovo.avaliacoesComentario;
+      elogios = aggNovo.classificacao.elogiosNeutros;
+      gen = aggNovo.classificacao.criticasGenericas;
+      esp = aggNovo.classificacao.criticasEspecificas;
+      temas = aggNovo.temas;
+    } else {
+      notasCom = {
+        1: Number($("inN1").value || 0),
+        2: Number($("inN2").value || 0),
+        3: Number($("inN3").value || 0),
+        4: Number($("inN4").value || 0),
+        5: Number($("inN5").value || 0)
+      };
+      totalCom = notasCom[1] + notasCom[2] + notasCom[3] + notasCom[4] + notasCom[5];
+      if (totalCom <= 0) {
+        err.textContent = "Informe ao menos 1 avaliação com comentário nas estrelas (★1 a ★5) ou cole os comentários individuais em JSON.";
+        err.hidden = false;
+        return;
+      }
+
+      elogios = Number($("inElogios").value || 0);
+      gen = Number($("inGen").value || 0);
+      esp = Number($("inEsp").value || 0);
+      if (elogios + gen + esp !== totalCom) {
+        err.textContent = "A soma da classificação (" + (elogios + gen + esp) + ") deve ser igual ao total de comentários (" + totalCom + ").";
+        err.hidden = false;
+        return;
+      }
+
+      temas = {};
+      document.querySelectorAll("[data-topic-input]").forEach(function (inp) {
+        temas[inp.dataset.topicInput] = Number(inp.value || 0);
+      });
     }
 
     var gVals = ["inG1", "inG2", "inG3", "inG4", "inG5"].map(function (id) { return $(id).value.trim(); });
@@ -1975,11 +3393,6 @@
         return;
       }
     }
-
-    var temas = {};
-    document.querySelectorAll("[data-topic-input]").forEach(function (inp) {
-      temas[inp.dataset.topicInput] = Number(inp.value || 0);
-    });
 
     var destaques = $("inDestaques").value
       .split(/\r?\n/)
@@ -2003,6 +3416,7 @@
       destaques: destaques,
       custom: true
     };
+    if (comentariosNovos.length) novo.comentarios = comentariosNovos;
 
     custom.push(novo);
     salvarLotesCustom(custom);
