@@ -3,7 +3,7 @@
 **Projeto:** Propostas de UI/UX — Honda Serviços Financeiros
 **Data:** 17/12/2026
 **Repositório:** `RojasDNGX/Honda_UIUX` (GitHub Pages)
-**Status:** implementado e publicado (App Check ativo com Google Cloud Fraud Defense / reCAPTCHA Enterprise)
+**Status:** implementado e publicado — **App Check ativo e Enforce aplicado no Cloud Firestore** (Google Cloud Fraud Defense / reCAPTCHA Enterprise; commit `fd4c522`)
 
 ---
 
@@ -39,6 +39,8 @@ Firebase exige isso no cliente.
 ## 2. O que passa a ser bloqueado
 
 - Leitura, escrita e exclusão diretas via REST/API sem login → `403 PERMISSION_DENIED`.
+- Leitura, escrita e exclusão via REST com login anônimo, mas **sem token válido do
+  App Check** → `403 PERMISSION_DENIED` (Enforce ativo no Cloud Firestore).
 - Documentos fora do formato esperado e campos extras.
 - Qualquer coleção além de `bio_feedbacks`, `bio_nomes` e `sat_lotes`.
 
@@ -55,23 +57,37 @@ Firebase exige isso no cliente.
 - Gate de login revalidado nas 14 páginas carregando o SDK real do Firebase.
 - Regras publicadas e validadas via REST (sem login `403`; com login anônimo leitura e
   criação em `bio_nomes`/`bio_feedbacks`/`sat_lotes` `200`; update e coleção extra `403`).
+- App Check no site público real:
+  - `enterprise.js` carregado com a chave, troca de token `200`, `getToken()` OK;
+  - requisições do Firestore saem com header `x-firebase-appcheck`;
+  - leitura de 4 feedbacks / 3 nomes / `sat_lotes` sem erros de JS.
+- Enforce do Cloud Firestore validado após ativação:
+  - site público lê e grava via SDK em `bio_feedbacks` e `sat_lotes` (docs de teste
+    criados e apagados; contagens finais 3 nomes / 4 feedbacks / 0 lotes);
+  - REST com login anônimo e **sem** App Check → `403 Missing or insufficient permissions`;
+  - REST só com App Check (sem login) → `403`;
+  - REST com login + App Check inválido → `403`;
+  - REST com login + App Check válido → `200`;
+  - login anônimo no Authentication continua funcionando (sem Enforce no Auth).
 
 ---
 
-## 4. O que só você pode fazer (Firebase Console)
+## 4. O que foi feito no Firebase Console (17/12/2026)
 
-A ordem importa:
+Checklist da ordem de ativação — **todos os itens concluídos**:
 
-1. **Authentication → Sign-in method → Anonymous → Ativar.**
-2. Publique este código no GitHub Pages e confirme que atualizou (~1 min).
-3. **Firestore Database → Rules** → guarde um backup das regras atuais → cole
-   `firestore.rules` → **Publish**.
+1. **Authentication → Sign-in method → Anonymous → Ativar.** *(feito)*
+2. GitHub Pages publicado e confirmado. *(feito)*
+3. **Firestore Database → Rules** → backup das regras antigas guardado → `firestore.rules`
+   colado e publicado. *(feito)*
 4. **App Check** (Google Cloud Fraud Defense / reCAPTCHA Enterprise):
-   - no Google Cloud Console, projeto `honda-uiux-kta`, crie uma chave Web (score-based) com domínio `rojasdngx.github.io` (sem `localhost`);
-   - Firebase Console → App Check → Apps → registre o app Web com o provedor Fraud Defense / reCAPTCHA Enterprise informando o ID da chave (TTL 1h);
-   - preencha `APP_CHECK_SITE_KEY` nas duas páginas com o ID da chave e publique o código;
-   - confirme requisições verificadas em App Check → APIs;
-   - só então ative **Enforce** para o Cloud Firestore.
+   - chave Web (score-based) criada no projeto `honda-uiux-kta`, domínio `rojasdngx.github.io`, sem `localhost`; *(feito)*
+   - app Web registrado no App Check com o provedor Fraud Defense / reCAPTCHA Enterprise e TTL 1h; *(feito)*
+   - `APP_CHECK_SITE_KEY` preenchida nas duas páginas e publicada (commit `fd4c522`); *(feito)*
+   - requisições verificadas confirmadas em App Check → APIs; *(feito)*
+   - **Enforce** aplicado no Cloud Firestore (somente nele; Authentication sem Enforce). *(feito)*
+
+> Para reverter o Enforce: App Check → APIs → Cloud Firestore → desaplicar.
 
 ---
 
@@ -84,7 +100,7 @@ A ordem importa:
    confirme que o lote foi para a nuvem.
 3. Abra o console do navegador e confirme que não há erro `permission-denied`.
 4. Teste externo (deve falhar): uma requisição REST ao Firestore sem token de
-   autenticação deve retornar `403 PERMISSION_DENIED`.
+   autenticação ou sem token do App Check deve retornar `403 PERMISSION_DENIED`.
 
 ---
 
@@ -94,7 +110,10 @@ A ordem importa:
   além de `bio_feedbacks`, `bio_nomes` e `sat_lotes` — a regra final
   `match /{document=**}` fecha o resto.
 - Login anônimo sozinho é fraco (qualquer um com a config pública consegue um
-  token). O App Check é o que eleva de verdade a barreira.
+  token). O App Check com Enforce é o que eleva de verdade a barreira: sem um token
+  válido emitido pelo App Check, o Firestore nega a requisição.
+- O **Enforce está ativo apenas no Cloud Firestore**; o Authentication permanece
+  sem Enforce para não impactar o login anônimo (e não protege dados por si só).
 - Para saber **quem** escreve e restringir exclusão a administradores, o próximo
   passo é login real (e-mail/senha ou Google) — só fazer se quiserem.
 - `BiometriaAssDigital/pesquisa-satisfacao.html` já tinha alterações não

@@ -42,7 +42,7 @@ conteúdo atual** → cole todo o `firestore.rules` deste repositório → **Pub
   e `data`/`criadoEm` precisa ser `serverTimestamp()` (o app já envia assim).
 - `update` fica proibido; `delete` exige sessão autenticada.
 
-### 4. App Check (recomendado)
+### 4. App Check (ativo — Google Cloud Fraud Defense / reCAPTCHA Enterprise)
 O App Check atesta que a requisição veio do site real, e não de um script com a
 config pública copiada. No Console atual o provedor é o **Google Cloud Fraud
 Defense (reCAPTCHA Enterprise)** — o antigo reCAPTCHA v3 foi descontinuado.
@@ -61,6 +61,19 @@ Defense (reCAPTCHA Enterprise)** — o antigo reCAPTCHA v3 foi descontinuado.
 > Enforce antes de a chave estar publicada bloqueia todas as requisições do site.
 > O SDK usa `firebase.appCheck.ReCaptchaEnterpriseProvider(APP_CHECK_SITE_KEY)`.
 
+**Status (17/12/2026):** chave Web criada no projeto `honda-uiux-kta` (domínio
+`rojasdngx.github.io`), app Web registrado no App Check com TTL de 1h,
+`APP_CHECK_SITE_KEY` publicada nas duas páginas e **Enforce ativo apenas no Cloud
+Firestore**. O Authentication continua sem Enforce para não afetar o login anônimo.
+
+Validado no site público depois do Enforce:
+- requisições do Firestore feitas pelo SDK saem com o header `x-firebase-appcheck`
+  e são aceitas (leitura e gravação em `bio_feedbacks`, `bio_nomes` e `sat_lotes`);
+- REST com login anônimo **sem** App Check → `403 PERMISSION_DENIED`;
+- REST só com App Check (sem login) → `403`;
+- REST com login + App Check inválido → `403`;
+- REST com login + App Check válido → `200`.
+
 ## Teste de fumaça após publicar
 
 1. Abra `BiometriaAssDigital/biometria-remake.html` pela URL pública, abra o painel
@@ -70,7 +83,7 @@ Defense (reCAPTCHA Enterprise)** — o antigo reCAPTCHA v3 foi descontinuado.
    confirme que o lote foi para a nuvem.
 3. Abra o console do navegador e confirme que não há erro `permission-denied`.
 4. Teste externo (deve falhar): uma requisição REST ao Firestore sem token de
-   autenticação deve retornar `403 PERMISSION_DENIED`.
+   autenticação ou sem token do App Check deve retornar `403 PERMISSION_DENIED`.
 
 ## Limites desta camada (leia)
 
@@ -86,6 +99,9 @@ Defense (reCAPTCHA Enterprise)** — o antigo reCAPTCHA v3 foi descontinuado.
 ## Rollback
 
 - **Regras**: cole de volta o backup feito no passo 3 e publique.
+- **Enforce do App Check**: Firebase Console → App Check → APIs → Cloud Firestore
+  → desaplicar (Unenforce). O site continua funcionando porque já envia o token;
+  sem o Enforce, porém, scripts externos com login anônimo tornam-se aceitos de novo.
 - **Código**: os scripts de auth/App Check são aditivos; remover os `<script>` e as
   chamadas `signInAnonymously` volta ao comportamento anterior (com as regras
   antigas). Com as regras novas, o site ficaria em modo local/offline.
@@ -101,3 +117,9 @@ Defense (reCAPTCHA Enterprise)** — o antigo reCAPTCHA v3 foi descontinuado.
 - Gate de acesso revalidado nas 14 páginas com o SDK real carregado.
 - Regras publicadas e validadas via REST (sem login `403`; com login anônimo leitura
   e criação em `bio_nomes`/`bio_feedbacks`/`sat_lotes` `200`; update e coleção extra `403`).
+- App Check publicado e validado no site público real: script do reCAPTCHA Enterprise
+  carregado, `exchangeRecaptchaEnterpriseToken` `200`, `getToken()` retornando token
+  e header `x-firebase-appcheck` presente nas requisições do Firestore.
+- Enforce do Cloud Firestore validado após ativação: SDK do site lê/grava normalmente;
+  REST sem App Check (mesmo com login anônimo) `403`; REST com login + App Check
+  válido `200`; nenhum documento de teste residual (3 nomes, 4 feedbacks, 0 lotes).
