@@ -3,7 +3,7 @@
 **Projeto:** Propostas de UI/UX — Honda Serviços Financeiros
 **Data:** 17/12/2026
 **Repositório:** `RojasDNGX/Honda_UIUX` (GitHub Pages)
-**Status:** implementado no working tree, ainda não commitado
+**Status:** implementado e publicado (App Check ativo com Google Cloud Fraud Defense / reCAPTCHA Enterprise)
 
 ---
 
@@ -28,8 +28,8 @@ Firebase exige isso no cliente.
 | `BiometriaAssDigital/SEGURANCA.md` (novo) | Guia passo a passo, ordem de ativação, teste de fumaça e rollback. |
 | `Docs/seguranca-implementacao.md` (este arquivo) | Resumo da implementação e da validação. |
 
-- `APP_CHECK_SITE_KEY` está **vazia** nas duas páginas — o App Check só liga
-  quando a chave for preenchida.
+- `APP_CHECK_SITE_KEY` está preenchida nas duas páginas com a chave do Google
+  Cloud Fraud Defense (reCAPTCHA Enterprise) do projeto `honda-uiux-kta`.
 - Se o login anônimo falhar ou o SDK não carregar, as páginas continuam como
   estavam (fallback). Publicar o código **antes** das regras não quebra nada.
 - Nenhum dado existente precisa ser migrado.
@@ -50,11 +50,11 @@ Firebase exige isso no cliente.
 - Simulação do SDK em navegador headless:
   - `signInAnonymously` ocorre **antes** de qualquer `onSnapshot`;
   - se o auth falhar ou não existir, há fallback sem erros;
-  - App Check ativa na ordem correta quando a chave está preenchida;
+  - App Check ativa com `ReCaptchaEnterpriseProvider` e a chave, na ordem correta;
   - zero erros de JS.
 - Gate de login revalidado nas 14 páginas carregando o SDK real do Firebase.
-- **Não testado contra o projeto Firebase real** (sem acesso ao console) — por
-  isso existe o teste de fumaça do item 5.
+- Regras publicadas e validadas via REST (sem login `403`; com login anônimo leitura e
+  criação em `bio_nomes`/`bio_feedbacks`/`sat_lotes` `200`; update e coleção extra `403`).
 
 ---
 
@@ -66,10 +66,10 @@ A ordem importa:
 2. Publique este código no GitHub Pages e confirme que atualizou (~1 min).
 3. **Firestore Database → Rules** → guarde um backup das regras atuais → cole
    `firestore.rules` → **Publish**.
-4. *(Opcional, recomendado)* **App Check**:
-   - crie uma chave reCAPTCHA v3 para `rojasdngx.github.io` (e `localhost` se for testar local);
-   - Firebase Console → App Check → Apps → registre o app Web com reCAPTCHA v3 e cole a site key;
-   - preencha `APP_CHECK_SITE_KEY` nas duas páginas e publique o código;
+4. **App Check** (Google Cloud Fraud Defense / reCAPTCHA Enterprise):
+   - no Google Cloud Console, projeto `honda-uiux-kta`, crie uma chave Web (score-based) com domínio `rojasdngx.github.io` (sem `localhost`);
+   - Firebase Console → App Check → Apps → registre o app Web com o provedor Fraud Defense / reCAPTCHA Enterprise informando o ID da chave (TTL 1h);
+   - preencha `APP_CHECK_SITE_KEY` nas duas páginas com o ID da chave e publique o código;
    - confirme requisições verificadas em App Check → APIs;
    - só então ative **Enforce** para o Cloud Firestore.
 
@@ -101,7 +101,7 @@ A ordem importa:
   commitadas (modal de upload/Firebase) antes deste trabalho; elas foram
   preservadas. O diff grande desse arquivo é o trabalho anterior + as ~30 linhas
   novas.
-- Nada foi commitado; tudo está no working tree.
+- Mudanças commitadas e publicadas no branch `main` (ver histórico git).
 
 ---
 

@@ -2455,9 +2455,10 @@
     lotes: []
   };
 
-  // App Check (opcional): preencha com a chave reCAPTCHA v3 para ativar a atestacao.
+  // App Check (opcional): preencha com a chave do Google Cloud Fraud Defense
+  // (reCAPTCHA Enterprise) para ativar a atestacao.
   // Enquanto estiver vazia, o App Check nao e ativado e nada muda no site.
-  var APP_CHECK_SITE_KEY = "";
+  var APP_CHECK_SITE_KEY = "6LfIKUouAAAAAJh9V4O6ReUAqATY2wQm7VniFSvD";
 
   try {
     if (window.firebase) {
@@ -2470,7 +2471,7 @@
 
   if (cloudState.db && APP_CHECK_SITE_KEY && firebase.appCheck) {
     try {
-      firebase.appCheck().activate(new firebase.appCheck.ReCaptchaV3Provider(APP_CHECK_SITE_KEY), true);
+      firebase.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider(APP_CHECK_SITE_KEY), true);
     } catch (e) { /* sem App Check: segue normalmente */ }
   }
 

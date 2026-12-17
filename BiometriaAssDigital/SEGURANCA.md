@@ -2,18 +2,18 @@
 
 Camada de proteção para o "banco simples" de feedbacks/lotes (projeto Firebase
 `honda-uiux-kta`, migrado em 17/12/2026 do antigo `honda-uiux-feedback`). **Não muda nada visual** e é gratuito nos planos atuais
-(Firebase Spark + reCAPTCHA v3).
+(Firebase Spark + Google Cloud Fraud Defense / reCAPTCHA Enterprise).
 
 ## O que foi adicionado
 
 | Arquivo | O que faz |
 |---|---|
 | `firestore.rules` (raiz) | Regras do Firestore: só sessão autenticada lê/escreve/apaga; valida formato e tamanho dos documentos; fecha qualquer outra coleção. |
-| `BiometriaAssDigital/biometria-remake.html` | Carrega `firebase-auth-compat` + `firebase-app-check-compat`; faz login anônimo antes de anexar os listeners (`iniciarNuvem` / `anexarListenersNuvem`); ativa App Check se a chave estiver preenchida. |
+| `BiometriaAssDigital/biometria-remake.html` | Carrega `firebase-auth-compat` + `firebase-app-check-compat`; faz login anônimo antes de anexar os listeners (`iniciarNuvem` / `anexarListenersNuvem`); ativa App Check com `ReCaptchaEnterpriseProvider` usando `APP_CHECK_SITE_KEY`. |
 | `BiometriaAssDigital/pesquisa-satisfacao.html` | Mesmo padrão (`prepararAcesso`); login anônimo antes de abrir `sat_lotes`/`bio_feedbacks`. |
 
-- `APP_CHECK_SITE_KEY` está **vazio** nas duas páginas — enquanto não for preenchido,
-  o App Check não é ativado e nada muda.
+- `APP_CHECK_SITE_KEY` está preenchida nas duas páginas com a chave do Google
+  Cloud Fraud Defense (reCAPTCHA Enterprise) do projeto `honda-uiux-kta`.
 - Se o provedor anônimo estiver desabilitado ou o SDK de auth não carregar, as
   páginas continuam funcionando como antes (fallback) e caem em modo local/offline
   se as regras novas já estiverem publicadas.
@@ -42,21 +42,24 @@ conteúdo atual** → cole todo o `firestore.rules` deste repositório → **Pub
   e `data`/`criadoEm` precisa ser `serverTimestamp()` (o app já envia assim).
 - `update` fica proibido; `delete` exige sessão autenticada.
 
-### 4. App Check (opcional, recomendado)
+### 4. App Check (recomendado)
 O App Check atesta que a requisição veio do site real, e não de um script com a
-config pública copiada.
+config pública copiada. No Console atual o provedor é o **Google Cloud Fraud
+Defense (reCAPTCHA Enterprise)** — o antigo reCAPTCHA v3 foi descontinuado.
 
-1. Gere uma chave **reCAPTCHA v3** em <https://www.google.com/recaptcha/admin/create>:
-   - domínios: `rojasdngx.github.io` (e `localhost` se for testar local);
-   - não há custo para o volume deste projeto.
-2. Firebase Console → **App Check** → **Apps** → registre o app Web com
-   **reCAPTCHA v3** e cole a **site key**.
-3. Nas duas páginas, preencha `var APP_CHECK_SITE_KEY = "sua-site-key";` e publique.
+1. No Google Cloud Console (<https://console.cloud.google.com/security/recaptcha>),
+   com o projeto `honda-uiux-kta` selecionado, crie uma chave **Web** (score-based):
+   domínio `rojasdngx.github.io`, verificação de domínio ativada, sem challenges e
+   sem "apenas testes". Não adicione `localhost` na chave de produção.
+2. Firebase Console → **App Check** → **Apps** → registre o app Web com o provedor
+   **Fraud Defense (reCAPTCHA Enterprise)** informando o ID da chave (TTL padrão 1h).
+3. Nas duas páginas, preencha `var APP_CHECK_SITE_KEY = "<id-da-chave>";` e publique.
 4. Abra o site, use o painel de feedback e confirme em **App Check → APIs** que
    aparecem requisições verificadas do Cloud Firestore.
 5. Só então: **App Check → APIs → Cloud Firestore → Enforce**.
 
 > Enforce antes de a chave estar publicada bloqueia todas as requisições do site.
+> O SDK usa `firebase.appCheck.ReCaptchaEnterpriseProvider(APP_CHECK_SITE_KEY)`.
 
 ## Teste de fumaça após publicar
 
@@ -74,8 +77,8 @@ config pública copiada.
 - **Login anônimo** exige apenas a config pública para ser obtido por qualquer
   pessoa que rode o SDK. Ele bloqueia acesso direto/ingênuo à API, mas não um
   atacante determinado.
-- **App Check** eleva bastante a barreira (precisa executar o app e passar pelo
-  reCAPTCHA), mas não é autenticação de pessoa.
+- **App Check** eleva bastante a barreira (precisa executar o app e passar pela
+  avaliação do Fraud Defense/reCAPTCHA), mas não é autenticação de pessoa.
 - Para saber **quem** escreveu/apagou e restringir exclusão a administradores, o
   próximo passo é login real (e-mail/senha ou Google) + regras por UID/admin.
   Isso exige uma pequena tela de login administrativo — só fazer se quiserem.
@@ -94,7 +97,7 @@ config pública copiada.
   - `signInAnonymously` é chamado antes de qualquer `onSnapshot`;
   - listeners só são anexados depois do login;
   - se o login anônimo falhar ou o SDK de auth não existir, há fallback sem erros;
-  - App Check ativa com a chave e na ordem correta.
+  - App Check ativa com `ReCaptchaEnterpriseProvider` + chave, na ordem correta.
 - Gate de acesso revalidado nas 14 páginas com o SDK real carregado.
-- **Não testado contra o projeto Firebase real** (sem acesso ao console): por isso
-  a ordem e o teste de fumaça acima.
+- Regras publicadas e validadas via REST (sem login `403`; com login anônimo leitura
+  e criação em `bio_nomes`/`bio_feedbacks`/`sat_lotes` `200`; update e coleção extra `403`).
