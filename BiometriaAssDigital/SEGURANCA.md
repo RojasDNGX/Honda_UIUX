@@ -11,9 +11,13 @@ Camada de proteção para o "banco simples" de feedbacks/lotes (projeto Firebase
 | `firestore.rules` (raiz) | Regras do Firestore: só sessão autenticada lê/escreve/apaga; valida formato e tamanho dos documentos; fecha qualquer outra coleção. |
 | `BiometriaAssDigital/biometria-remake.html` | Carrega `firebase-auth-compat` + `firebase-app-check-compat`; faz login anônimo antes de anexar os listeners (`iniciarNuvem` / `anexarListenersNuvem`); ativa App Check com `ReCaptchaEnterpriseProvider` usando `APP_CHECK_SITE_KEY`. |
 | `BiometriaAssDigital/pesquisa-satisfacao.html` | Mesmo padrão (`prepararAcesso`); login anônimo antes de abrir `sat_lotes`/`bio_feedbacks`. |
+| `Docs/seguranca.html` | Página online deste relatório (mesmo layout do PDF), protegida pelo gate; aberta pelo botão **(i)** ao lado do **Sair**. |
 
 - `APP_CHECK_SITE_KEY` está preenchida nas duas páginas com a chave do Google
   Cloud Fraud Defense (reCAPTCHA Enterprise) do projeto `honda-uiux-kta`.
+- O gate injeta o botão **Sair** e o ícone **(i)** (abre `Docs/seguranca.html` em
+  nova aba) no canto inferior direito de todas as páginas, sem sobrepor controles
+  (inclusive quando há FABs ou barras fixas na página).
 - Se o provedor anônimo estiver desabilitado ou o SDK de auth não carregar, as
   páginas continuam funcionando como antes (fallback) e caem em modo local/offline
   se as regras novas já estiverem publicadas.

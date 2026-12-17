@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório de Segurança — Propostas de UI/UX Honda</title>
+<script src="../assets/auth-gate.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "Calibri", Arial, sans-serif;
+    color: #1f2937;
+    font-size: 9.6pt;
+    line-height: 1.42;
+    background: #e9edf2;
+    padding: 26px 14px 76px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .sheet {
+    max-width: 880px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 14px 38px rgba(16, 24, 40, .10);
+    padding: 44px 52px 36px;
+  }
+
+  /* ---------- Capa / cabeçalho ---------- */
+  .cover {
+    border-top: 6px solid #c8102e;
+    padding-top: 16px;
+    margin-bottom: 16px;
+  }
+  .eyebrow {
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #c8102e;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 20pt;
+    line-height: 1.18;
+    color: #111827;
+    margin: 0 0 4px 0;
+    font-weight: 700;
+  }
+  .subtitle {
+    font-size: 10pt;
+    color: #4b5563;
+    margin: 0 0 11px 0;
+  }
+  .meta {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5pt;
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+  }
+  .meta td {
+    padding: 5px 9px;
+    vertical-align: top;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .meta tr:last-child td { border-bottom: none; }
+  .meta td.k {
+    width: 22%;
+    color: #6b7280;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    font-size: 7.5pt;
+    border-right: 1px solid #e5e7eb;
+    background: #f1f5f9;
+  }
+  .meta td.v { width: 28%; color: #111827; }
+
+  /* ---------- Seções ---------- */
+  h2 {
+    font-size: 12.5pt;
+    color: #111827;
+    margin: 14px 0 6px 0;
+    padding-bottom: 4px;
+    border-bottom: 1.5px solid #e5e7eb;
+    break-after: avoid;
+  }
+  h2 .num {
+    display: inline-block;
+    min-width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    background: #c8102e;
+    color: #ffffff;
+    border-radius: 4px;
+    font-size: 10pt;
+    margin-right: 7px;
+    vertical-align: 1px;
+  }
+  h3 {
+    font-size: 10pt;
+    color: #111827;
+    margin: 10px 0 4px 0;
+    break-after: avoid;
+  }
+  p { margin: 0 0 5px 0; }
+  ul, ol { margin: 0 0 6px 0; padding-left: 18px; }
+  li { margin-bottom: 2px; }
+  strong { color: #111827; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.8pt;
+    background: #f1f5f9;
+    color: #b91c1c;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+
+  /* ---------- Tabelas ---------- */
+  table.data {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 5px 0 8px 0;
+    font-size: 8.8pt;
+  }
+  table.data th {
+    background: #111827;
+    color: #ffffff;
+    text-align: left;
+    padding: 5px 8px;
+    font-weight: 600;
+    font-size: 8.5pt;
+    letter-spacing: 0.3px;
+  }
+  table.data td {
+    border: 1px solid #e5e7eb;
+    padding: 5px 8px;
+    vertical-align: top;
+  }
+  table.data tr:nth-child(even) td { background: #f9fafb; }
+
+  /* ---------- Caixas de destaque ---------- */
+  .callout {
+    border-left: 4px solid #c8102e;
+    background: #fef2f2;
+    padding: 7px 10px;
+    margin: 7px 0 8px 0;
+    font-size: 8.9pt;
+  }
+  .callout.blue {
+    border-left-color: #2563eb;
+    background: #eff6ff;
+  }
+  .callout.gray {
+    border-left-color: #6b7280;
+    background: #f3f4f6;
+  }
+  .callout .title {
+    font-weight: 700;
+    color: #991b1b;
+    display: block;
+    margin-bottom: 2px;
+    font-size: 8.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .callout.blue .title { color: #1d4ed8; }
+  .callout.gray .title { color: #374151; }
+
+  /* ---------- Badges ---------- */
+  .badge {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-size: 8pt;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .ok { background: #dcfce7; color: #166534; }
+  .block { background: #fee2e2; color: #991b1b; }
+  .info { background: #dbeafe; color: #1e40af; }
+
+  /* ---------- Cartões lado a lado ---------- */
+  .grid2 {
+    display: table;
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 8px 0;
+    margin: 4px -8px 10px -8px;
+  }
+  .col {
+    display: table-cell;
+    width: 50%;
+    vertical-align: top;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 9px 12px 7px 12px;
+    background: #ffffff;
+  }
+  .col h4 {
+    margin: 0 0 5px 0;
+    font-size: 9.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .col.safe h4 { color: #166534; }
+  .col.limit h4 { color: #991b1b; }
+  .col ul { margin: 0; padding-left: 16px; font-size: 9pt; }
+  .col li { margin-bottom: 3px; }
+
+  /* ---------- Rodapé documental ---------- */
+  .endnote {
+    margin-top: 11px;
+    padding-top: 6px;
+    border-top: 1px solid #e5e7eb;
+    font-size: 8pt;
+    color: #6b7280;
+  }
+
+  /* ---------- Responsivo (celular) ---------- */
+  @media (max-width: 760px) {
+    body { padding: 0 0 76px; background: #ffffff; }
+    .sheet { border-radius: 0; box-shadow: none; padding: 26px 18px 28px; }
+    h1 { font-size: 19pt; }
+    h2 { font-size: 12pt; }
+    .meta, .meta tbody, .meta tr, .meta td { display: block; width: auto; }
+    .meta tr { border-bottom: 1px solid #e5e7eb; padding-bottom: 6px; margin-bottom: 6px; }
+    .meta tr:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .meta td { border-bottom: none; border-right: none; padding: 2px 0; background: transparent; }
+    .meta td.k { font-size: 7pt; padding-top: 4px; }
+    .meta td.k, .meta td.v { width: auto; }
+    .grid2 { display: block; margin: 4px 0 10px 0; }
+    .col { display: block; width: auto; margin-bottom: 8px; }
+    table.data { font-size: 8.2pt; }
+    table.data th, table.data td { padding: 5px 6px; }
+    code { word-break: break-word; }
+  }
+
+  /* ---------- Impressão (mesmo resultado do PDF) ---------- */
+  @media print {
+    body { background: #ffffff; padding: 0; }
+    .sheet { max-width: none; box-shadow: none; border-radius: 0; padding: 0; }
+    #authGateLogout, #authGateInfo { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<!-- ===================== CABEÇALHO ===================== -->
+<div class="cover">
+  <div class="eyebrow">Relatório de Segurança</div>
+  <h1>Proteção de dados do site<br>Propostas de UI/UX Honda</h1>
+  <p class="subtitle">O que foi implementado, como funciona e o que foi validado</p>
+
+  <table class="meta">
+    <tr>
+      <td class="k">Projeto Firebase</td>
+      <td class="v"><strong>honda-uiux-kta</strong> (migrado de <code>honda-uiux-feedback</code>)</td>
+      <td class="k">Data</td>
+      <td class="v">17/12/2026</td>
+    </tr>
+    <tr>
+      <td class="k">Site</td>
+      <td class="v"><code>rojasdngx.github.io/Honda_UIUX</code> (GitHub Pages)</td>
+      <td class="k">Repositório</td>
+      <td class="v"><code>RojasDNGX/Honda_UIUX</code> (público)</td>
+    </tr>
+    <tr>
+      <td class="k">Status</td>
+      <td class="v" colspan="3">Implementado e publicado — App Check ativo e <strong>Enforce aplicado no Cloud Firestore</strong></td>
+    </tr>
+  </table>
+</div>
+
+<!-- ===================== 1. VISÃO GERAL ===================== -->
+<h2><span class="num">1</span>Visão geral: qual era o problema?</h2>
+<p>O site é estático (HTML puro no GitHub Pages) e o banco de dados é o <strong>Cloud Firestore</strong>. Antes, as coleções <code>bio_nomes</code> e <code>bio_feedbacks</code> estavam <strong>abertas</strong> — qualquer pessoa com a configuração pública do Firebase (que fica visível no HTML) conseguia ler, gravar e apagar dados pela API, sem passar pelo site.</p>
+<p>Como o projeto é gratuito e estático, a proteção foi montada em <strong>4 camadas independentes</strong>, sem alterar o visual nem o fluxo das telas:</p>
+
+<table class="data">
+  <thead>
+    <tr><th style="width:24%">Camada</th><th style="width:20%">Analogia</th><th>O que faz</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>1. Gate de login</strong></td><td>Portaria na entrada</td><td>Impede que a pessoa comum veja as páginas</td></tr>
+    <tr><td><strong>2. Firebase Auth anônimo</strong></td><td>Crachá de visitante</td><td>Dá identidade técnica à sessão para as regras</td></tr>
+    <tr><td><strong>3. Regras do Firestore</strong></td><td>Regras das salas</td><td>Define o que cada sessão pode ler, gravar e apagar</td></tr>
+    <tr><td><strong>4. App Check + Enforce</strong></td><td>Selo de procedência</td><td>Só aceita pedidos que realmente saíram do site real</td></tr>
+  </tbody>
+</table>
+
+<!-- ===================== 2. GATE ===================== -->
+<h2><span class="num">2</span>Camada 1 — Gate de acesso (login fixo)</h2>
+<p>Arquivo: <code>assets/auth-gate.js</code>, incluído nas <strong>14 páginas HTML</strong>.</p>
+<ul>
+  <li>Exige usuário e senha antes de exibir o conteúdo.</li>
+  <li>A senha <strong>não fica salva</strong> no código: só o hash <strong>SHA-256 com salt</strong> (<code>KTA-Honda-UIUX-2026</code>).</li>
+  <li>Sessão válida por <strong>7 dias</strong> com “manter conectado” (<code>localStorage</code>) ou <strong>12 horas</strong> sem marcar (<code>sessionStorage</code>).</li>
+  <li><strong>5 tentativas erradas</strong> → bloqueio temporário de <strong>30 segundos</strong>.</li>
+  <li>Botão <strong>Sair</strong> padronizado, fixo, sem sobrepor os controles das páginas.</li>
+</ul>
+<div class="callout">
+  <span class="title">Importante</span>
+  O gate é uma <strong>dissuasão</strong>, não segurança de servidor. O HTML está em repositório público, então quem olhar o código-fonte consegue ver o conteúdo. Ele serve para afastar acesso casual — a proteção real dos dados está nas camadas 3 e 4.
+</div>
+
+<!-- ===================== 3. AUTH ANÔNIMO ===================== -->
+<h2><span class="num">3</span>Camada 2 — Login anônimo no Firebase Auth</h2>
+<p>Arquivos: <code>BiometriaAssDigital/biometria-remake.html</code> e <code>BiometriaAssDigital/pesquisa-satisfacao.html</code>.</p>
+<ul>
+  <li>As duas páginas carregam o SDK de Auth e fazem login anônimo <strong>antes</strong> de abrir os listeners do Firestore.</li>
+  <li>Toda requisição passa a ter <code>request.auth != null</code> para as regras.</li>
+  <li>Se o login falhar, o site continua funcionando em fallback local (offline).</li>
+</ul>
+<div class="callout gray">
+  <span class="title">Atenção</span>
+  Sozinho, o login anônimo é <strong>fraco</strong>: qualquer um com a configuração pública consegue um token. Ele só faz sentido junto com as regras e o App Check.
+</div>
+
+<!-- ===================== 4. REGRAS ===================== -->
+<h2><span class="num">4</span>Camada 3 — Regras do Firestore</h2>
+<p>Arquivo: <code>firestore.rules</code> (publicado no Console). Resumo:</p>
+<ul>
+  <li><strong>Só lê/escreve/apaga com sessão autenticada.</strong></li>
+  <li>Coleções permitidas: apenas <code>bio_feedbacks</code>, <code>bio_nomes</code> e <code>sat_lotes</code>.</li>
+  <li><strong>Validação rígida dos documentos:</strong>
+    <ul>
+      <li>conjunto exato de campos permitidos (sem campos extras);</li>
+      <li>tipos e tamanhos máximos;</li>
+      <li><code>data</code> / <code>criadoEm</code> obrigatoriamente iguais ao horário do servidor (<code>serverTimestamp</code>);</li>
+      <li><strong><code>update</code> proibido</strong>;</li>
+      <li><code>delete</code> exige sessão autenticada.</li>
+    </ul>
+  </li>
+  <li><strong>Regra final <code>match /{document=**}</code> fecha todas as demais coleções</strong> (<em>default deny</em>).</li>
+</ul>
+
+<!-- ===================== 5. APP CHECK ===================== -->
+<h2><span class="num">5</span>Camada 4 — App Check com Google Cloud Fraud Defense (ex-reCAPTCHA Enterprise)</h2>
+<p>O reCAPTCHA v3 antigo foi descontinuado pelo Google; o provedor atual do Firebase é o <strong>Google Cloud Fraud Defense / reCAPTCHA Enterprise</strong> — invisível para o usuário e com cota gratuita de até 10.000 avaliações/mês.</p>
+
+<h3>O que foi feito</h3>
+<ol>
+  <li>Criada uma chave <strong>Web (score-based)</strong> no Google Cloud, projeto <code>honda-uiux-kta</code>, domínio <code>rojasdngx.github.io</code> (sem <code>localhost</code>).</li>
+  <li>App Web registrado no <strong>Firebase App Check</strong> com essa chave, <strong>TTL de 1h</strong> (o SDK renova automaticamente na metade do tempo).</li>
+  <li>Chave pública preenchida em <code>APP_CHECK_SITE_KEY</code> nas duas páginas, usando <code>firebase.appCheck.ReCaptchaEnterpriseProvider(...)</code> com auto-refresh.</li>
+  <li>Código publicado (commit <code>fd4c522</code>) e confirmado no site público: script do Enterprise carregado, troca de token respondendo <code>200</code>, <code>getToken()</code> válido e header <strong><code>x-firebase-appcheck</code></strong> presente nas requisições do Firestore.</li>
+  <li>Com as requisições verificadas confirmadas nas métricas, o <strong>Enforce</strong> foi aplicado <strong>somente no Cloud Firestore</strong>. O <strong>Authentication ficou sem Enforce</strong> para não impactar o login anônimo.</li>
+</ol>
+
+<h3>Resultado após o Enforce (validado em 17/12/2026)</h3>
+<table class="data">
+  <thead>
+    <tr><th>Teste</th><th style="width:22%">Resultado</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Site público via SDK: leitura 4 feedbacks / 3 nomes / <code>sat_lotes</code></td><td><span class="badge ok">OK</span></td></tr>
+    <tr><td>Site público via SDK: gravação + exclusão de teste em <code>bio_feedbacks</code> e <code>sat_lotes</code></td><td><span class="badge ok">OK</span></td></tr>
+    <tr><td>REST com login anônimo, <strong>sem</strong> App Check</td><td><span class="badge block">403 PERMISSION_DENIED</span></td></tr>
+    <tr><td>REST só com App Check, <strong>sem</strong> login</td><td><span class="badge block">403 PERMISSION_DENIED</span></td></tr>
+    <tr><td>REST com login + App Check <strong>inválido</strong></td><td><span class="badge block">403 PERMISSION_DENIED</span></td></tr>
+    <tr><td>REST com login + App Check <strong>válido</strong></td><td><span class="badge ok">200 — 3 nomes</span></td></tr>
+    <tr><td>Login anônimo no Authentication</td><td><span class="badge ok">continua funcionando</span></td></tr>
+    <tr><td>Documentos de teste residuais</td><td><span class="badge ok">nenhum</span> (3 nomes / 4 feedbacks / 0 lotes)</td></tr>
+  </tbody>
+</table>
+<div class="callout blue">
+  <span class="title">Observação sobre a mensagem de erro</span>
+  A mensagem dos bloqueios é genérica (<em>“Missing or insufficient permissions.”</em>), mas a comparação com/sem o token comprova que é o Enforce que está barrando.
+</div>
+
+<!-- ===================== 6. OUTRAS MEDIDAS ===================== -->
+<h2><span class="num">6</span>Outras medidas da migração</h2>
+<ul>
+  <li><strong>Migração para projeto novo:</strong> <code>honda-uiux-kta</code> (região <code>southamerica-east1</code>), com Auth anônimo ativo.</li>
+  <li><strong>Backup e importação dos 7 documentos</strong> do projeto antigo (3 nomes + 4 feedbacks), com IDs e timestamps preservados.</li>
+  <li><strong><code>FB_CONFIG</code> atualizado</strong> nas duas páginas.</li>
+  <li><strong>Documentação:</strong> <code>BiometriaAssDigital/SEGURANCA.md</code> (guia passo a passo, testes e rollback) e <code>Docs/seguranca-implementacao.md</code> (relatório técnico completo).</li>
+  <li><strong>Commits publicados no <code>main</code>:</strong> <code>10f42a6</code> (base), <code>9638e2d</code> (correção do botão Sair), <code>fd4c522</code> (App Check), <code>e4ef891</code> (documentação).</li>
+</ul>
+
+<!-- ===================== 7. PROTEGIDO X LIMITES ===================== -->
+<h2><span class="num">7</span>O que está protegido — e o que não está</h2>
+<div class="grid2">
+  <div class="col safe">
+    <h4>Protegido agora</h4>
+    <ul>
+      <li>Acesso casual às telas (gate).</li>
+      <li>Acesso direto à API do Firestore sem estar autenticado.</li>
+      <li>Acesso via script/REST mesmo com login anônimo, <strong>desde que não passe pelo App Check</strong> (Enforce ativo).</li>
+      <li>Gravação de documentos fora do formato, alterações (<code>update</code>) e coleções não previstas.</li>
+    </ul>
+  </div>
+  <div class="col limit">
+    <h4>Limites (importante saber)</h4>
+    <ul>
+      <li>O gate é client-side e o repositório é público — não esconde o HTML.</li>
+      <li>App Check eleva muito a barreira, mas <strong>não identifica uma pessoa</strong>. Para saber <em>quem</em> escreveu/apagou e restringir exclusão a administradores, seria necessário login real (e-mail/senha ou Google) + regras por UID/admin.</li>
+      <li>O projeto antigo <code>honda-uiux-feedback</code> continua no ar com regras abertas (7 dados pequenos, nada sensível). O site não o usa mais; <strong>apague-o</strong> quando recuperar a conta dona.</li>
+    </ul>
+  </div>
+</div>
+<p><strong>Custo:</strong> tudo dentro do plano gratuito — Firebase Spark + cota gratuita do Fraud Defense.</p>
+
+<!-- ===================== 8. REVERTER ===================== -->
+<h2><span class="num">8</span>Como reverter (se necessário)</h2>
+<ul>
+  <li><strong>Enforce do App Check:</strong> Firebase Console → App Check → APIs → Cloud Firestore → desaplicar. <em>(O site continua funcionando; só deixa de bloquear scripts externos.)</em></li>
+  <li><strong>Regras:</strong> recolocar o backup das regras antigas e publicar.</li>
+  <li><strong>Código:</strong> remover os scripts de Auth/App Check e as chamadas <code>signInAnonymously</code> (volta ao comportamento anterior; com as regras novas, o site cai em modo local/offline).</li>
+</ul>
+
+<div class="endnote">
+  Mais detalhes estão em <strong>BiometriaAssDigital/SEGURANCA.md</strong> e <strong>Docs/seguranca-implementacao.md</strong>.
+  Documento gerado em 17/12/2026 — Propostas de UI/UX Honda · Serviços Financeiros.
+</div>
+
+</div>
+</body>
+</html>

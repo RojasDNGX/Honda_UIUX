@@ -26,6 +26,8 @@ Firebase exige isso no cliente.
 | `BiometriaAssDigital/biometria-remake.html` | Login anônimo antes dos listeners (`iniciarNuvem` / `anexarListenersNuvem`) + hook do App Check. |
 | `BiometriaAssDigital/pesquisa-satisfacao.html` | Mesmo padrão (`prepararAcesso`) + hook do App Check. |
 | `BiometriaAssDigital/SEGURANCA.md` (novo) | Guia passo a passo, ordem de ativação, teste de fumaça e rollback. |
+| `Docs/seguranca.html` (novo) | Página online do relatório de segurança (mesmo layout do PDF), protegida pelo gate e aberta pelo botão **(i)** ao lado do **Sair**. |
+| `Docs/Relatorio-Seguranca-Honda.pdf` | Versão em PDF do relatório de segurança. |
 | `Docs/seguranca-implementacao.md` (este arquivo) | Resumo da implementação e da validação. |
 
 - `APP_CHECK_SITE_KEY` está preenchida nas duas páginas com a chave do Google

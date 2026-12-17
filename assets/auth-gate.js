@@ -155,6 +155,7 @@
     return src.replace(/auth-gate\.js(?:[?#].*)?$/, "");
   }
   var ASSET_BASE = basePath();
+  var REPORT_URL = ASSET_BASE.replace(/assets\/$/, "") + "Docs/seguranca.html";
 
   /* ------------------------- ESTILOS (sempre injetados) -----------------
      O CSS precisa existir TAMBEM quando a pagina ja abre liberada (token
@@ -218,6 +219,15 @@
     "#authGateLogout:hover{opacity:1;color:#D6001C!important;border-color:rgba(214,0,28,.35)!important;}",
     "#authGateLogout:focus-visible{outline:2px solid #D6001C;outline-offset:2px;opacity:1;}",
     "#authGateLogout svg{width:12px!important;height:12px!important;max-width:none!important;display:block!important;flex:0 0 auto;",
+    "fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round!important;stroke-linejoin:round!important;}",
+    "#authGateInfo{position:fixed!important;inset:auto 92px 14px auto!important;z-index:2147483646!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;",
+    "box-sizing:border-box!important;width:30px!important;height:30px!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important;",
+    "border-radius:999px!important;border:1px solid rgba(16,24,40,.14)!important;background:rgba(255,255,255,.9)!important;",
+    "color:#4b5563!important;text-decoration:none!important;font:700 13px/1 -apple-system,'Segoe UI',Roboto,Arial,sans-serif!important;",
+    "cursor:pointer;opacity:.5;box-shadow:0 4px 14px rgba(16,24,40,.1)!important;transition:opacity .2s ease,color .2s ease,border-color .2s ease;}",
+    "#authGateInfo:hover{opacity:1;color:#D6001C!important;border-color:rgba(214,0,28,.35)!important;}",
+    "#authGateInfo:focus-visible{outline:2px solid #D6001C;outline-offset:2px;opacity:1;}",
+    "#authGateInfo svg{width:14px!important;height:14px!important;max-width:none!important;display:block!important;flex:0 0 auto;",
     "fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round!important;stroke-linejoin:round!important;}"
   ].join("");
 
@@ -424,21 +434,39 @@
   }
 
   /* --------------------------- BOTAO SAIR ------------------------------- */
+  // Retangulo realmente visivel do controle: desconta o corte de ancestrais
+  // com overflow (ex.: nos de um diagrama pannable fora da area visivel) e
+  // o que esta fora da viewport.
+  function visibleControlRect(el) {
+    var r = el.getBoundingClientRect();
+    var left = Math.max(r.left, 0), top = Math.max(r.top, 0);
+    var right = Math.min(r.right, window.innerWidth), bottom = Math.min(r.bottom, window.innerHeight);
+    var p = el.parentElement;
+    while (p && p !== document.documentElement) {
+      var cs = getComputedStyle(p);
+      var pr = p.getBoundingClientRect();
+      if (cs.overflowX !== "visible") { left = Math.max(left, pr.left); right = Math.min(right, pr.right); }
+      if (cs.overflowY !== "visible") { top = Math.max(top, pr.top); bottom = Math.min(bottom, pr.bottom); }
+      p = p.parentElement;
+    }
+    return { left: left, top: top, right: right, bottom: bottom, width: right - left, height: bottom - top };
+  }
+
   function placeLogoutButton(btn) {
     // Mantem o botao no canto padrao; se houver um controle interativo da
     // pagina ocupando esse canto (ex.: FABs de feedback), sobe acima dele.
     btn.style.removeProperty("bottom");
-    for (var pass = 0; pass < 3; pass++) {
+    for (var pass = 0; pass < 8; pass++) {
       var r = btn.getBoundingClientRect();
       if (!r.width) break;
       var els = document.querySelectorAll('button,a,[role="button"],input,select,textarea');
       var highestTop = null;
       for (var i = 0; i < els.length; i++) {
         var el = els[i];
-        if (el === btn || btn.contains(el) || el.closest("#authGate")) continue;
+        if (el === btn || btn.contains(el) || el.closest("#authGate") || el.id === "authGateInfo") continue;
         var cs = getComputedStyle(el);
         if (cs.visibility === "hidden" || cs.display === "none" || parseFloat(cs.opacity) === 0) continue;
-        var er = el.getBoundingClientRect();
+        var er = visibleControlRect(el);
         if (er.width < 4 || er.height < 4) continue;
         if (r.left >= er.right || r.right <= er.left || r.top >= er.bottom || r.bottom <= er.top) continue;
         if (highestTop === null || er.top < highestTop) highestTop = er.top;
@@ -446,8 +474,41 @@
       if (highestTop === null) break;
       var nextBottom = Math.ceil(window.innerHeight - highestTop + 10);
       var curBottom = parseFloat(getComputedStyle(btn).bottom) || 14;
-      if (nextBottom <= curBottom) break;
+      if (nextBottom <= curBottom || nextBottom > window.innerHeight - 40) break;
       btn.style.setProperty("bottom", nextBottom + "px", "important");
+    }
+  }
+
+  /* ---------------------- BOTAO (i) RELATORIO ---------------------------- */
+  function placeInfoButton(infoBtn, logoutBtn) {
+    if (!infoBtn || !logoutBtn || !infoBtn.isConnected) return;
+    for (var pass = 0; pass < 3; pass++) {
+      var lr = logoutBtn.getBoundingClientRect();
+      if (!lr.width) return;
+      // Encosta o (i) a esquerda do Sair, na mesma linha.
+      infoBtn.style.setProperty("right", Math.ceil(window.innerWidth - lr.left + 8) + "px", "important");
+      infoBtn.style.setProperty("bottom", Math.max(0, Math.round(window.innerHeight - lr.bottom)) + "px", "important");
+      var ir = infoBtn.getBoundingClientRect();
+      if (!ir.width) return;
+      var els = document.querySelectorAll('button,a,[role="button"],input,select,textarea');
+      var highestTop = null;
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        if (el === infoBtn || el === logoutBtn || logoutBtn.contains(el) || infoBtn.contains(el) || el.closest("#authGate")) continue;
+        var cs = getComputedStyle(el);
+        if (cs.visibility === "hidden" || cs.display === "none" || parseFloat(cs.opacity) === 0) continue;
+        var er = visibleControlRect(el);
+        if (er.width < 4 || er.height < 4) continue;
+        if (ir.left >= er.right || ir.right <= er.left || ir.top >= er.bottom || ir.bottom <= er.top) continue;
+        if (highestTop === null || er.top < highestTop) highestTop = er.top;
+      }
+      if (highestTop === null) break;
+      var nextBottom = Math.ceil(window.innerHeight - highestTop + 10);
+      var curBottom = Math.max(parseFloat(getComputedStyle(infoBtn).bottom) || 0, parseFloat(getComputedStyle(logoutBtn).bottom) || 0);
+      if (nextBottom <= curBottom || nextBottom > window.innerHeight - 40) break;
+      // Se o (i) colidir com algum controle, sobe os dois juntos.
+      logoutBtn.style.setProperty("bottom", nextBottom + "px", "important");
+      infoBtn.style.setProperty("bottom", nextBottom + "px", "important");
     }
   }
 
@@ -469,8 +530,25 @@
     });
     document.body.appendChild(btn);
 
+    var info = document.createElement("a");
+    info.id = "authGateInfo";
+    info.href = REPORT_URL;
+    info.target = "_blank";
+    info.rel = "noopener";
+    info.title = "Relatório de segurança";
+    info.setAttribute("aria-label", "Abrir relatório de segurança");
+    info.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+        '<circle cx="12" cy="12" r="9.2"/><path d="M12 7.7h.01"/><path d="M12 11.2v5"/>' +
+      '</svg>';
+    document.body.appendChild(info);
+
     placeLogoutButton(btn);
-    var reposition = function () { placeLogoutButton(btn); };
+    placeInfoButton(info, btn);
+    var reposition = function () {
+      placeLogoutButton(btn);
+      placeInfoButton(info, btn);
+    };
     window.addEventListener("resize", reposition);
     setTimeout(reposition, 350);
     setTimeout(reposition, 1200);
