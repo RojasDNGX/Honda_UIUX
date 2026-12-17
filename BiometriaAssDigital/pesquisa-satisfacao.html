@@ -1,12 +1,18 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<script src="../assets/auth-gate.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Biometria / Ass. Digital - Pesquisa de Satisfação e Comparativo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- Firebase (Firestore): lotes adicionados via planilha ficam salvos na nuvem para todos os usuários. -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <style>
   :root {
     --red: #D6001C;
@@ -805,6 +811,118 @@
     font-weight: 600;
   }
   .form-hint { font-size: 11px; color: #777; line-height: 1.4; }
+  .btn-pill[disabled] { opacity: 0.55; cursor: not-allowed; }
+
+  /* ===== Modal: upload de planilha para novo lote ===== */
+  .upload-zone {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    text-align: center;
+    border: 1.5px dashed #cfcfcf;
+    background: #fafafa;
+    border-radius: 12px;
+    padding: 22px 16px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .upload-zone:hover, .upload-zone.drag { border-color: var(--red); background: rgba(214, 0, 28, 0.035); }
+  .upload-zone:focus-within { border-color: var(--red); box-shadow: 0 0 0 3px rgba(214, 0, 28, 0.1); }
+  .upload-zone input[type="file"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .upload-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(214, 0, 28, 0.08);
+    color: var(--red);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 2px;
+  }
+  .upload-title { font-size: 13.5px; font-weight: 700; color: #1f1f1f; }
+  .upload-sub { font-size: 12px; color: #777; }
+  .upload-file {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #fff;
+    border: 1px solid var(--rk-line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    color: #333;
+  }
+  .upload-file > span:first-child { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .upload-file b { font-weight: 700; color: #111; overflow-wrap: anywhere; }
+  .upload-file small { color: #888; font-size: 11px; }
+  .upload-change { color: var(--red); font-weight: 700; font-size: 11.5px; white-space: nowrap; background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+  .upload-change:hover { text-decoration: underline; }
+  .upload-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .upload-stat {
+    background: #fafafa;
+    border: 1px solid var(--rk-line);
+    border-radius: 10px;
+    padding: 9px 8px;
+    text-align: center;
+    min-width: 0;
+  }
+  .upload-stat b { display: block; font-size: 13px; color: #111; line-height: 1.3; overflow-wrap: anywhere; }
+  .upload-stat span { display: block; font-size: 10.5px; color: #777; margin-top: 2px; }
+  .upload-class {
+    margin-top: 10px;
+    background: #fafafa;
+    border: 1px solid var(--rk-line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #444;
+    line-height: 1.55;
+  }
+  .upload-class b { color: #222; }
+  .upload-hint { font-size: 11.5px; color: #777; line-height: 1.5; }
+  .upload-hint code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 11px;
+    background: #f1f1f2;
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+  .cloud-note { font-size: 11.5px; color: #888; margin-top: 10px; line-height: 1.4; }
+  .cloud-note.err { color: var(--rk-amber); font-weight: 600; }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    background: #1f1f1f;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    z-index: 120;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+  }
   .modal-foot {
     padding: 14px 20px;
     border-top: 1px solid var(--rk-line);
@@ -987,6 +1105,8 @@
     .kpi-grid { grid-template-columns: 1fr; }
     .form-grid, .mini-grid-3, .mini-grid-topics { grid-template-columns: 1fr; }
     .mini-grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .upload-summary { grid-template-columns: 1fr; }
+    .upload-zone { padding: 18px 12px; }
     .compare-fields { grid-template-columns: 1fr; gap: 10px; }
     .cmp-arrow { display: none; }
 
@@ -1044,7 +1164,7 @@
             <h1>Pesquisa de satisfação — Comparativo entre lotes</h1>
           </div>
           <div class="hero-actions">
-            <button type="button" class="btn-pill outline" id="btnSchema">
+            <button type="button" class="btn-pill outline" id="btnSchema" hidden>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
               Estrutura JSON p/ futuros lotes
             </button>
@@ -1161,9 +1281,10 @@
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#D6001C" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
           Lotes de feedback registrados
         </h2>
-        <span class="sec-sub">Cada nova planilha ou exportação adicionada aparece aqui e entra automaticamente no comparador</span>
+        <span class="sec-sub">Cada planilha adicionada fica disponível para todos os usuários e entra automaticamente no comparador</span>
       </div>
       <div class="waves-grid" id="wavesGrid"></div>
+      <div class="cloud-note" id="cloudStatus" hidden></div>
     </section>
 
     <!-- Diretrizes aplicadas no remake -->
@@ -1182,86 +1303,37 @@
 
   <div class="footer">Processos e desenvolvimento de propostas: Thiago Rojas - DNGX Consultoria &amp; Sistemas® - 2026.</div>
 
-  <!-- Modal: Adicionar / Simular novo lote -->
+  <!-- Modal: Adicionar novo lote por upload de planilha/documento -->
   <div class="modal-back" id="modalAdd" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalAddTitle">
       <div class="modal-head">
-        <h3 id="modalAddTitle">Adicionar novo lote de feedback para comparação</h3>
+        <h3 id="modalAddTitle">Adicionar novo lote por planilha</h3>
         <button type="button" class="modal-close" data-close="modalAdd" aria-label="Fechar">&times;</button>
       </div>
       <div class="modal-body">
         <p class="sec-sub">
-          Os dados preenchidos ficam salvos localmente no navegador (<code>localStorage</code>) para testar comparações imediatas. Ao final, você também pode copiar o JSON gerado para incorporar definitivamente no arquivo.
+          Envie a planilha ou exportação da pesquisa. O lote é processado automaticamente e fica disponível para todos os usuários na opção <b>Lote adicionado (Depois / Novo)</b>.
         </p>
-        <div class="form-grid">
-          <div class="form-field">
-            <label for="inNome">Nome do lote *</label>
-            <input id="inNome" type="text" placeholder="Ex.: Exportação pós-remake (Dez/2026)">
-          </div>
-          <div class="form-field">
-            <label for="inPeriodo">Período *</label>
-            <input id="inPeriodo" type="text" placeholder="Ex.: 13/11/2026 a 12/12/2026">
-          </div>
-          <div class="form-field full">
-            <label for="inFonte">Arquivo / fonte de origem</label>
-            <input id="inFonte" type="text" placeholder="Ex.: Exportacao_2200.csv">
-          </div>
-        </div>
-
-        <div>
-          <div class="sim-sec-title">Notas das avaliações com comentário (obrigatório sem comentários em JSON)</div>
-          <div class="mini-grid-5">
-            <div class="form-field"><label for="inN1">★ 1</label><input id="inN1" type="number" min="0" value="0"></div>
-            <div class="form-field"><label for="inN2">★ 2</label><input id="inN2" type="number" min="0" value="0"></div>
-            <div class="form-field"><label for="inN3">★ 3</label><input id="inN3" type="number" min="0" value="0"></div>
-            <div class="form-field"><label for="inN4">★ 4</label><input id="inN4" type="number" min="0" value="0"></div>
-            <div class="form-field"><label for="inN5">★ 5</label><input id="inN5" type="number" min="0" value="0"></div>
-          </div>
-        </div>
-
-        <div>
-          <div class="sim-sec-title">Notas totais (opcional — se o relatório trouxer avaliações sem comentário)</div>
-          <div class="mini-grid-5">
-            <div class="form-field"><label for="inG1">★ 1</label><input id="inG1" type="number" min="0" placeholder="—"></div>
-            <div class="form-field"><label for="inG2">★ 2</label><input id="inG2" type="number" min="0" placeholder="—"></div>
-            <div class="form-field"><label for="inG3">★ 3</label><input id="inG3" type="number" min="0" placeholder="—"></div>
-            <div class="form-field"><label for="inG4">★ 4</label><input id="inG4" type="number" min="0" placeholder="—"></div>
-            <div class="form-field"><label for="inG5">★ 5</label><input id="inG5" type="number" min="0" placeholder="—"></div>
-          </div>
-        </div>
-
-        <div>
-          <div class="sim-sec-title">Classificação dos comentários (a soma deve bater com o total de comentários)</div>
-          <div class="mini-grid-3">
-            <div class="form-field"><label for="inElogios">Elogios / neutros / vazios</label><input id="inElogios" type="number" min="0" value="0"></div>
-            <div class="form-field"><label for="inGen">Críticas genéricas</label><input id="inGen" type="number" min="0" value="0"></div>
-            <div class="form-field"><label for="inEsp">Críticas específicas</label><input id="inEsp" type="number" min="0" value="0"></div>
-          </div>
-        </div>
-
-        <div>
-          <div class="sim-sec-title">Menções por tópico</div>
-          <div class="mini-grid-topics" id="inTopicsGrid"></div>
-        </div>
-
-        <div class="form-field">
-          <label for="inComentarios">Comentários individuais (opcional — array JSON)</label>
-          <textarea id="inComentarios" rows="4" placeholder='[{"texto": "O contrato continua pequeno no celular", "nota": 2, "grupo": "especifica", "temas": ["contrato"]}]'></textarea>
-          <span class="form-hint">Se preenchido, os comentários passam a ser listados no drill-down e substituem os agregados manuais acima: notas, classificação, tópicos e total são recalculados. Use <code>grupo</code> = elogio, generica ou especifica e <code>temas</code> com ids de tópicos (ex.: rubrica, contrato, lentidao).</span>
-        </div>
-
-        <div class="form-field">
-          <label for="inDestaques">Destaques / citações novas (opcional, uma por linha)</label>
-          <textarea id="inDestaques" rows="3" placeholder="Ex.: Rubrica: menos reclamações após área em tela cheia"></textarea>
-        </div>
-
-        <div class="form-err" id="formErr" hidden></div>
+        <label class="upload-zone" id="uploadZone" for="inArquivo">
+          <span class="upload-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </span>
+          <span class="upload-title">Arraste a planilha aqui ou clique para selecionar</span>
+          <span class="upload-sub">Aceita .xlsx, .xls, .csv, .tsv ou .json de lote · até 10 MB</span>
+          <input id="inArquivo" type="file" accept=".xlsx,.xls,.csv,.tsv,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,text/tab-separated-values,application/json" aria-label="Selecionar planilha ou documento do novo lote">
+        </label>
+        <div class="upload-file" id="uploadFile" hidden></div>
+        <div id="uploadPreview" aria-live="polite" hidden></div>
+        <div class="form-err" id="formErr" role="alert" hidden></div>
+        <p class="upload-hint" id="uploadHint">
+          Colunas reconhecidas: <code>Nota</code>, <code>Comentário</code> e <code>Data</code> (também aceita o JSON de lote). A classificação por tipo de retorno e tópicos é estimada automaticamente pelo texto; e-mails, CPFs e telefones evidentes são mascarados antes do envio.
+        </p>
       </div>
       <div class="modal-foot">
-        <button type="button" class="btn-xs" id="btnResetCustom">Limpar lotes salvos no navegador</button>
+        <span class="sec-sub" id="uploadStatus"></span>
         <div style="display:flex;gap:8px;">
           <button type="button" class="btn-pill outline" data-close="modalAdd">Cancelar</button>
-          <button type="button" class="btn-pill" id="btnSalvarLote">Salvar e comparar</button>
+          <button type="button" class="btn-pill" id="btnSalvarLote" disabled>Adicionar e comparar</button>
         </div>
       </div>
     </div>
@@ -1329,6 +1401,8 @@
       </div>
     </div>
   </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
 (function () {
@@ -2311,7 +2385,11 @@
     { n: 8, titulo: "Dispositivo e acessibilidade", desc: "A− / A+ global no cabeçalho, guia por voz na selfie e estudo de leitura via computador." }
   ];
 
-  var STORAGE_KEY = "honda_bio_feedback_lotes_v1";
+  // =========================================================================
+  // 2. PERSISTÊNCIA DOS LOTES (nuvem compartilhada + fallback local)
+  // =========================================================================
+  var STORAGE_KEY = "honda_bio_feedback_lotes_v1";       // lotes manuais de versões anteriores
+  var STORAGE_KEY_UPLOADS = "honda_bio_feedback_uploads_v1"; // uploads salvos sem conexão
 
   function carregarLotesCustom() {
     try {
@@ -2325,12 +2403,284 @@
   }
 
   function salvarLotesCustom(arr) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); } catch (e) {}
+  }
+
+  function carregarUploadsLocais() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY_UPLOADS);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function salvarUploadsLocais(arr) {
+    try { localStorage.setItem(STORAGE_KEY_UPLOADS, JSON.stringify(arr)); return true; }
+    catch (e) { return false; }
+  }
+
+  function periodoCurtoDe(periodo) {
+    var s = String(periodo || "");
+    var m = s.match(/(\d{2}\/\d{2})(?:\/\d{2,4})?\s*a\s*(\d{2}\/\d{2})/);
+    if (m) return m[1] + "–" + m[2];
+    var m2 = s.match(/^(\d{2}\/\d{2})\/\d{2,4}/);
+    if (m2) return m2[1];
+    return "";
+  }
+
+  // O mesmo projeto Firestore usado pelos feedbacks da tela de biometria.
+  // A configuração é pública por natureza; o acesso é controlado pelas regras do Firestore.
+  var FB_CONFIG = {
+    apiKey: "AIzaSyB4Ilul_Gv4ijZyy8GOCWxjPhQ7n_aCXoA",
+    authDomain: "honda-uiux-kta.firebaseapp.com",
+    projectId: "honda-uiux-kta",
+    storageBucket: "honda-uiux-kta.firebasestorage.app",
+    messagingSenderId: "650498764076",
+    appId: "1:650498764076:web:d7859632a222d1d85b9089"
+  };
+  var CLOUD_COLLECTION = "sat_lotes";        // coleção dedicada (recomendada nas regras do Firestore)
+  var LEGACY_COLLECTION = "bio_feedbacks";   // fallback compatível com as regras já publicadas
+  var LEGACY_MARK = "__sat_lotes__";
+
+  var cloudState = {
+    db: null,
+    mode: null,            // "dedicada" | "compat"
+    forcarCompat: false,
+    fallbackStarted: false,
+    dedicatedOk: false,
+    status: "offline",     // carregando | ok | offline
+    lotes: []
+  };
+
+  // App Check (opcional): preencha com a chave reCAPTCHA v3 para ativar a atestacao.
+  // Enquanto estiver vazia, o App Check nao e ativado e nada muda no site.
+  var APP_CHECK_SITE_KEY = "";
+
+  try {
+    if (window.firebase) {
+      if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(FB_CONFIG);
+      cloudState.db = firebase.firestore();
+    }
+  } catch (e) {
+    cloudState.db = null;
+  }
+
+  if (cloudState.db && APP_CHECK_SITE_KEY && firebase.appCheck) {
+    try {
+      firebase.appCheck().activate(new firebase.appCheck.ReCaptchaV3Provider(APP_CHECK_SITE_KEY), true);
+    } catch (e) { /* sem App Check: segue normalmente */ }
+  }
+
+  function erroComCodigo(msg, codigo) {
+    var e = new Error(msg);
+    e.codigoLote = codigo;
+    return e;
+  }
+
+  function ordenarLotesNuvem(lista) {
+    lista.sort(function (a, b) {
+      var ca = Number(a.criadoEm || 0), cb = Number(b.criadoEm || 0);
+      if (ca !== cb) return ca - cb;
+      return String(a.id).localeCompare(String(b.id));
+    });
+    return lista;
+  }
+
+  function loteDeDocNuvem(docId, data, mode) {
+    try {
+      var raw = mode === "compat" ? data.texto : data.lote;
+      var obj = typeof raw === "string" ? JSON.parse(raw) : raw;
+      if (!obj || typeof obj !== "object" || Array.isArray(obj)) return null;
+      obj.id = obj.id || ("nuvem-" + docId);
+      obj.custom = true;
+      obj.cloudId = docId;
+      obj.cloudMode = mode;
+      return obj;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function limparUploadsLocaisJaNaNuvem() {
+    var locais = carregarUploadsLocais();
+    if (!locais.length || !(cloudState.lotes && cloudState.lotes.length)) return;
+    var ids = {};
+    cloudState.lotes.forEach(function (l) { if (l && l.id) ids[l.id] = true; });
+    var restantes = locais.filter(function (l) { return !ids[l.id]; });
+    if (restantes.length !== locais.length) salvarUploadsLocais(restantes);
+  }
+
+  function aoMudarCloud() {
+    limparUploadsLocaisJaNaNuvem();
+    popularSeletores();
+    render();
+    atualizarCloudStatus();
+  }
+
+  function atualizarCloudStatus() {
+    var el = $("cloudStatus");
+    if (!el) return;
+    var off = carregarUploadsLocais().length;
+    var msg = "";
+    if (cloudState.status === "offline") {
+      msg = "Sem conexão com a nuvem no momento. Novos lotes ficam salvos apenas neste navegador.";
+    } else if (off > 0) {
+      msg = "Há " + off + " lote(s) salvo(s) apenas neste navegador (sem conexão com a nuvem).";
+    }
+    el.textContent = msg;
+    el.hidden = !msg;
+    el.classList.toggle("err", !!msg);
+  }
+
+  function iniciarCloudCompat() {
+    cloudState.db.collection(LEGACY_COLLECTION).onSnapshot(function (snap) {
+      cloudState.mode = "compat";
+      cloudState.status = "ok";
+      cloudState.lotes = [];
+      snap.docs.forEach(function (d) {
+        var data = d.data() || {};
+        if (data.telaChave !== LEGACY_MARK) return;
+        var lote = loteDeDocNuvem(d.id, data, "compat");
+        if (lote) cloudState.lotes.push(lote);
+      });
+      ordenarLotesNuvem(cloudState.lotes);
+      aoMudarCloud();
+    }, function () {
+      cloudState.status = "offline";
+      atualizarCloudStatus();
+    });
+  }
+
+  function iniciarCloudLotes() {
+    if (!cloudState.db) {
+      cloudState.status = "offline";
+      atualizarCloudStatus();
+      return;
+    }
+    cloudState.status = "carregando";
+    cloudState.db.collection(CLOUD_COLLECTION).onSnapshot(function (snap) {
+      if (cloudState.forcarCompat) return;
+      cloudState.mode = "dedicada";
+      cloudState.dedicatedOk = true;
+      cloudState.status = "ok";
+      cloudState.lotes = ordenarLotesNuvem(snap.docs.map(function (d) {
+        return loteDeDocNuvem(d.id, d.data() || {}, "dedicada");
+      }).filter(Boolean));
+      aoMudarCloud();
+    }, function () {
+      if (cloudState.dedicatedOk) {
+        cloudState.status = "offline";
+        atualizarCloudStatus();
+        return;
+      }
+      if (cloudState.fallbackStarted || cloudState.forcarCompat) return;
+      cloudState.fallbackStarted = true;
+      cloudState.mode = "compat";
+      iniciarCloudCompat();
+    });
+  }
+
+  function gravarNuvem(lote) {
+    return new Promise(function (resolve, reject) {
+      if (!cloudState.db) {
+        reject(erroComCodigo("Firebase indisponível", "offline"));
+        return;
+      }
+      var payload = JSON.stringify(lote);
+      if (payload.length > 900000) {
+        reject(erroComCodigo("O lote é grande demais para salvar na nuvem (limite de 1 MB por documento). Divida a planilha em arquivos menores.", "grande"));
+        return;
+      }
+      var db = cloudState.db;
+      var limite = new Promise(function (_, fail) {
+        setTimeout(function () {
+          fail(erroComCodigo("Tempo esgotado ao salvar na nuvem.", "timeout"));
+        }, 15000);
+      });
+      function addCompat() {
+        return db.collection(LEGACY_COLLECTION).add({
+          telaChave: LEGACY_MARK,
+          tela: "Pesquisa de Satisfação",
+          nome: String(lote.nome || "Novo lote").slice(0, 200),
+          texto: payload,
+          data: firebase.firestore.FieldValue.serverTimestamp()
+        }).then(function (ref) { return { ref: ref, mode: "compat" }; });
+      }
+      function tentarDedicada() {
+        return db.collection(CLOUD_COLLECTION).add({
+          lote: payload,
+          criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+        }).then(function (ref) {
+          return { ref: ref, mode: "dedicada" };
+        }, function (err) {
+          if (err && err.code === "permission-denied") {
+            cloudState.forcarCompat = true;
+            if (!cloudState.fallbackStarted) {
+              cloudState.fallbackStarted = true;
+              iniciarCloudCompat();
+            }
+            return addCompat();
+          }
+          throw err;
+        });
+      }
+      var tentativa = (cloudState.mode === "compat" || cloudState.forcarCompat) ? addCompat() : tentarDedicada();
+      Promise.race([tentativa, limite]).then(function (res) {
+        if (res.mode === "compat") {
+          cloudState.mode = "compat";
+          cloudState.forcarCompat = true;
+        } else {
+          cloudState.mode = "dedicada";
+        }
+        cloudState.status = "ok";
+        resolve(res);
+      }, reject);
+    });
+  }
+
+  function removerLoteNuvem(lote) {
+    return new Promise(function (resolve, reject) {
+      if (!cloudState.db || lote.cloudMode !== "dedicada") {
+        reject(erroComCodigo("Este lote compartilhado não pode ser removido da nuvem com as regras atuais do Firestore.", "sem-permissao"));
+        return;
+      }
+      var limite = new Promise(function (_, fail) {
+        setTimeout(function () { fail(erroComCodigo("Tempo esgotado ao remover da nuvem.", "timeout")); }, 15000);
+      });
+      var op = cloudState.db.collection(CLOUD_COLLECTION).doc(lote.cloudId).delete();
+      Promise.race([op, limite]).then(function () {
+        cloudState.lotes = cloudState.lotes.filter(function (x) { return x.cloudId !== lote.cloudId; });
+        resolve();
+      }, function (err) {
+        var msg = (err && err.code === "permission-denied")
+          ? "A regra do Firestore não permite excluir lotes da nuvem."
+          : ((err && err.message) || "Não foi possível remover o lote da nuvem.");
+        reject(erroComCodigo(msg, "falha"));
+      });
+    });
   }
 
   function obterTodosLotes() {
-    return LOTES_BASE.concat(carregarLotesCustom()).map(function (l, idx) {
-      return Object.assign({}, prepararLote(l), { ordem: idx + 1 });
+    var baseIds = {};
+    LOTES_BASE.forEach(function (l) { baseIds[l.id] = true; });
+    var extras = carregarLotesCustom().concat(cloudState.lotes || [], carregarUploadsLocais());
+    var vistos = {};
+    var lista = LOTES_BASE.slice();
+    extras.forEach(function (l) {
+      if (!l || !l.id || baseIds[l.id] || vistos[l.id]) return;
+      vistos[l.id] = true;
+      lista.push(l);
+    });
+    return lista.map(function (l, idx) {
+      var prep = prepararLote(l);
+      if (prep.custom) {
+        var pc = prep.periodoCurto || periodoCurtoDe(prep.periodo);
+        prep.curto = "Onda " + (idx + 1) + (pc ? " · " + pc : "");
+      }
+      return Object.assign({}, prep, { ordem: idx + 1 });
     });
   }
 
@@ -2539,11 +2889,11 @@
     });
 
     selBase.innerHTML = baseOpts.map(function (o) {
-      return '<option value="' + o.value + '">' + o.label + '</option>';
+      return '<option value="' + escHtml(o.value) + '">' + escHtml(o.label) + '</option>';
     }).join("");
 
     selNovo.innerHTML = lotes.map(function (l) {
-      return '<option value="' + l.id + '">' + l.curto + " — " + l.nome + '</option>';
+      return '<option value="' + escHtml(l.id) + '">' + escHtml(l.curto + " — " + l.nome) + '</option>';
     }).join("");
 
     if (!baseOpts.some(function (o) { return o.value === state.baseMode; })) state.baseMode = lotes[0].id;
@@ -2600,8 +2950,8 @@
     var novoLabel = d.novoLote.curto;
 
     $("cmpMeta").innerHTML =
-      '<span class="badge gray">Base: ' + baseLabel + ' (' + fmtInt(d.base.avaliacoesComentario) + ')</span>' +
-      '<span class="badge blue">Adicionado: ' + novoLabel + ' (+' + fmtInt(d.novo.avaliacoesComentario) + ')</span>' +
+      '<span class="badge gray">Base: ' + escHtml(baseLabel) + ' (' + fmtInt(d.base.avaliacoesComentario) + ')</span>' +
+      '<span class="badge blue">Adicionado: ' + escHtml(novoLabel) + ' (+' + fmtInt(d.novo.avaliacoesComentario) + ')</span>' +
       '<span class="badge red">Consolidado: ' + fmtInt(d.cons.avaliacoesComentario) + ' comentários</span>';
 
     $("kpiSubtitle").textContent = d.mesmoLote
@@ -2640,7 +2990,7 @@
         '<div class="kpi-label">Satisfação geral (base completa)</div>' +
         '<div class="kpi-value-row"><span class="kpi-value">' + fmtDec(d.geral.mediaGeral) + ' ★</span>' +
         '<span class="badge green">' + cincoPct + '% nota 5</span></div>' +
-        '<div class="kpi-split"><span><b>' + fmtInt(d.geral.avaliacoesTotais) + '</b> avaliações (' + escopoGeral + ')</span></div>' +
+        '<div class="kpi-split"><span><b>' + fmtInt(d.geral.avaliacoesTotais) + '</b> avaliações (' + escHtml(escopoGeral) + ')</span></div>' +
       '</div>';
     } else {
       kpiHtml += '<div class="kpi-card">' +
@@ -2836,23 +3186,32 @@
         ? '<div class="wave-stat"><b>' + fmtInt(l.avaliacoesTotais) + '</b> totais (' + fmtDec(mediaNotas(l.notasTotais)) + ' ★)</div>'
         : '<div class="wave-stat">Sem notas sem comentário</div>';
       var destaquesHtml = (l.destaques && l.destaques.length)
-        ? '<div class="wave-highlights">' + l.destaques.map(function (d) { return '<div>• ' + d + '</div>'; }).join("") + '</div>'
+        ? '<div class="wave-highlights">' + l.destaques.map(function (d) { return '<div>• ' + escHtml(d) + '</div>'; }).join("") + '</div>'
+        : '';
+      var origemHtml = '';
+      if (l.custom) {
+        origemHtml = '<div class="wave-meta"><b>Origem:</b> ' + (l.cloudId ? 'nuvem · disponível para todos os usuários' : 'salva apenas neste navegador') + '</div>';
+      }
+      var podeRemover = l.custom && (!l.cloudId || l.cloudMode === 'dedicada');
+      var acoesHtml = podeRemover
+        ? '<div class="wave-actions"><button type="button" class="btn-xs" data-remove-lote="' + escHtml(l.id) + '">Remover lote</button></div>'
         : '';
 
       return '<div class="wave-card' + (isLatest ? ' latest' : '') + '">' +
         '<div class="wave-top">' +
-          '<span class="wave-title">' + l.nome + '</span>' +
+          '<span class="wave-title">' + escHtml(l.nome) + '</span>' +
           '<span class="badge ' + (isLatest ? 'red' : 'gray') + '">Onda ' + (idx + 1) + '</span>' +
         '</div>' +
-        '<div class="wave-meta"><b>Período:</b> ' + l.periodo + '</div>' +
-        '<div class="wave-meta"><b>Fonte:</b> <code>' + l.fonte + '</code></div>' +
+        '<div class="wave-meta"><b>Período:</b> ' + escHtml(l.periodo) + '</div>' +
+        '<div class="wave-meta"><b>Fonte:</b> <code>' + escHtml(l.fonte) + '</code></div>' +
+        origemHtml +
         '<div class="wave-stats">' +
           '<div class="wave-stat"><b>' + fmtInt(l.avaliacoesComentario) + '</b> comentários (' + fmtDec(medCom) + ' ★)</div>' +
           '<div class="wave-stat"><b>' + fmtInt(crit) + '</b> críticas</div>' +
           geralStat +
         '</div>' +
         destaquesHtml +
-        (l.custom ? '<div class="wave-actions"><button type="button" class="btn-xs" data-remove-lote="' + l.id + '">Remover lote salvo</button></div>' : '') +
+        acoesHtml +
       '</div>';
     }).join("");
   }
@@ -3079,6 +3438,878 @@
   }
 
   // =========================================================================
+  // 5.1 UPLOAD DE PLANILHA: LEITURA, CLASSIFICAÇÃO AUTOMÁTICA E PRIVACIDADE
+  // =========================================================================
+  function normalizarTextoClassif(s) {
+    var t = String(s == null ? "" : s).toLowerCase();
+    if (t.normalize) t = t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return t.replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  var CLS_STOP = {};
+  "a o e de da do das dos que para com nao na no em um uma pra por se os as ao como meu minha seu sua eu me te ele ela isso isto ja mais muito pouco tem ser foi eh ou ate so".split(" ").forEach(function (w) { CLS_STOP[w] = true; });
+
+  function tokenizarClassif(texto) {
+    var n = normalizarTextoClassif(texto);
+    if (!n) return [];
+    return n.split(" ").filter(function (w) { return w.length >= 2 && !CLS_STOP[w]; });
+  }
+
+  var CLS_TOPIC_RULES = [
+    ["selfie", /\bselfie\b|foto|facial|reconhecimento facial|camera|\bluz\b|iluminacao|captura|rosto|enquadramento|\bimagem\b|oculos|careta|sorrir|biometria|assimetria/],
+    ["documento", /documentos?\b|\bcnh\b|\brg\b|\bcpf\b|passaporte|\bcin\b|\brne\b|anexar|anexo|arquivo.*pdf|pdf|enviar.*documento|envio.*documento|frente.*verso|verso.*frente|leitor.*documento|foto.*documento/],
+    ["outra_forma", /\bgov\b|gov\.br|governo|certificado digital|\bicp\b|assinatura fisica|fisica\b|papel\b|outra forma|outra maneira|outra opcao|alternativa|digitad|teclado|manuscrit|impress|via.*papel|pelo correio|cartorio/],
+    ["lentidao", /\blento\b|\blenta\b|lentidao|demora|demorad|rapid|rapidez|trav(a|ou|ando|amento)|carreg|pesado|internet|\berro\b|\berros\b|funciona|nao abre|nao carrega|fica.*carregando|tela branca|instabilidade|sistema.*cai|\bcai\b/],
+    ["dispositivo", /celular|computador|notebook|tablet|ipad|navegador|chrome|safari|mozilla|firefox|\bedge\b|android|\bios\b|iphone|dispositivo|so.*celular|pelo celular|em outro aparelho|aparelho/],
+    ["rubrica", /rubrica|assinar.*(tela|dedo|celular|caneta|digital)|assinatura.*(tela|dedo|mao|caneta|espaco|campo|area)|escrever|dedo|caneta|espaco|traco|apagar|limpar.*(tudo|tela)|desenhar|campo.*assinatura|area.*assinatura|quadrado|letra.*mao|manuscrit|riscar|rabicho|borracha|pincel/],
+    ["contrato", /contrato|termos\b|\bleitura\b|\bler\b|letras?\b|\bletra\b|zoom|ampliar|ampliacao|imprimir|impressao|\bpdf\b|baixar.*(pdf|documento|contrato)|texto.*(pequeno|pequena|miudo|miuda)|nao consigo ler|nao da pra ler|dificil.*ler|clausula|valor.*(contrato|financiamento)|resumo.*valor|ver.*contrato.*celular/],
+    ["processo", /burocrat|etapas?\b|muito longo|muito longa|processo longo|processo.*(grande|demorado|complicado)|muita coisa|muitas coisas|muitos passos|passos?\b|repetir|novamente|duas vezes|de novo|ordem.*(etapas|processo)|etapa.*(repetida|novamente|errada)|cadastro.*(longo|demorado)|muitos documentos|viagem/],
+    ["pontuais", /\btoken\b|codigo|senha|atendimento|concessionaria|loja|vendedor|seguro|preco|valor|contraste|\bcor\b|cores|acessibilidade|voz|sonoro|idoso|link|\bsms\b|whatsapp|email|e mail|botao.*(escondido|sumiu|nao aparece)|botao proximo|parcela|taxa|juros|spf|financiamento|nota.*(baixa|baixo)|pais|portugal|espanhol|ingles|tradutor/]
+  ];
+
+  var CLS_NEG_RE = /ruim|pessim|horrivel|horror|dificil|complicad|nao (consigo|consegui|funciona|funcionou|gostei|tem|da|deu|aceita|recebe|reconhece|carrega|abre|aparece|acha|encontrei|entendi)|sem sucesso|problema|falha|falhou|pior|bosta|porcaria|lixo|odiei|\bdificuldade\b|demora|demorad|lento|lenta|lentidao|trava|travou|erro|errado|confuso|burocrat|desisti|trabalhoso|penoso|sofrimento|chato|enjoado|estresse|estressante|raiva|decepc|insatisf|nao recomendo|reclama|reclamar|pessima|tragico|absurdo|ridiculo|desnecessario|excesso|repetitivo|ma cansativa|dificuldade|incomod|atrapalha|prejudica|nao entendi|nao aceita|nao reconhece|nao le|nao funciona|nao abre|nao carrega|nao encontrei|nao recebi|demorou|caiu|perdi|perde tudo|apagou|sumiu|bloqueia|bloqueou|trava tudo|nao da|ta dificil|ta ruim|ta pessimo/;
+  var CLS_POS_RE = /otim|otima|otimo|\bbom\b|\boa\b|excelente|maravilhos|perfeit|\btop\b|\bok\b|\boka\b|satisfatori|rapid|pratic|facil|gostei|gosto|adorei|amei|parabens|legal|\bshow\b|massa|nota 10|nota maxima|tudo certo|tudo bem|tudo ok|nada a reclamar|nada a declarar|sem reclamacao|sem reclamacoes|sem problema|obrigad|agradec|normal|tranquilo|tranquila|simples|intuitiv|eficiente|funcionou bem|de boa|joinha|topzera|perfeito|satisfeito|satisfeita|muito bom|bom demais|muito facil|super facil|rapido e pratico|rapida e pratica/;
+  var CLS_NEUTRAL_RE = /^(ok+|okay|okey|otimo|otima|bom|boa|top|legal|show|normal|satisfatorio|satisfatoria|excelente|perfeito|perfeita|maravilhoso|maravilhosa|rapido|rapida|pratico|pratica|sim|nao|nada|nada a declarar|nada a reclamar|sem mais|tudo ok|tudo bem|tudo certo|obrigado|obrigada|vlw|valeu|x+|y+|n+|nao sei|indiferente|neutro|regular|mais ou menos|ok obrigado|ok obrigada|otimo obrigado|otimo obrigada)$/;
+
+  function ordenarTemas(temas) {
+    var out = [];
+    TEMAS.forEach(function (t) {
+      if (temas.indexOf(t.id) !== -1) out.push(t.id);
+    });
+    return out;
+  }
+
+  function filtrarTemasValidos(arr) {
+    var out = [];
+    (arr || []).forEach(function (t) {
+      var id = normalizarTextoClassif(t).replace(/ /g, "_");
+      if (TEMA_POR_ID[id] && out.indexOf(id) === -1) out.push(id);
+    });
+    return ordenarTemas(out);
+  }
+
+  function regrasClassificacao(texto, nota) {
+    var n = normalizarTextoClassif(texto);
+    if (!n || CLS_NEUTRAL_RE.test(n)) return { grupo: "elogio", temas: [] };
+    var temas = [];
+    CLS_TOPIC_RULES.forEach(function (par) {
+      if (par[1].test(n)) temas.push(par[0]);
+    });
+    var neg = CLS_NEG_RE.test(n);
+    var pos = CLS_POS_RE.test(n);
+    if (!neg && pos) {
+      if (/\bmas\b|\bporem\b|\bso que\b|\bcontudo\b|\bentretanto\b/.test(n) && temas.length) {
+        return { grupo: "especifica", temas: ordenarTemas(temas) };
+      }
+      return { grupo: "elogio", temas: [] };
+    }
+    if (temas.length) return { grupo: "especifica", temas: ordenarTemas(temas) };
+    if (neg) return { grupo: "generica", temas: [] };
+    if (nota != null && nota <= 2) return { grupo: "generica", temas: [] };
+    return { grupo: "elogio", temas: [] };
+  }
+
+  // Índice kNN construído a partir dos comentários reais já embutidos em LOTES_BASE.
+  // Combina regras de palavras-chave (alta precisão) com vizinhos mais próximos (TF-IDF).
+  var CLS_INDICE = null;
+  var CLS_CACHE = {};
+  function construirIndiceClassificacao() {
+    if (CLS_INDICE) return CLS_INDICE;
+    var rows = [];
+    LOTES_BASE.forEach(function (l) {
+      (l.comentarios || []).forEach(function (c) {
+        if (!c || !c.texto) return;
+        rows.push({ texto: c.texto, grupo: GRUPO_VALIDO[c.grupo] ? c.grupo : "elogio", temas: Array.isArray(c.temas) ? c.temas : [] });
+      });
+    });
+    var N = rows.length;
+    var df = {};
+    rows.forEach(function (r) {
+      var toks = tokenizarClassif(r.texto);
+      var uniq = {};
+      r.toks = toks;
+      toks.forEach(function (w) { if (!uniq[w]) { uniq[w] = 1; df[w] = (df[w] || 0) + 1; } });
+    });
+    var idf = {};
+    Object.keys(df).forEach(function (w) {
+      idf[w] = Math.log((N + 1) / (df[w] + 1)) + 1;
+    });
+    rows.forEach(function (r) {
+      var tf = {};
+      r.toks.forEach(function (w) { tf[w] = (tf[w] || 0) + 1; });
+      var vec = {}, norm = 0;
+      Object.keys(tf).forEach(function (w) {
+        var v = (1 + Math.log(tf[w])) * idf[w];
+        vec[w] = v;
+        norm += v * v;
+      });
+      r.vec = vec;
+      r.norm = Math.sqrt(norm);
+    });
+    CLS_INDICE = { rows: rows, idf: idf };
+    return CLS_INDICE;
+  }
+
+  function classificarComentario(texto, nota) {
+    var chave = (nota == null ? "" : nota) + "|" + String(texto || "");
+    if (CLS_CACHE[chave]) {
+      var c = CLS_CACHE[chave];
+      return { grupo: c.grupo, temas: c.temas.slice() };
+    }
+    var regra = regrasClassificacao(texto, nota);
+    var resultado = { grupo: regra.grupo, temas: regra.temas.slice() };
+    var idx = construirIndiceClassificacao();
+    var toks = tokenizarClassif(texto);
+    if (idx.rows.length && toks.length) {
+      var tf = {};
+      toks.forEach(function (w) { tf[w] = (tf[w] || 0) + 1; });
+      var vec = {}, norm = 0;
+      Object.keys(tf).forEach(function (w) {
+        var v = (1 + Math.log(tf[w])) * (idx.idf[w] || 1);
+        vec[w] = v;
+        norm += v * v;
+      });
+      norm = Math.sqrt(norm);
+      var sims = [];
+      if (norm > 0) {
+        idx.rows.forEach(function (r) {
+          if (!r.norm) return;
+          var dot = 0;
+          for (var w in vec) if (r.vec[w]) dot += vec[w] * r.vec[w];
+          if (!dot) return;
+          var sim = dot / (norm * r.norm);
+          if (sim > 0.15) sims.push({ sim: sim, row: r });
+        });
+      }
+      sims.sort(function (a, b) { return b.sim - a.sim; });
+      var top = sims.slice(0, 7);
+      if (top.length) {
+        var gscore = { elogio: 0, generica: 0, especifica: 0 };
+        var total = 0, tscore = {};
+        top.forEach(function (x) {
+          gscore[x.row.grupo] = (gscore[x.row.grupo] || 0) + x.sim;
+          total += x.sim;
+          if (x.row.grupo === "especifica") {
+            x.row.temas.forEach(function (t) { tscore[t] = (tscore[t] || 0) + x.sim; });
+          }
+        });
+        var kg = "elogio";
+        ["elogio", "generica", "especifica"].forEach(function (g) {
+          if (gscore[g] > gscore[kg]) kg = g;
+        });
+        var maxT = 0;
+        Object.keys(tscore).forEach(function (t) { if (tscore[t] > maxT) maxT = tscore[t]; });
+        if (regra.grupo === "especifica") {
+          var finais = regra.temas.slice();
+          if (maxT > 0) {
+            Object.keys(tscore).forEach(function (t) {
+              if (tscore[t] >= maxT * 0.8 && finais.indexOf(t) === -1) finais.push(t);
+            });
+          }
+          resultado = { grupo: "especifica", temas: ordenarTemas(finais) };
+        } else if (kg === "especifica" && total > 0 && (gscore.especifica / total) >= 0.6) {
+          var pts = [];
+          if (maxT > 0) {
+            Object.keys(tscore).forEach(function (t) { if (tscore[t] >= maxT * 0.5) pts.push(t); });
+          }
+          if (pts.length) {
+            resultado = { grupo: "especifica", temas: ordenarTemas(pts) };
+          }
+        } else if (regra.grupo === "elogio" && kg !== "elogio" && total > 0 && (gscore[kg] / total) >= 0.75 && !CLS_POS_RE.test(normalizarTextoClassif(texto))) {
+          resultado = { grupo: kg, temas: [] };
+        }
+      }
+    }
+    CLS_CACHE[chave] = { grupo: resultado.grupo, temas: resultado.temas.slice() };
+    return resultado;
+  }
+
+  function classificarOuUsarEstruturado(c) {
+    var nota = c.nota;
+    if (GRUPO_VALIDO[c.grupo]) {
+      if (c.grupo === "especifica") {
+        var temas = filtrarTemasValidos(c.temas || []);
+        if (!temas.length) temas = classificarComentario(c.texto, nota).temas;
+        return { texto: c.texto, nota: nota, grupo: "especifica", temas: temas };
+      }
+      return { texto: c.texto, nota: nota, grupo: c.grupo, temas: [] };
+    }
+    var res = classificarComentario(c.texto, nota);
+    return { texto: c.texto, nota: nota, grupo: res.grupo, temas: res.temas };
+  }
+
+  function mascararDadosSensiveis(texto) {
+    var out = String(texto == null ? "" : texto);
+    out = out.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[e-mail]");
+    out = out.replace(/\b\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}\b/g, "[CNPJ]");
+    out = out.replace(/\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/g, "[CPF]");
+    out = out.replace(/\b\d{11}\b/g, "[CPF]");
+    out = out.replace(/(?:\+?55\s*)?\(?\d{2}\)?\s?9?\d{4}[-\s.]\d{4}\b/g, "[telefone]");
+    out = out.replace(/\b\d{10}\b/g, "[telefone]");
+    return out;
+  }
+
+  function normalizarEspacos(s) {
+    return String(s == null ? "" : s).replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  function limparRotulo(s, max) {
+    return normalizarEspacos(s).slice(0, max || 120);
+  }
+
+  function limparNomeArquivo(nome) {
+    var base = String(nome || "").replace(/\.[^.]+$/, "").replace(/_+/g, " ").replace(/\s+/g, " ").trim();
+    if (!base) return "Novo lote";
+    base = base.charAt(0).toUpperCase() + base.slice(1);
+    return base.slice(0, 90);
+  }
+
+  function parseNotaValor(v) {
+    if (v == null || v === "") return null;
+    if (typeof v === "number") {
+      if (!isFinite(v)) return null;
+      var r = Math.round(v);
+      return Math.abs(v - r) < 1e-9 && r >= 1 && r <= 5 ? r : null;
+    }
+    var s = String(v).trim();
+    if (!s) return null;
+    var m = s.match(/^([1-5])(?:\s*[,.]0+)?(?:\s*(?:estrela|estrelas|star|stars|★))?$/i);
+    return m ? Number(m[1]) : null;
+  }
+
+  function pad2num(n) { return n < 10 ? "0" + n : "" + n; }
+
+  function componentesParaData(y, mo, d) {
+    if (!(y >= 1900 && y <= 2200 && mo >= 1 && mo <= 12 && d >= 1 && d <= 31)) return null;
+    var dt = new Date(Date.UTC(y, mo - 1, d));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+    var dd = pad2num(d), mm = pad2num(mo);
+    return { ts: dt.getTime(), data: dd + "/" + mm + "/" + y, curto: dd + "/" + mm };
+  }
+
+  function parseDataValor(v) {
+    if (v == null || v === "") return null;
+    if (v instanceof Date) {
+      if (isNaN(v.getTime())) return null;
+      return componentesParaData(v.getFullYear(), v.getMonth() + 1, v.getDate());
+    }
+    if (typeof v === "number") {
+      if (!isFinite(v) || v < 20000 || v > 80000) return null;
+      var dt = new Date(Math.round((v - 25569) * 86400000));
+      return componentesParaData(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+    }
+    var s = String(v).trim();
+    if (!s) return null;
+    var m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);
+    if (m) {
+      var y = Number(m[3]);
+      if (y < 100) y += 2000;
+      return componentesParaData(y, Number(m[2]), Number(m[1]));
+    }
+    m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m) return componentesParaData(Number(m[1]), Number(m[2]), Number(m[3]));
+    var d2 = new Date(s);
+    if (!isNaN(d2.getTime())) return componentesParaData(d2.getFullYear(), d2.getMonth() + 1, d2.getDate());
+    return null;
+  }
+
+  function parseGrupoValor(v) {
+    var s = normalizarTextoClassif(v);
+    if (!s) return null;
+    if (/^(elogio|elogios|neutro|neutros|elogio neutro|elogios neutros)$/.test(s)) return "elogio";
+    if (/^(generica|generico|genericas|genericos|critica generica|criticas genericas)$/.test(s)) return "generica";
+    if (/^(especifica|especifico|especificas|especificos|critica especifica|criticas especificas)$/.test(s)) return "especifica";
+    return null;
+  }
+
+  function parseTemasValor(v) {
+    if (v == null) return [];
+    if (Array.isArray(v)) return filtrarTemasValidos(v);
+    var s = String(v).trim();
+    if (!s) return [];
+    if (s.charAt(0) === "[") {
+      try {
+        var parsed = JSON.parse(s);
+        if (Array.isArray(parsed)) return filtrarTemasValidos(parsed);
+      } catch (e) {}
+    }
+    return filtrarTemasValidos(s.split(/[;,|\/]+/));
+  }
+
+  // ---------- CSV ----------
+  function detectarDelimitador(texto) {
+    var linhas = texto.split(/\r?\n/).slice(0, 25);
+    var cands = [";", ",", "\t"];
+    var best = ";", bestScore = -1;
+    cands.forEach(function (d) {
+      var total = 0;
+      linhas.forEach(function (l) {
+        var q = false;
+        for (var i = 0; i < l.length; i++) {
+          var ch = l.charAt(i);
+          if (ch === '"') q = !q;
+          else if (!q && ch === d) total++;
+        }
+      });
+      if (total > bestScore) { bestScore = total; best = d; }
+    });
+    return best;
+  }
+
+  function parseCSV(texto, delim) {
+    var rows = [], row = [], field = "", inQ = false;
+    for (var i = 0; i < texto.length; i++) {
+      var ch = texto.charAt(i);
+      if (inQ) {
+        if (ch === '"') {
+          if (texto.charAt(i + 1) === '"') { field += '"'; i++; }
+          else inQ = false;
+        } else {
+          field += ch;
+        }
+      } else if (ch === '"') {
+        inQ = true;
+      } else if (ch === delim) {
+        row.push(field);
+        field = "";
+      } else if (ch === "\r" || ch === "\n") {
+        if (ch === "\r" && texto.charAt(i + 1) === "\n") i++;
+        row.push(field);
+        field = "";
+        if (row.length > 1 || normalizarEspacos(row[0]) !== "") rows.push(row);
+        row = [];
+      } else {
+        field += ch;
+      }
+    }
+    if (field !== "" || row.length) {
+      row.push(field);
+      if (row.length > 1 || normalizarEspacos(row[0]) !== "") rows.push(row);
+    }
+    return rows;
+  }
+
+  function decodificarTexto(buffer) {
+    var bytes = new Uint8Array(buffer);
+    var temBom = bytes.length >= 3 && bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF;
+    var txt;
+    try {
+      txt = new TextDecoder("utf-8", { fatal: !temBom }).decode(buffer);
+    } catch (e) {
+      try { txt = new TextDecoder("windows-1252").decode(buffer); }
+      catch (e2) { txt = new TextDecoder("utf-8").decode(buffer); }
+    }
+    return txt.replace(/^\uFEFF/, "");
+  }
+
+  function acharIndicesCabecalho(row) {
+    var idx = { nota: -1, comentario: -1, data: -1, grupo: -1, temas: -1 };
+    (row || []).forEach(function (cell, i) {
+      var c = normalizarTextoClassif(cell);
+      if (!c) return;
+      if (idx.nota === -1 && (/^nota\b/.test(c) || c === "estrelas" || c === "avaliacao" || c === "rating" || c === "score")) idx.nota = i;
+      else if (idx.comentario === -1 && (/^coment/.test(c) || c === "resposta" || c === "feedback" || c === "texto" || c === "comentario")) idx.comentario = i;
+      else if (idx.data === -1 && (/^data\b/.test(c) || c === "date" || c === "timestamp" || c === "criado em" || c === "datahora")) idx.data = i;
+      else if (idx.grupo === -1 && (c === "grupo" || c === "classificacao" || c === "tipo")) idx.grupo = i;
+      else if (idx.temas === -1 && (c === "temas" || c === "topicos")) idx.temas = i;
+    });
+    return idx;
+  }
+
+  function extrairLinhas(linhas) {
+    var headerIdx = -1, idx = null;
+    for (var i = 0; i < Math.min(linhas.length, 30); i++) {
+      var cand = acharIndicesCabecalho(linhas[i]);
+      if (cand.nota !== -1 && cand.comentario !== -1) { headerIdx = i; idx = cand; break; }
+    }
+    if (headerIdx === -1) {
+      var primeira = null, posPrimeira = 0;
+      for (var j = 0; j < linhas.length; j++) {
+        var rowJ = linhas[j] || [];
+        if (rowJ.some(function (c) { return normalizarEspacos(c) !== ""; })) { primeira = rowJ; posPrimeira = j; break; }
+      }
+      if (primeira && parseNotaValor(primeira[0]) != null) {
+        idx = { nota: 0, comentario: 1, data: 2, grupo: -1, temas: -1 };
+        headerIdx = posPrimeira - 1;
+      } else {
+        throw new Error("Cabeçalho não reconhecido. A planilha precisa ter as colunas Nota, Comentário e Data (ex.: Nota;Comentário;Data).");
+      }
+    }
+    var inicio = headerIdx + 1;
+    var notasTotais = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    var avaliacoesTotais = 0, duplicadas = 0, semNota = 0, semTextoUtil = 0, linhasVazias = 0;
+    var vistos = {};
+    var minData = null, maxData = null;
+    var comentariosBrutos = [];
+    for (var r = inicio; r < linhas.length; r++) {
+      var row = linhas[r] || [];
+      if (!row.some(function (c) { return normalizarEspacos(c) !== ""; })) { linhasVazias++; continue; }
+      var nota = parseNotaValor(row[idx.nota]);
+      if (nota == null) { semNota++; continue; }
+      var textoRaw = normalizarEspacos(row[idx.comentario]);
+      var dataRaw = idx.data >= 0 && idx.data < row.length ? row[idx.data] : "";
+      var dataVal = parseDataValor(dataRaw);
+      // Deduplica apenas linhas idênticas (inclusive o horário completo, quando houver):
+      // várias avaliações no mesmo dia com o mesmo texto são registros legítimos.
+      var dataKey = dataRaw instanceof Date ? dataRaw.toISOString() : normalizarEspacos(dataRaw);
+      var chave = nota + "\u0001" + dataKey + "\u0001" + textoRaw;
+      if (vistos[chave]) { duplicadas++; continue; }
+      vistos[chave] = true;
+      notasTotais[nota]++;
+      avaliacoesTotais++;
+      if (dataVal) {
+        if (!minData || dataVal.ts < minData.ts) minData = dataVal;
+        if (!maxData || dataVal.ts > maxData.ts) maxData = dataVal;
+      }
+      if (!textoRaw) { semTextoUtil++; continue; }
+      var textoLimpo = mascararDadosSensiveis(textoRaw);
+      if (!/[A-Za-zÀ-ÿ0-9]/.test(textoLimpo)) { semTextoUtil++; continue; }
+      comentariosBrutos.push({
+        texto: textoLimpo,
+        nota: nota,
+        grupo: idx.grupo >= 0 && idx.grupo < row.length ? parseGrupoValor(row[idx.grupo]) : null,
+        temas: idx.temas >= 0 && idx.temas < row.length ? parseTemasValor(row[idx.temas]) : null
+      });
+    }
+    if (avaliacoesTotais === 0) {
+      throw new Error("Nenhuma avaliação com nota válida (1 a 5) foi encontrada. Verifique o cabeçalho e a coluna Nota.");
+    }
+    var comentarios = comentariosBrutos.map(classificarOuUsarEstruturado);
+    var periodo, periodoCurto;
+    if (minData && maxData) {
+      periodo = minData.data === maxData.data ? minData.data : minData.data + " a " + maxData.data;
+      periodoCurto = minData.data === maxData.data ? minData.curto : minData.curto + "–" + maxData.curto;
+    } else {
+      periodo = "Período não informado";
+      periodoCurto = "";
+    }
+    return {
+      nome: null,
+      fonte: null,
+      periodo: periodo,
+      periodoCurto: periodoCurto,
+      avaliacoesTotais: avaliacoesTotais,
+      notasTotais: notasTotais,
+      comentarios: comentarios,
+      destaques: [],
+      estatisticas: { duplicadas: duplicadas, semNota: semNota, semTextoUtil: semTextoUtil, linhasVazias: linhasVazias }
+    };
+  }
+
+  // ---------- JSON ----------
+  function contarNotasObj(o) {
+    var out = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    if (!o || typeof o !== "object") return out;
+    [1, 2, 3, 4, 5].forEach(function (n) {
+      var v = o[n];
+      if (v == null) v = o[String(n)];
+      out[n] = Math.max(0, Math.round(Number(v) || 0));
+    });
+    return out;
+  }
+
+  function somaNotas(o) { return o[1] + o[2] + o[3] + o[4] + o[5]; }
+
+  function processarComentarioJson(raw, est) {
+    if (!raw || typeof raw !== "object") { est.semNota++; return null; }
+    var nota = parseNotaValor(raw.nota != null ? raw.nota : raw.estrelas);
+    if (nota == null) { est.semNota++; return null; }
+    var txt = normalizarEspacos(raw.texto != null ? raw.texto : (raw.comentario != null ? raw.comentario : raw.comment));
+    if (!txt) { est.semTextoUtil++; return null; }
+    var limpo = mascararDadosSensiveis(txt);
+    if (!/[A-Za-zÀ-ÿ0-9]/.test(limpo)) { est.semTextoUtil++; return null; }
+    return classificarOuUsarEstruturado({
+      texto: limpo,
+      nota: nota,
+      grupo: raw.grupo != null ? parseGrupoValor(raw.grupo) : null,
+      temas: raw.temas != null ? (Array.isArray(raw.temas) ? filtrarTemasValidos(raw.temas) : parseTemasValor(raw.temas)) : null
+    });
+  }
+
+  function processarJson(objOriginal, nomeArquivo) {
+    var obj = objOriginal;
+    if (obj && !Array.isArray(obj) && obj.lote && typeof obj.lote === "object" && !Array.isArray(obj.lote)) obj = obj.lote;
+    if (Array.isArray(obj)) {
+      var est = { duplicadas: 0, semNota: 0, semTextoUtil: 0, linhasVazias: 0 };
+      var notasT = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, total = 0, coms = [];
+      obj.forEach(function (raw) {
+        var nota = raw && typeof raw === "object" ? parseNotaValor(raw.nota != null ? raw.nota : raw.estrelas) : null;
+        if (nota == null) { est.semNota++; return; }
+        notasT[nota]++; total++;
+        var c = processarComentarioJson(raw, est);
+        if (c) coms.push(c);
+      });
+      if (!total) throw new Error("O JSON não contém comentários com nota válida (1 a 5).");
+      return {
+        nome: null, fonte: null, periodo: "Período não informado", periodoCurto: "",
+        avaliacoesTotais: total, notasTotais: notasT, comentarios: coms, destaques: [], estatisticas: est
+      };
+    }
+    if (!obj || typeof obj !== "object") {
+      throw new Error("JSON inválido: esperado um objeto de lote ou uma lista de comentários.");
+    }
+    var nome = obj.nome ? limparRotulo(obj.nome, 120) : null;
+    var fonte = obj.fonte ? limparRotulo(obj.fonte, 160) : null;
+    var periodo = obj.periodo ? limparRotulo(obj.periodo, 80) : "Período não informado";
+    var periodoCurto = obj.periodoCurto ? limparRotulo(obj.periodoCurto, 40) : periodoCurtoDe(periodo);
+    var destaques = Array.isArray(obj.destaques)
+      ? obj.destaques.map(function (d) { return limparRotulo(d, 220); }).filter(Boolean).slice(0, 6)
+      : [];
+    if (Array.isArray(obj.comentarios) && (obj.comentarios.length > 0 || !(obj.notasComentario || obj.notasTotais || obj.classificacao || obj.temas))) {
+      var est2 = { duplicadas: 0, semNota: 0, semTextoUtil: 0, linhasVazias: 0 };
+      var notasCom = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, coms2 = [];
+      obj.comentarios.forEach(function (raw) {
+        var nota2 = raw && typeof raw === "object" ? parseNotaValor(raw.nota != null ? raw.nota : raw.estrelas) : null;
+        if (nota2 == null) { est2.semNota++; return; }
+        notasCom[nota2]++;
+        var c2 = processarComentarioJson(raw, est2);
+        if (c2) coms2.push(c2);
+      });
+      var notasTot = obj.notasTotais ? contarNotasObj(obj.notasTotais) : null;
+      if (!notasTot || somaNotas(notasTot) === 0) notasTot = { 1: notasCom[1], 2: notasCom[2], 3: notasCom[3], 4: notasCom[4], 5: notasCom[5] };
+      if (somaNotas(notasTot) === 0) throw new Error("O JSON não contém notas válidas (1 a 5).");
+      return {
+        nome: nome, fonte: fonte, periodo: periodo, periodoCurto: periodoCurto,
+        avaliacoesTotais: somaNotas(notasTot), notasTotais: notasTot,
+        comentarios: coms2, destaques: destaques, estatisticas: est2
+      };
+    }
+    if (obj.notasComentario || obj.notasTotais || obj.classificacao) {
+      var temNotasCom = !!obj.notasComentario;
+      var nc = temNotasCom ? contarNotasObj(obj.notasComentario) : { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+      var ntot = obj.notasTotais ? contarNotasObj(obj.notasTotais) : { 1: nc[1], 2: nc[2], 3: nc[3], 4: nc[4], 5: nc[5] };
+      if (somaNotas(ntot) === 0) throw new Error("O JSON não contém notas válidas (1 a 5).");
+      var cls = obj.classificacao || {};
+      var temasM = {};
+      TEMAS.forEach(function (t) { temasM[t.id] = Math.max(0, Number((obj.temas && obj.temas[t.id]) || 0)); });
+      var avalCom = Number(obj.avaliacoesComentario);
+      if (!(avalCom >= 0)) avalCom = somaNotas(nc);
+      return {
+        nome: nome, fonte: fonte, periodo: periodo, periodoCurto: periodoCurto,
+        avaliacoesTotais: somaNotas(ntot), notasTotais: ntot,
+        comentarios: [], avaliacoesComentario: avalCom, notasComentario: nc,
+        classificacao: {
+          elogiosNeutros: Math.max(0, Number(cls.elogiosNeutros || 0)),
+          criticasGenericas: Math.max(0, Number(cls.criticasGenericas || 0)),
+          criticasEspecificas: Math.max(0, Number(cls.criticasEspecificas || 0))
+        },
+        temas: temasM, destaques: destaques,
+        estatisticas: { duplicadas: 0, semNota: 0, semTextoUtil: 0, linhasVazias: 0 }
+      };
+    }
+    throw new Error('JSON não reconhecido. Use um objeto com "comentarios": [...] ou uma lista de comentários.');
+  }
+
+  // ---------- SheetJS (carregado sob demanda) ----------
+  var sheetJsPromise = null;
+  function carregarSheetJS() {
+    if (window.XLSX) return Promise.resolve(window.XLSX);
+    if (sheetJsPromise) return sheetJsPromise;
+    var urls = [
+      "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
+      "https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"
+    ];
+    sheetJsPromise = new Promise(function (resolve, reject) {
+      var i = 0;
+      function tentar() {
+        if (i >= urls.length) {
+          sheetJsPromise = null;
+          reject(new Error("Não foi possível carregar a biblioteca de planilhas (.xlsx). Verifique a conexão e tente novamente, ou salve a planilha como .csv."));
+          return;
+        }
+        var s = document.createElement("script");
+        s.src = urls[i++];
+        s.async = true;
+        s.onload = function () {
+          if (window.XLSX) resolve(window.XLSX);
+          else { try { s.remove(); } catch (e) {} tentar(); }
+        };
+        s.onerror = function () { try { s.remove(); } catch (e) {} tentar(); };
+        document.head.appendChild(s);
+      }
+      tentar();
+    });
+    return sheetJsPromise;
+  }
+
+  function lerArquivoBuffer(file) {
+    if (file.arrayBuffer) return file.arrayBuffer();
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { resolve(fr.result); };
+      fr.onerror = function () { reject(new Error("Falha ao ler o arquivo.")); };
+      fr.readAsArrayBuffer(file);
+    });
+  }
+
+  function processarArquivoAsync(file, nome, ext) {
+    return lerArquivoBuffer(file).then(function (buffer) {
+      if (ext === "json") {
+        var texto = decodificarTexto(buffer);
+        var obj;
+        try { obj = JSON.parse(texto); }
+        catch (e) { throw new Error("JSON inválido: " + e.message); }
+        return { dados: processarJson(obj, nome), fonteDetalhe: nome };
+      }
+      if (ext === "csv" || ext === "tsv" || ext === "txt") {
+        var textoCsv = decodificarTexto(buffer);
+        var delim = ext === "tsv" ? "\t" : detectarDelimitador(textoCsv);
+        var linhas = parseCSV(textoCsv, delim);
+        return { dados: extrairLinhas(linhas), fonteDetalhe: nome };
+      }
+      return carregarSheetJS().then(function (XLSX) {
+        var wb;
+        try { wb = XLSX.read(new Uint8Array(buffer), { type: "array", cellDates: true }); }
+        catch (e) { throw new Error("Não foi possível abrir a planilha. Verifique se o arquivo .xlsx/.xls é válido."); }
+        if (!wb.SheetNames || !wb.SheetNames.length) throw new Error("A planilha não possui abas.");
+        var escolhida = null, linhasX = null;
+        for (var i = 0; i < wb.SheetNames.length; i++) {
+          var ws = wb.Sheets[wb.SheetNames[i]];
+          var linhasSheet = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: "", blankrows: false });
+          var temCab = false;
+          for (var k = 0; k < Math.min(linhasSheet.length, 30); k++) {
+            var ci = acharIndicesCabecalho(linhasSheet[k]);
+            if (ci.nota !== -1 && ci.comentario !== -1) { temCab = true; break; }
+          }
+          if (!escolhida && linhasSheet.length) { escolhida = wb.SheetNames[i]; linhasX = linhasSheet; }
+          if (temCab) { escolhida = wb.SheetNames[i]; linhasX = linhasSheet; break; }
+        }
+        if (!linhasX) throw new Error("A planilha está vazia.");
+        return { dados: extrairLinhas(linhasX), fonteDetalhe: nome + ' · aba "' + escolhida + '"' };
+      });
+    });
+  }
+
+  function montarLoteUpload(dados, nomeArquivo, tamanhoArquivo, fonteDetalhe) {
+    var comentarios = dados.comentarios || [];
+    var temComentarios = comentarios.length > 0;
+    var agg = derivarDeComentarios(comentarios);
+    var notasCom = temComentarios ? agg.notasComentario : (dados.notasComentario || { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 });
+    var classificacao = temComentarios ? agg.classificacao : (dados.classificacao || { elogiosNeutros: 0, criticasGenericas: 0, criticasEspecificas: 0 });
+    var temas = temComentarios ? agg.temas : (dados.temas || {});
+    var notasTotais = dados.notasTotais || { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    var avalTotais = Number(dados.avaliacoesTotais);
+    if (!(avalTotais > 0)) avalTotais = somaNotas(notasTotais);
+    var periodo = dados.periodo || "Período não informado";
+    var periodoCurto = dados.periodoCurto != null ? dados.periodoCurto : periodoCurtoDe(periodo);
+    var nome = dados.nome || limparNomeArquivo(nomeArquivo);
+    var fonte = dados.fonte || fonteDetalhe || nomeArquivo || "Upload";
+    var numOnda = obterTodosLotes().length + 1;
+    var destaques = Array.isArray(dados.destaques) ? dados.destaques.filter(Boolean).slice(0, 6) : [];
+    if (!destaques.length) {
+      var resumo = fmtInt(avalTotais) + " avaliações no total" +
+        (temComentarios ? " · " + fmtInt(comentarios.length) + " comentários com texto" : " · sem comentários com texto") +
+        (periodo !== "Período não informado" ? " (" + periodo + ")" : "") + ".";
+      destaques.push(resumo);
+      if (temComentarios) {
+        var top = TEMAS.filter(function (t) { return (temas[t.id] || 0) > 0; })
+          .sort(function (a, b) { return (temas[b.id] || 0) - (temas[a.id] || 0); })
+          .slice(0, 3)
+          .map(function (t) { return (TEMA_CURTO[t.id] || t.titulo.split(" (")[0]).toLowerCase() + " (" + fmtInt(temas[t.id]) + ")"; });
+        destaques.push("Classificação automática estimada pelo texto: " + fmtInt(classificacao.elogiosNeutros) + " elogios/neutros, " +
+          fmtInt(classificacao.criticasGenericas) + " críticas genéricas e " + fmtInt(classificacao.criticasEspecificas) + " específicas" +
+          (top.length ? ". Tópicos mais citados: " + top.join(", ") + "." : "."));
+      } else {
+        destaques.push("Sem comentários com texto útil: apenas as notas gerais foram consideradas.");
+      }
+      var est = dados.estatisticas || {};
+      if (est.duplicadas || est.semNota || est.semTextoUtil) {
+        var partes = [];
+        if (est.duplicadas) partes.push(fmtInt(est.duplicadas) + " linha(s) duplicada(s)");
+        if (est.semNota) partes.push(fmtInt(est.semNota) + " sem nota válida");
+        if (est.semTextoUtil) partes.push(fmtInt(est.semTextoUtil) + " sem comentário com texto");
+        destaques.push("Foram desconsideradas: " + partes.join(", ") + ".");
+      }
+    }
+    return {
+      id: "onda-" + numOnda + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      nome: nome,
+      curto: "Onda " + numOnda + (periodoCurto ? " · " + periodoCurto : ""),
+      periodo: periodo,
+      periodoCurto: periodoCurto,
+      fonte: fonte,
+      avaliacoesTotais: avalTotais,
+      notasTotais: notasTotais,
+      avaliacoesComentario: temComentarios ? comentarios.length : Number(dados.avaliacoesComentario || 0),
+      notasComentario: notasCom,
+      classificacao: classificacao,
+      temas: temas,
+      comentarios: comentarios,
+      destaques: destaques,
+      estatisticas: dados.estatisticas || null,
+      tamanhoArquivo: tamanhoArquivo || 0,
+      custom: true,
+      criadoEm: Date.now()
+    };
+  }
+
+  function formatarTamanho(bytes) {
+    var b = Number(bytes || 0);
+    if (b < 1024) return b + " B";
+    if (b < 1024 * 1024) return (b / 1024).toFixed(1).replace(".", ",") + " KB";
+    return (b / (1024 * 1024)).toFixed(1).replace(".", ",") + " MB";
+  }
+
+  var uploadState = { pendente: null, fileName: "", size: 0 };
+
+  function atualizarLinhaArquivo(nome, size, texto) {
+    var box = $("uploadFile");
+    if (!box) return;
+    box.innerHTML = '<span><b>' + escHtml(nome) + '</b><small>' + formatarTamanho(size) + ' · ' + escHtml(texto || "pronto") +
+      '</small></span><button type="button" class="upload-change" id="btnTrocarArquivo">Trocar arquivo</button>';
+    box.hidden = false;
+  }
+
+  function renderUploadPreview(lote) {
+    var el = $("uploadPreview");
+    if (!el) return;
+    var html = '<div class="upload-summary">' +
+      '<div class="upload-stat"><b>' + escHtml(lote.periodo) + '</b><span>Período</span></div>' +
+      '<div class="upload-stat"><b>' + fmtInt(lote.avaliacoesTotais) + '</b><span>Avaliações</span></div>' +
+      '<div class="upload-stat"><b>' + fmtInt(lote.comentarios.length) + '</b><span>Comentários com texto</span></div>' +
+    '</div>';
+    var topTemas = TEMAS.filter(function (t) { return (lote.temas[t.id] || 0) > 0; })
+      .sort(function (a, b) { return (lote.temas[b.id] || 0) - (lote.temas[a.id] || 0); });
+    var topTxt = topTemas.slice(0, 4).map(function (t) {
+      return escHtml(TEMA_CURTO[t.id] || t.titulo.split(" (")[0]) + " (" + fmtInt(lote.temas[t.id]) + ")";
+    }).join(" · ");
+    var clsTxt = fmtInt(lote.classificacao.elogiosNeutros) + ' elogios/neutros · ' +
+      fmtInt(lote.classificacao.criticasGenericas) + ' críticas genéricas · ' +
+      fmtInt(lote.classificacao.criticasEspecificas) + ' críticas específicas';
+    if (lote.comentarios.length) {
+      html += '<div class="upload-class"><b>Classificação estimada:</b> ' + clsTxt +
+        (topTxt ? '<br><b>Tópicos mais citados:</b> ' + topTxt : '') +
+      '</div>';
+    } else if (topTemas.length || (lote.classificacao.elogiosNeutros + lote.classificacao.criticasGenericas + lote.classificacao.criticasEspecificas) > 0) {
+      html += '<div class="upload-class"><b>Sem comentários com texto no arquivo.</b> Classificação informada: ' + clsTxt +
+        (topTxt ? '<br><b>Tópicos informados:</b> ' + topTxt : '') +
+      '</div>';
+    } else {
+      html += '<div class="upload-class"><b>Sem comentários com texto:</b> o lote será adicionado apenas com as notas gerais.</div>';
+    }
+    var est = lote.estatisticas || {};
+    var obs = [];
+    if (est.duplicadas) obs.push(fmtInt(est.duplicadas) + " linha(s) duplicada(s) ignorada(s)");
+    if (est.semNota) obs.push(fmtInt(est.semNota) + " linha(s) sem nota válida");
+    if (est.semTextoUtil) obs.push(fmtInt(est.semTextoUtil) + " linha(s) sem comentário com texto");
+    if (obs.length) html += '<p class="upload-hint" style="margin-top:8px;">' + obs.join(" · ") + '.</p>';
+    el.innerHTML = html;
+    el.hidden = false;
+  }
+
+  function resetUploadUI() {
+    uploadState.pendente = null;
+    uploadState.seq = (uploadState.seq || 0) + 1;
+    uploadState.fileName = "";
+    uploadState.size = 0;
+    var input = $("inArquivo");
+    if (input) input.value = "";
+    var zone = $("uploadZone");
+    if (zone) { zone.hidden = false; zone.classList.remove("drag"); }
+    var fileBox = $("uploadFile");
+    if (fileBox) { fileBox.hidden = true; fileBox.innerHTML = ""; }
+    var prev = $("uploadPreview");
+    if (prev) { prev.hidden = true; prev.innerHTML = ""; }
+    var err = $("formErr");
+    if (err) { err.hidden = true; err.textContent = ""; }
+    var status = $("uploadStatus");
+    if (status) status.textContent = "";
+    var btn = $("btnSalvarLote");
+    if (btn) { btn.disabled = true; btn.textContent = "Adicionar e comparar"; }
+  }
+
+  function mostrarErroUpload(msg) {
+    var err = $("formErr");
+    if (err) { err.textContent = msg; err.hidden = false; }
+    var status = $("uploadStatus");
+    if (status) status.textContent = "";
+    var btn = $("btnSalvarLote");
+    if (btn) { btn.disabled = true; btn.textContent = "Adicionar e comparar"; }
+  }
+
+  function restaurarSelecaoDeArquivo() {
+    var input = $("inArquivo");
+    if (input) input.value = "";
+    var zone = $("uploadZone");
+    if (zone) { zone.hidden = false; zone.classList.remove("drag"); }
+    var fileBox = $("uploadFile");
+    if (fileBox) { fileBox.hidden = true; fileBox.innerHTML = ""; }
+  }
+
+  function processarArquivo(file) {
+    if (!file) return;
+    var errEl = $("formErr");
+    if (errEl) { errEl.hidden = true; errEl.textContent = ""; }
+    uploadState.seq = (uploadState.seq || 0) + 1;
+    var seq = uploadState.seq;
+    uploadState.pendente = null;
+    uploadState.fileName = file.name || "arquivo";
+    uploadState.size = file.size || 0;
+    var btn = $("btnSalvarLote");
+    if (btn) { btn.disabled = true; btn.textContent = "Adicionar e comparar"; }
+    var prev = $("uploadPreview");
+    if (prev) { prev.hidden = true; prev.innerHTML = ""; }
+    var nome = String(file.name || "arquivo");
+    var extMatch = nome.toLowerCase().match(/\.([a-z0-9]+)$/);
+    var ext = extMatch ? extMatch[1] : "";
+    if (file.size > 10 * 1024 * 1024) {
+      restaurarSelecaoDeArquivo();
+      mostrarErroUpload("Arquivo acima de 10 MB. Envie uma planilha menor.");
+      return;
+    }
+    if (["xlsx", "xls", "csv", "tsv", "txt", "json"].indexOf(ext) === -1) {
+      restaurarSelecaoDeArquivo();
+      mostrarErroUpload("Formato não suportado. Envie .xlsx, .xls, .csv, .tsv ou .json.");
+      return;
+    }
+    var zone = $("uploadZone");
+    if (zone) zone.hidden = true;
+    atualizarLinhaArquivo(nome, file.size, "processando…");
+    var status = $("uploadStatus");
+    if (status) status.textContent = "Lendo arquivo…";
+    setTimeout(function () {
+      processarArquivoAsync(file, nome, ext).then(function (resultado) {
+        if (seq !== uploadState.seq) return;
+        var lote = montarLoteUpload(resultado.dados, nome, file.size, resultado.fonteDetalhe);
+        uploadState.pendente = lote;
+        atualizarLinhaArquivo(nome, file.size, "pronto · " + fmtInt(lote.avaliacoesTotais) + " avaliações · " + fmtInt(lote.comentarios.length) + " comentários");
+        renderUploadPreview(lote);
+        if (status) status.textContent = "Pronto para adicionar";
+        if (btn) btn.disabled = false;
+      }, function (err) {
+        if (seq !== uploadState.seq) return;
+        uploadState.pendente = null;
+        restaurarSelecaoDeArquivo();
+        mostrarErroUpload((err && err.message) || "Não foi possível ler o arquivo.");
+      });
+    }, 30);
+  }
+
+  function finalizarLoteAdicionado(lote, ficouLocal) {
+    var anteriores = obterTodosLotes().filter(function (l) { return l.id !== lote.id; });
+    if (anteriores.length >= 2) state.baseMode = "acum-ate:" + anteriores[anteriores.length - 1].id;
+    else if (anteriores.length) state.baseMode = anteriores[0].id;
+    state.novoId = lote.id;
+    popularSeletores();
+    render();
+    atualizarCloudStatus();
+    abrirModal("modalAdd", false);
+    resetUploadUI();
+    if (ficouLocal) mostrarToast("Lote adicionado, mas salvo apenas neste navegador (nuvem indisponível).");
+    else mostrarToast("Lote adicionado e disponível para todos os usuários.");
+  }
+
+  var toastTimer = null;
+  function mostrarToast(msg) {
+    var el = $("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.hidden = true; }, 4600);
+  }
+
+  // =========================================================================
   // 6. EVENTOS E MODAIS (comparação, expansão de tópicos, adição de lotes)
   // =========================================================================
   $("selBase").addEventListener("change", function () {
@@ -3115,19 +4346,30 @@
     var btn = e.target.closest("button[data-remove-lote]");
     if (!btn) return;
     var id = btn.dataset.removeLote;
-    var custom = carregarLotesCustom().filter(function (l) { return l.id !== id; });
-    salvarLotesCustom(custom);
+    var lote = obterTodosLotes().filter(function (l) { return l.id === id; })[0];
+    if (!lote) return;
+    if (lote.cloudId) {
+      btn.disabled = true;
+      btn.textContent = "Removendo…";
+      removerLoteNuvem(lote).then(function () {
+        popularSeletores();
+        render();
+        atualizarCloudStatus();
+        mostrarToast("Lote removido para todos os usuários.");
+      }, function (err) {
+        btn.disabled = false;
+        btn.textContent = "Remover lote";
+        mostrarToast((err && err.message) || "Não foi possível remover o lote.");
+      });
+      return;
+    }
+    salvarLotesCustom(carregarLotesCustom().filter(function (l) { return l.id !== id; }));
+    salvarUploadsLocais(carregarUploadsLocais().filter(function (l) { return l.id !== id; }));
     popularSeletores();
     render();
+    atualizarCloudStatus();
+    mostrarToast("Lote removido deste navegador.");
   });
-
-  // Campos dinâmicos de tópicos no modal de novo lote
-  $("inTopicsGrid").innerHTML = TEMAS.map(function (t) {
-    return '<div class="form-field">' +
-      '<label for="inTop_' + t.id + '">' + t.titulo.split(" (")[0] + '</label>' +
-      '<input id="inTop_' + t.id + '" data-topic-input="' + t.id + '" type="number" min="0" value="0">' +
-    '</div>';
-  }).join("");
 
   var modalFocusAnterior = {};
 
@@ -3249,9 +4491,45 @@
   });
 
   $("btnAddLote").addEventListener("click", function () {
-    $("formErr").hidden = true;
+    resetUploadUI();
     abrirModal("modalAdd", true);
   });
+
+  $("inArquivo").addEventListener("change", function () {
+    if (this.files && this.files[0]) processarArquivo(this.files[0]);
+  });
+
+  $("uploadFile").addEventListener("click", function (e) {
+    if (!e.target.closest("#btnTrocarArquivo")) return;
+    $("inArquivo").value = "";
+    $("inArquivo").click();
+  });
+
+  (function () {
+    var zone = $("uploadZone");
+    if (!zone) return;
+    ["dragenter", "dragover"].forEach(function (ev) {
+      zone.addEventListener(ev, function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        zone.classList.add("drag");
+      });
+    });
+    ["dragleave", "dragend", "drop"].forEach(function (ev) {
+      zone.addEventListener(ev, function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        zone.classList.remove("drag");
+      });
+    });
+    zone.addEventListener("drop", function (e) {
+      var files = e.dataTransfer && e.dataTransfer.files;
+      if (files && files.length) {
+        $("inArquivo").value = "";
+        processarArquivo(files[0]);
+      }
+    });
+  })();
 
   $("btnSchema").addEventListener("click", function () {
     $("copyStatus").textContent = "";
@@ -3275,7 +4553,7 @@
   });
 
   $("btnCopyJson").addEventListener("click", function () {
-    var payload = JSON.stringify(LOTES_BASE.concat(carregarLotesCustom()), null, 2);
+    var payload = JSON.stringify(obterTodosLotes(), null, 2);
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(payload).then(function () {
         $("copyStatus").textContent = "JSON dos lotes copiado para a área de transferência!";
@@ -3286,154 +4564,65 @@
     }
   });
 
-  $("btnResetCustom").addEventListener("click", function () {
-    localStorage.removeItem(STORAGE_KEY);
-    popularSeletores();
-    render();
-    abrirModal("modalAdd", false);
+  $("btnSalvarLote").addEventListener("click", function () {
+    var lote = uploadState.pendente;
+    if (!lote) return;
+    var btn = this;
+    var errEl = $("formErr");
+    if (errEl) { errEl.hidden = true; errEl.textContent = ""; }
+    btn.disabled = true;
+    btn.textContent = "Enviando...";
+    $("uploadStatus").textContent = "Salvando na nuvem…";
+    gravarNuvem(lote).then(function (res) {
+      lote.cloudId = res.ref.id;
+      lote.cloudMode = res.mode;
+      cloudState.mode = cloudState.forcarCompat ? "compat" : res.mode;
+      cloudState.status = "ok";
+      if (!cloudState.lotes.some(function (x) { return x.id === lote.id; })) cloudState.lotes.push(lote);
+      ordenarLotesNuvem(cloudState.lotes);
+      finalizarLoteAdicionado(lote, false);
+    }, function (err) {
+      if (err && err.codigoLote === "grande") {
+        btn.disabled = false;
+        btn.textContent = "Adicionar e comparar";
+        $("uploadStatus").textContent = "";
+        errEl.textContent = err.message;
+        errEl.hidden = false;
+        return;
+      }
+      var locais = carregarUploadsLocais();
+      lote.salvoLocalEm = Date.now();
+      if (!locais.some(function (x) { return x.id === lote.id; })) locais.push(lote);
+      if (!salvarUploadsLocais(locais)) {
+        btn.disabled = false;
+        btn.textContent = "Adicionar e comparar";
+        $("uploadStatus").textContent = "";
+        errEl.textContent = "Não foi possível salvar na nuvem nem neste navegador (armazenamento local cheio). Tente novamente ou use outro navegador.";
+        errEl.hidden = false;
+        return;
+      }
+      finalizarLoteAdicionado(lote, true);
+    });
   });
 
-  $("btnSalvarLote").addEventListener("click", function () {
-    var err = $("formErr");
-    err.hidden = true;
-
-    var nome = $("inNome").value.trim();
-    var periodo = $("inPeriodo").value.trim();
-    var fonte = $("inFonte").value.trim() || "Importação manual";
-
-    if (!nome || !periodo) {
-      err.textContent = "Preencha pelo menos o nome do lote e o período.";
-      err.hidden = false;
+  // Login anonimo antes de abrir a nuvem: as regras do Firestore exigem request.auth.
+  function prepararAcesso() {
+    if (!cloudState.db) { iniciarCloudLotes(); return; }
+    if (window.firebase && firebase.auth) {
+      firebase.auth().signInAnonymously().then(function () {
+        iniciarCloudLotes();
+      }, function () {
+        // Provedor anonimo desabilitado ou offline: tenta sem auth para nao quebrar
+        // enquanto as regras antigas (abertas) ainda estiverem publicadas.
+        iniciarCloudLotes();
+      });
       return;
     }
-
-    var textoComentarios = $("inComentarios").value.trim();
-    var comentariosNovos = [];
-    if (textoComentarios) {
-      var parsed;
-      try {
-        parsed = JSON.parse(textoComentarios);
-      } catch (e) {
-        err.textContent = "JSON de comentários inválido: " + e.message;
-        err.hidden = false;
-        return;
-      }
-      if (!Array.isArray(parsed)) {
-        err.textContent = "O campo de comentários deve ser um array JSON: [{ texto, nota, grupo, temas }].";
-        err.hidden = false;
-        return;
-      }
-      if (!parsed.length) {
-        err.textContent = "Informe ao menos 1 comentário no array ou deixe o campo em branco para usar os agregados manuais.";
-        err.hidden = false;
-        return;
-      }
-      comentariosNovos = parsed.map(normalizarComentario).filter(Boolean);
-      if (parsed.length !== comentariosNovos.length) {
-        err.textContent = "Todos os comentários precisam ter 'texto' preenchido e 'nota' de 1 a 5.";
-        err.hidden = false;
-        return;
-      }
-    }
-
-    var notasCom, totalCom, elogios, gen, esp, temas;
-    if (comentariosNovos.length) {
-      var aggNovo = derivarDeComentarios(comentariosNovos);
-      notasCom = aggNovo.notasComentario;
-      totalCom = aggNovo.avaliacoesComentario;
-      elogios = aggNovo.classificacao.elogiosNeutros;
-      gen = aggNovo.classificacao.criticasGenericas;
-      esp = aggNovo.classificacao.criticasEspecificas;
-      temas = aggNovo.temas;
-    } else {
-      notasCom = {
-        1: Number($("inN1").value || 0),
-        2: Number($("inN2").value || 0),
-        3: Number($("inN3").value || 0),
-        4: Number($("inN4").value || 0),
-        5: Number($("inN5").value || 0)
-      };
-      totalCom = notasCom[1] + notasCom[2] + notasCom[3] + notasCom[4] + notasCom[5];
-      if (totalCom <= 0) {
-        err.textContent = "Informe ao menos 1 avaliação com comentário nas estrelas (★1 a ★5) ou cole os comentários individuais em JSON.";
-        err.hidden = false;
-        return;
-      }
-
-      elogios = Number($("inElogios").value || 0);
-      gen = Number($("inGen").value || 0);
-      esp = Number($("inEsp").value || 0);
-      if (elogios + gen + esp !== totalCom) {
-        err.textContent = "A soma da classificação (" + (elogios + gen + esp) + ") deve ser igual ao total de comentários (" + totalCom + ").";
-        err.hidden = false;
-        return;
-      }
-
-      temas = {};
-      document.querySelectorAll("[data-topic-input]").forEach(function (inp) {
-        temas[inp.dataset.topicInput] = Number(inp.value || 0);
-      });
-    }
-
-    var gVals = ["inG1", "inG2", "inG3", "inG4", "inG5"].map(function (id) { return $(id).value.trim(); });
-    var temGeral = gVals.some(function (v) { return v !== ""; });
-    var notasTotais = null, avaliacoesTotais = null;
-    if (temGeral) {
-      notasTotais = {
-        1: Number(gVals[0] || 0),
-        2: Number(gVals[1] || 0),
-        3: Number(gVals[2] || 0),
-        4: Number(gVals[3] || 0),
-        5: Number(gVals[4] || 0)
-      };
-      avaliacoesTotais = notasTotais[1] + notasTotais[2] + notasTotais[3] + notasTotais[4] + notasTotais[5];
-      if (avaliacoesTotais < totalCom) {
-        err.textContent = "O total geral de avaliações (" + avaliacoesTotais + ") não pode ser menor que os comentários (" + totalCom + ").";
-        err.hidden = false;
-        return;
-      }
-    }
-
-    var destaques = $("inDestaques").value
-      .split(/\r?\n/)
-      .map(function (s) { return s.trim(); })
-      .filter(Boolean);
-
-    var custom = carregarLotesCustom();
-    var numOnda = LOTES_BASE.length + custom.length + 1;
-    var novo = {
-      id: "onda-" + numOnda + "-" + Date.now().toString(36),
-      nome: nome,
-      curto: "Onda " + numOnda + " · " + periodo.slice(0, 11),
-      periodo: periodo,
-      fonte: fonte,
-      avaliacoesTotais: avaliacoesTotais,
-      notasTotais: notasTotais,
-      avaliacoesComentario: totalCom,
-      notasComentario: notasCom,
-      classificacao: { elogiosNeutros: elogios, criticasGenericas: gen, criticasEspecificas: esp },
-      temas: temas,
-      destaques: destaques,
-      custom: true
-    };
-    if (comentariosNovos.length) novo.comentarios = comentariosNovos;
-
-    custom.push(novo);
-    salvarLotesCustom(custom);
-
-    // Seleciona automaticamente o acumulado anterior vs. novo lote
-    var lotes = obterTodosLotes();
-    if (lotes.length >= 3) {
-      state.baseMode = "acum-ate:" + lotes[lotes.length - 2].id;
-    }
-    state.novoId = novo.id;
-
-    popularSeletores();
-    render();
-    abrirModal("modalAdd", false);
-  });
+    iniciarCloudLotes();
+  }
 
   // Inicialização
+  prepararAcesso();
   popularSeletores();
   renderDiretrizes();
   render();

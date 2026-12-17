@@ -1,0 +1,100 @@
+# Segurança gratuita — Firestore + Firebase Auth anônimo + App Check
+
+Camada de proteção para o "banco simples" de feedbacks/lotes (projeto Firebase
+`honda-uiux-kta`, migrado em 17/12/2026 do antigo `honda-uiux-feedback`). **Não muda nada visual** e é gratuito nos planos atuais
+(Firebase Spark + reCAPTCHA v3).
+
+## O que foi adicionado
+
+| Arquivo | O que faz |
+|---|---|
+| `firestore.rules` (raiz) | Regras do Firestore: só sessão autenticada lê/escreve/apaga; valida formato e tamanho dos documentos; fecha qualquer outra coleção. |
+| `BiometriaAssDigital/biometria-remake.html` | Carrega `firebase-auth-compat` + `firebase-app-check-compat`; faz login anônimo antes de anexar os listeners (`iniciarNuvem` / `anexarListenersNuvem`); ativa App Check se a chave estiver preenchida. |
+| `BiometriaAssDigital/pesquisa-satisfacao.html` | Mesmo padrão (`prepararAcesso`); login anônimo antes de abrir `sat_lotes`/`bio_feedbacks`. |
+
+- `APP_CHECK_SITE_KEY` está **vazio** nas duas páginas — enquanto não for preenchido,
+  o App Check não é ativado e nada muda.
+- Se o provedor anônimo estiver desabilitado ou o SDK de auth não carregar, as
+  páginas continuam funcionando como antes (fallback) e caem em modo local/offline
+  se as regras novas já estiverem publicadas.
+- Nenhum dado existente precisa ser migrado.
+
+## Ordem de ativação (importante)
+
+### 1. Ativar login anônimo
+Firebase Console → **Authentication** → **Sign-in method** → **Anonymous** → **Ativar** → Salvar.
+
+> Faça isso antes das regras: os documentos passam a exigir `request.auth != null`.
+
+### 2. Publicar o código deste repositório (GitHub Pages)
+O código novo funciona tanto com as regras antigas (abertas) quanto com as novas.
+Confirme que o GitHub Pages atualizou (leva ~1 min) antes do passo 3.
+
+### 3. Publicar as regras do Firestore
+Firebase Console → **Firestore Database** → aba **Rules** → **faça um backup do
+conteúdo atual** → cole todo o `firestore.rules` deste repositório → **Publish**.
+
+- A regra final `match /{document=**}` **fecha todas as outras coleções**. Se o
+  projeto tiver outra coleção além de `bio_feedbacks`, `bio_nomes` e `sat_lotes`,
+  adicione uma regra para ela antes de publicar.
+- Os campos aceitos na criação são exatamente os que o app envia
+  (`telaChave`, `tela`, `nome`, `texto`, `data` / `nome`, `data` / `lote`, `criadoEm`)
+  e `data`/`criadoEm` precisa ser `serverTimestamp()` (o app já envia assim).
+- `update` fica proibido; `delete` exige sessão autenticada.
+
+### 4. App Check (opcional, recomendado)
+O App Check atesta que a requisição veio do site real, e não de um script com a
+config pública copiada.
+
+1. Gere uma chave **reCAPTCHA v3** em <https://www.google.com/recaptcha/admin/create>:
+   - domínios: `rojasdngx.github.io` (e `localhost` se for testar local);
+   - não há custo para o volume deste projeto.
+2. Firebase Console → **App Check** → **Apps** → registre o app Web com
+   **reCAPTCHA v3** e cole a **site key**.
+3. Nas duas páginas, preencha `var APP_CHECK_SITE_KEY = "sua-site-key";` e publique.
+4. Abra o site, use o painel de feedback e confirme em **App Check → APIs** que
+   aparecem requisições verificadas do Cloud Firestore.
+5. Só então: **App Check → APIs → Cloud Firestore → Enforce**.
+
+> Enforce antes de a chave estar publicada bloqueia todas as requisições do site.
+
+## Teste de fumaça após publicar
+
+1. Abra `BiometriaAssDigital/biometria-remake.html` pela URL pública, abra o painel
+   de feedback, salve um nome e registre um feedback. Recarregue e confirme que
+   apareceu para todos.
+2. Abra `BiometriaAssDigital/pesquisa-satisfacao.html`, importe uma planilha e
+   confirme que o lote foi para a nuvem.
+3. Abra o console do navegador e confirme que não há erro `permission-denied`.
+4. Teste externo (deve falhar): uma requisição REST ao Firestore sem token de
+   autenticação deve retornar `403 PERMISSION_DENIED`.
+
+## Limites desta camada (leia)
+
+- **Login anônimo** exige apenas a config pública para ser obtido por qualquer
+  pessoa que rode o SDK. Ele bloqueia acesso direto/ingênuo à API, mas não um
+  atacante determinado.
+- **App Check** eleva bastante a barreira (precisa executar o app e passar pelo
+  reCAPTCHA), mas não é autenticação de pessoa.
+- Para saber **quem** escreveu/apagou e restringir exclusão a administradores, o
+  próximo passo é login real (e-mail/senha ou Google) + regras por UID/admin.
+  Isso exige uma pequena tela de login administrativo — só fazer se quiserem.
+
+## Rollback
+
+- **Regras**: cole de volta o backup feito no passo 3 e publique.
+- **Código**: os scripts de auth/App Check são aditivos; remover os `<script>` e as
+  chamadas `signInAnonymously` volta ao comportamento anterior (com as regras
+  antigas). Com as regras novas, o site ficaria em modo local/offline.
+
+## Validação já executada
+
+- Sintaxe dos scripts embutidos nas duas páginas: OK.
+- Simulação do SDK Firebase (mock em navegador headless):
+  - `signInAnonymously` é chamado antes de qualquer `onSnapshot`;
+  - listeners só são anexados depois do login;
+  - se o login anônimo falhar ou o SDK de auth não existir, há fallback sem erros;
+  - App Check ativa com a chave e na ordem correta.
+- Gate de acesso revalidado nas 14 páginas com o SDK real carregado.
+- **Não testado contra o projeto Firebase real** (sem acesso ao console): por isso
+  a ordem e o teste de fumaça acima.

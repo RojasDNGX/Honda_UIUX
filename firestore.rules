@@ -1,0 +1,63 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Toda leitura/escrita exige uma sessao autenticada (hoje: login anonimo).
+    function autenticado() {
+      return request.auth != null;
+    }
+
+    // Feedbacks das telas de biometria e os lotes legados da pesquisa.
+    match /bio_feedbacks/{docId} {
+      allow read: if autenticado();
+
+      allow create: if autenticado()
+        && request.resource.data.keys().hasOnly(['telaChave', 'tela', 'nome', 'texto', 'data'])
+        && request.resource.data.telaChave is string
+        && request.resource.data.telaChave.size() <= 80
+        && request.resource.data.tela is string
+        && request.resource.data.tela.size() <= 200
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() <= 200
+        && request.resource.data.texto is string
+        && request.resource.data.texto.size() <= 900000
+        && request.resource.data.data == request.time;
+
+      allow update: if false;
+      allow delete: if autenticado();
+    }
+
+    // Nomes salvos (badges) do painel de feedback.
+    match /bio_nomes/{docId} {
+      allow read: if autenticado();
+
+      allow create: if autenticado()
+        && request.resource.data.keys().hasOnly(['nome', 'data'])
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() <= 200
+        && request.resource.data.data == request.time;
+
+      allow update: if false;
+      allow delete: if autenticado();
+    }
+
+    // Lotes da pesquisa de satisfacao (colecao dedicada).
+    match /sat_lotes/{docId} {
+      allow read: if autenticado();
+
+      allow create: if autenticado()
+        && request.resource.data.keys().hasOnly(['lote', 'criadoEm'])
+        && request.resource.data.lote is string
+        && request.resource.data.lote.size() <= 900000
+        && request.resource.data.criadoEm == request.time;
+
+      allow update: if false;
+      allow delete: if autenticado();
+    }
+
+    // Qualquer outra colecao fica fechada por padrao.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

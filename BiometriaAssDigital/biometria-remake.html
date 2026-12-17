@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<script src="../assets/auth-gate.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biometria / Ass. Digital - Fluxo remodelado</title>
@@ -11,6 +12,8 @@
 <!-- Firebase (Firestore): guarda os feedbacks e os nomes salvos na nuvem, para todos. -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <style>
   :root {
     --red: #D6001C;
@@ -4302,17 +4305,28 @@
     // nuvem e aparecem para todas as pessoas, em qualquer lugar, em tempo real.
     // A configuração é pública por natureza; o acesso é limitado pelas regras do Firestore.
     var FB_CONFIG = {
-      apiKey: "AIzaSyBbDAWtcJiycoRiCnXbNxmJhxpp2aYk1u0",
-      authDomain: "honda-uiux-feedback.firebaseapp.com",
-      projectId: "honda-uiux-feedback",
-      storageBucket: "honda-uiux-feedback.firebasestorage.app",
-      messagingSenderId: "1069381889328",
-      appId: "1:1069381889328:web:2f91832156da76d44fecf5"
+      apiKey: "AIzaSyB4Ilul_Gv4ijZyy8GOCWxjPhQ7n_aCXoA",
+      authDomain: "honda-uiux-kta.firebaseapp.com",
+      projectId: "honda-uiux-kta",
+      storageBucket: "honda-uiux-kta.firebasestorage.app",
+      messagingSenderId: "650498764076",
+      appId: "1:650498764076:web:d7859632a222d1d85b9089"
     };
     var fbDb = null;
+    // App Check (opcional): preencha com a chave reCAPTCHA v3 para ativar a atestacao.
+    // Enquanto estiver vazia, o App Check nao e ativado e nada muda no site.
+    var APP_CHECK_SITE_KEY = "";
     try {
-      if (window.firebase) { firebase.initializeApp(FB_CONFIG); fbDb = firebase.firestore(); }
+      if (window.firebase) {
+        if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(FB_CONFIG);
+        fbDb = firebase.firestore();
+      }
     } catch (err) { fbDb = null; }
+    if (fbDb && APP_CHECK_SITE_KEY && firebase.appCheck) {
+      try {
+        firebase.appCheck().activate(new firebase.appCheck.ReCaptchaV3Provider(APP_CHECK_SITE_KEY), true);
+      } catch (e) { /* sem App Check: segue normalmente */ }
+    }
     function agoraServidor() { return firebase.firestore.FieldValue.serverTimestamp(); }
     // Erros do formulário (falha ao registrar ou salvar nome).
     function mostrarErro(msg) { $("fbErroTxt").textContent = msg; $("fbErro").hidden = false; }
@@ -4440,7 +4454,16 @@
       return Promise.race([envio, limite]);
     }
     // Lista em tempo real: um feedback registrado por qualquer pessoa aparece na hora.
-    if (fbDb) {
+    atualizarTelaFeedback();
+
+    // Nomes salvos (badges): ficam na nuvem, valem para todos e em todas as telas.
+    var fbNomesDocs = []; // { id, nome } de cada nome gravado
+    var fbNomes = [];     // nomes sem repetição, na ordem em que foram salvos
+
+    // Listeners da nuvem: são anexados só depois do login anônimo, porque as regras
+    // do Firestore exigem request.auth. A tela continua funcionando offline enquanto isso.
+    function anexarListenersNuvem() {
+      if (!fbDb) return;
       fbDb.collection("bio_feedbacks").onSnapshot(function (snap) {
         fbLista = snap.docs.map(function (d) {
           var f = d.data({ serverTimestamps: "estimate" });
@@ -4453,13 +4476,6 @@
         fbEstado = "ok";
         pintarLista();
       }, function () { fbEstado = "erro"; pintarLista(); });
-    }
-    atualizarTelaFeedback();
-
-    // Nomes salvos (badges): ficam na nuvem, valem para todos e em todas as telas.
-    var fbNomesDocs = []; // { id, nome } de cada nome gravado
-    var fbNomes = [];     // nomes sem repetição, na ordem em que foram salvos
-    if (fbDb) {
       fbDb.collection("bio_nomes").onSnapshot(function (snap) {
         fbNomesDocs = snap.docs.map(function (d) {
           var n = d.data({ serverTimestamps: "estimate" });
@@ -4471,6 +4487,16 @@
         validarFeedback();
       }, function () {});
     }
+
+    function iniciarNuvem() {
+      if (!fbDb) return;
+      if (window.firebase && firebase.auth) {
+        firebase.auth().signInAnonymously().then(anexarListenersNuvem, anexarListenersNuvem);
+      } else {
+        anexarListenersNuvem();
+      }
+    }
+    iniciarNuvem();
     function nomeSalvo(nome) {
       var n = nome.trim().toLowerCase();
       return fbNomes.some(function (x) { return x.toLowerCase() === n; });
