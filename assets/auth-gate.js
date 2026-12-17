@@ -156,27 +156,10 @@
   }
   var ASSET_BASE = basePath();
 
-  if (unlocked) {
-    // Conteudo liberado: apenas injeta o botao de sair quando o DOM existir.
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", addLogoutButton);
-    } else {
-      addLogoutButton();
-    }
-    return;
-  }
-
-  var lockStyle = document.createElement("style");
-  lockStyle.id = "authGateLockStyle";
-  // visibility (e nao display) mantem o layout calculado: graficos/canvas das
-  // paginas internas nao nascem com tamanho zero atras do gate.
-  lockStyle.textContent =
-    "html.ag-locked,html.ag-locked body{overflow:hidden!important;height:100%!important;}" +
-    "html.ag-locked body *{visibility:hidden!important;pointer-events:none!important;}" +
-    "html.ag-locked #authGate,html.ag-locked #authGate *{visibility:visible!important;pointer-events:auto!important;}";
-  (document.head || document.documentElement).appendChild(lockStyle);
-  document.documentElement.classList.add("ag-locked");
-
+  /* ------------------------- ESTILOS (sempre injetados) -----------------
+     O CSS precisa existir TAMBEM quando a pagina ja abre liberada (token
+     salvo): sem ele o botao "Sair" entra sem estilo, com o SVG gigante,
+     e quebra o layout de paginas cujo body usa flex/grid. */
   var CSS = [
     "#authGate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px 18px;",
     "background:radial-gradient(circle at 50% 16%,#ffffff 0%,#f4f5f7 52%,#e6e9ee 100%);",
@@ -226,18 +209,43 @@
     "@keyframes agShake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}",
     "@media (max-width:480px){#authGate{padding:16px 14px;}#authGate .ag-card{padding:30px 22px 24px;border-radius:22px;}}",
     "@media (prefers-reduced-motion:reduce){#authGate,#authGate .ag-card,#authGate::before{animation:none!important;transition:none!important;}}",
-    "#authGateLogout{position:fixed;right:14px;bottom:14px;z-index:2147483646;display:inline-flex;align-items:center;gap:7px;",
-    "padding:8px 13px;border-radius:999px;border:1px solid rgba(16,24,40,.14);background:rgba(255,255,255,.9);",
-    "color:#4b5563;font:600 11.5px/1 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;cursor:pointer;opacity:.5;",
-    "box-shadow:0 4px 14px rgba(16,24,40,.1);transition:opacity .2s ease,color .2s ease,border-color .2s ease;}",
-    "#authGateLogout:hover{opacity:1;color:#D6001C;border-color:rgba(214,0,28,.35);}",
-    "#authGateLogout svg{width:12px;height:12px;}"
+    "#authGateLogout{position:fixed!important;inset:auto 14px 14px auto!important;z-index:2147483646!important;display:inline-flex!important;align-items:center;gap:7px;",
+    "box-sizing:border-box!important;width:auto!important;height:auto!important;min-width:0!important;max-width:none!important;margin:0!important;",
+    "padding:8px 13px!important;border-radius:999px!important;border:1px solid rgba(16,24,40,.14)!important;background:rgba(255,255,255,.9)!important;",
+    "color:#4b5563!important;font:600 11.5px/1 -apple-system,'Segoe UI',Roboto,Arial,sans-serif!important;letter-spacing:normal!important;",
+    "text-transform:none!important;cursor:pointer;opacity:.5;",
+    "box-shadow:0 4px 14px rgba(16,24,40,.1)!important;transition:opacity .2s ease,color .2s ease,border-color .2s ease;}",
+    "#authGateLogout:hover{opacity:1;color:#D6001C!important;border-color:rgba(214,0,28,.35)!important;}",
+    "#authGateLogout:focus-visible{outline:2px solid #D6001C;outline-offset:2px;opacity:1;}",
+    "#authGateLogout svg{width:12px!important;height:12px!important;max-width:none!important;display:block!important;flex:0 0 auto;",
+    "fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round!important;stroke-linejoin:round!important;}"
   ].join("");
 
   var styleEl = document.createElement("style");
   styleEl.id = "authGateStyle";
   styleEl.textContent = CSS;
   (document.head || document.documentElement).appendChild(styleEl);
+
+  if (unlocked) {
+    // Conteudo liberado: apenas injeta o botao de sair quando o DOM existir.
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", addLogoutButton);
+    } else {
+      addLogoutButton();
+    }
+    return;
+  }
+
+  var lockStyle = document.createElement("style");
+  lockStyle.id = "authGateLockStyle";
+  // visibility (e nao display) mantem o layout calculado: graficos/canvas das
+  // paginas internas nao nascem com tamanho zero atras do gate.
+  lockStyle.textContent =
+    "html.ag-locked,html.ag-locked body{overflow:hidden!important;height:100%!important;}" +
+    "html.ag-locked body *{visibility:hidden!important;pointer-events:none!important;}" +
+    "html.ag-locked #authGate,html.ag-locked #authGate *{visibility:visible!important;pointer-events:auto!important;}";
+  (document.head || document.documentElement).appendChild(lockStyle);
+  document.documentElement.classList.add("ag-locked");
 
   /* ------------------------------- UI ----------------------------------- */
   function buildGate() {
@@ -416,6 +424,33 @@
   }
 
   /* --------------------------- BOTAO SAIR ------------------------------- */
+  function placeLogoutButton(btn) {
+    // Mantem o botao no canto padrao; se houver um controle interativo da
+    // pagina ocupando esse canto (ex.: FABs de feedback), sobe acima dele.
+    btn.style.removeProperty("bottom");
+    for (var pass = 0; pass < 3; pass++) {
+      var r = btn.getBoundingClientRect();
+      if (!r.width) break;
+      var els = document.querySelectorAll('button,a,[role="button"],input,select,textarea');
+      var highestTop = null;
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        if (el === btn || btn.contains(el) || el.closest("#authGate")) continue;
+        var cs = getComputedStyle(el);
+        if (cs.visibility === "hidden" || cs.display === "none" || parseFloat(cs.opacity) === 0) continue;
+        var er = el.getBoundingClientRect();
+        if (er.width < 4 || er.height < 4) continue;
+        if (r.left >= er.right || r.right <= er.left || r.top >= er.bottom || r.bottom <= er.top) continue;
+        if (highestTop === null || er.top < highestTop) highestTop = er.top;
+      }
+      if (highestTop === null) break;
+      var nextBottom = Math.ceil(window.innerHeight - highestTop + 10);
+      var curBottom = parseFloat(getComputedStyle(btn).bottom) || 14;
+      if (nextBottom <= curBottom) break;
+      btn.style.setProperty("bottom", nextBottom + "px", "important");
+    }
+  }
+
   function addLogoutButton() {
     if (document.getElementById("authGateLogout")) return;
 
@@ -433,6 +468,12 @@
       location.reload();
     });
     document.body.appendChild(btn);
+
+    placeLogoutButton(btn);
+    var reposition = function () { placeLogoutButton(btn); };
+    window.addEventListener("resize", reposition);
+    setTimeout(reposition, 350);
+    setTimeout(reposition, 1200);
   }
 
   /* ------------------------------ BOOT ---------------------------------- */
