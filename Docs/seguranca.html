@@ -211,6 +211,30 @@
   .col ul { margin: 0; padding-left: 16px; font-size: 9pt; }
   .col li { margin-bottom: 3px; }
 
+  /* ---------- Link buttons de documentos ---------- */
+  .doc-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 10px 2px 8px;
+    margin: 0 1px;
+    border: 1px solid rgba(200, 16, 46, .30);
+    border-radius: 999px;
+    background: #fff5f6;
+    color: #b0122a;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.4pt;
+    font-weight: 700;
+    line-height: 1.35;
+    text-decoration: none;
+    vertical-align: baseline;
+    white-space: nowrap;
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .doc-link:hover { background: #c8102e; color: #ffffff; border-color: #c8102e; }
+  .doc-link:focus-visible { outline: 2px solid #c8102e; outline-offset: 2px; }
+  .doc-link svg { width: 11px; height: 11px; flex: 0 0 auto; display: block; }
+
   /* ---------- Rodapé documental ---------- */
   .endnote {
     margin-top: 11px;
@@ -237,6 +261,7 @@
     table.data { font-size: 8.2pt; }
     table.data th, table.data td { padding: 5px 6px; }
     code { word-break: break-word; }
+    .doc-link { font-size: 7.8pt; padding: 2px 8px 2px 6px; gap: 4px; }
   }
 
   /* ---------- Impressão (mesmo resultado do PDF) ---------- */
@@ -379,7 +404,7 @@
   <li><strong>Migração para projeto novo:</strong> <code>honda-uiux-kta</code> (região <code>southamerica-east1</code>), com Auth anônimo ativo.</li>
   <li><strong>Backup e importação dos 7 documentos</strong> do projeto antigo (3 nomes + 4 feedbacks), com IDs e timestamps preservados.</li>
   <li><strong><code>FB_CONFIG</code> atualizado</strong> nas duas páginas.</li>
-  <li><strong>Documentação:</strong> <code>BiometriaAssDigital/SEGURANCA.md</code> (guia passo a passo, testes e rollback) e <code>Docs/seguranca-implementacao.md</code> (relatório técnico completo).</li>
+  <li><strong>Documentação:</strong> <a class="doc-link" href="../BiometriaAssDigital/SEGURANCA.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>BiometriaAssDigital/SEGURANCA.md</a> (guia passo a passo, testes e rollback) e <a class="doc-link" href="seguranca-implementacao.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Docs/seguranca-implementacao.md</a> (relatório técnico completo).</li>
   <li><strong>Commits publicados no <code>main</code>:</strong> <code>10f42a6</code> (base), <code>9638e2d</code> (correção do botão Sair), <code>fd4c522</code> (App Check), <code>e4ef891</code> (documentação).</li>
 </ul>
 
@@ -415,7 +440,7 @@
 </ul>
 
 <div class="endnote">
-  Mais detalhes estão em <strong>BiometriaAssDigital/SEGURANCA.md</strong> e <strong>Docs/seguranca-implementacao.md</strong>.
+  Mais detalhes estão em <a class="doc-link" href="../BiometriaAssDigital/SEGURANCA.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>BiometriaAssDigital/SEGURANCA.md</a> e <a class="doc-link" href="seguranca-implementacao.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Docs/seguranca-implementacao.md</a>.
   Documento gerado em 17/12/2026 — Propostas de UI/UX Honda · Serviços Financeiros.
 </div>
 
