@@ -258,6 +258,75 @@
     border-left: 1px solid var(--rk-line);
   }
 
+  /* ===== Filtro de ambientes (mockup) ===== */
+  .env-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px 14px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    padding: 12px 14px;
+    background: #fffaf3;
+    border: 1px dashed #e3b77a;
+    border-radius: 10px;
+  }
+  .env-bar-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #8a5a00;
+  }
+  .env-seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    border: 1.5px solid var(--red);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .env-seg button {
+    border: none;
+    background: #fff;
+    color: #222;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    text-align: left;
+    transition: background 0.12s ease;
+  }
+  .env-seg button + button { border-left: 1.5px solid var(--red); }
+  .env-seg button:hover { background: rgba(214, 0, 28, 0.06); }
+  .env-seg button.sel { background: var(--red); color: #fff; }
+  .env-seg button.sel:hover { background: var(--red-dark); }
+  .env-seg button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+  .env-tag-mock {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--rk-amber);
+    background: var(--rk-amber-bg);
+    border: 1px solid rgba(154, 91, 0, 0.2);
+    border-radius: 999px;
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+  .env-note {
+    flex: 1 1 260px;
+    min-width: 180px;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: #7a6a50;
+  }
+  .env-note.on { color: #7a4a00; font-weight: 600; }
+
   /* ===== Section headers ===== */
   .sec-head {
     display: flex;
@@ -963,6 +1032,42 @@
   }
   .cm-scope button { padding: 6px 12px; }
   .cm-scope button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+  .cm-envbar {
+    display: flex;
+    align-items: center;
+    gap: 8px 12px;
+    flex-wrap: wrap;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--rk-line);
+    background: #fffaf3;
+  }
+  .cm-envbar-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #8a5a00;
+  }
+  .cm-env {
+    display: inline-flex;
+    border: 1.5px solid var(--red);
+    border-radius: 7px;
+    overflow: hidden;
+  }
+  .cm-env button {
+    border: none;
+    background: #fff;
+    color: #222;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+  .cm-env button + button { border-left: 1.5px solid var(--red); }
+  .cm-env button.sel { background: var(--red); color: #fff; }
+  .cm-env button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+  .cm-env-hint { font-size: 11px; color: #8a6d3b; }
   .cm-search-wrap { position: relative; flex: 1 1 220px; min-width: 180px; max-width: 300px; }
   .cm-search-wrap svg {
     position: absolute;
@@ -1047,6 +1152,9 @@
     white-space: nowrap;
   }
   .cm-chip.wave { background: #eef2f8; color: #3b557a; }
+  .cm-chip.env-2r { background: #e8f2ff; color: #1f5fbf; border: 1px solid rgba(31, 95, 191, 0.18); }
+  .cm-chip.env-4r { background: #fff1e4; color: #a34a00; border: 1px solid rgba(163, 74, 0, 0.18); }
+  .cm-chip.env-2r small, .cm-chip.env-4r small { font-size: 9.5px; font-weight: 600; opacity: 0.8; margin-left: 3px; }
   .cm-chip.tema { background: rgba(214,0,28,0.07); color: #a10015; }
   .cm-chip.gen { background: var(--rk-amber-bg); color: var(--rk-amber); }
   .cm-chip.esp { background: rgba(214,0,28,0.09); color: var(--red); }
@@ -1124,6 +1232,9 @@
     .cm-toolbar { padding: 10px 16px; }
     .cm-scope { display: flex; width: 100%; }
     .cm-scope button { flex: 1; padding: 7px 8px; }
+    .cm-envbar { padding: 9px 16px; }
+    .cm-env { display: flex; width: 100%; }
+    .cm-env button { flex: 1; padding: 6px 6px; }
     .cm-search-wrap { max-width: none; flex-basis: 100%; }
     .cm-topics { padding: 9px 16px; }
     .cm-status { padding: 9px 16px 0; }
@@ -1178,6 +1289,17 @@
           Análise comparativa das avaliações deixadas pelos assinantes ao final do fluxo de assinatura digital (tela de avaliação).
           Estruturado por lotes cronológicos para comparar o cenário <b>antes</b>, o <b>novo montante adicionado</b> e o <b>consolidado</b>, pronto para receber futuras ondas de pesquisa.
         </p>
+      </div>
+
+      <div class="env-bar" id="envBar">
+        <span class="env-bar-label">Filtro de ambiente</span>
+        <div class="env-seg" id="segAmbiente" role="group" aria-label="Filtrar feedbacks por ambiente">
+          <button type="button" data-env="todos" class="sel" aria-pressed="true">Todos</button>
+          <button type="button" data-env="2r" aria-pressed="false">Honda 2 rodas</button>
+          <button type="button" data-env="4r" aria-pressed="false">Honda 4 rodas</button>
+        </div>
+        <span class="env-tag-mock" title="Filtro em modo de demonstração: os ambientes dos comentários são fictícios.">Mockup</span>
+        <span class="env-note" id="envNote"></span>
       </div>
 
       <div class="compare-bar">
@@ -1351,7 +1473,7 @@
           Para incorporar uma nova onda permanentemente ao projeto, basta adicionar um novo objeto ao array <code>LOTES_BASE</code> em <code>BiometriaAssDigital/pesquisa-satisfacao.html</code> (seguindo o modelo abaixo). Todos os totais, médias, rankings e variações são recalculados automaticamente.
         </p>
         <p class="sec-sub">
-          Cada comentário tem <code>texto</code>, <code>nota</code> (1 a 5), <code>grupo</code> (<code>elogio</code>, <code>generica</code> ou <code>especifica</code>) e <code>temas</code> (lista com os ids de <code>TEMAS</code>, como <code>rubrica</code>, <code>contrato</code>, <code>lentidao</code>…). Quando o array <code>comentarios</code> existe, os campos <code>avaliacoesComentario</code>, <code>notasComentario</code>, <code>classificacao</code> e <code>temas</code> são derivados dele automaticamente. Lotes sem <code>comentarios</code> (como os adicionados manualmente) continuam usando os agregados informados, mas o drill-down exibe um aviso de que não há textos individuais.
+          Cada comentário tem <code>texto</code>, <code>nota</code> (1 a 5), <code>grupo</code> (<code>elogio</code>, <code>generica</code> ou <code>especifica</code>) e <code>temas</code> (lista com os ids de <code>TEMAS</code>, como <code>rubrica</code>, <code>contrato</code>, <code>lentidao</code>…). Opcionalmente, <code>ambiente</code> pode ser <code>"2r"</code> (Honda 2 rodas · Motocicleta) ou <code>"4r"</code> (Honda 4 rodas · Automóvel); quando ausente — como nos lotes já existentes — o mockup atribui um ambiente fictício para demonstrar o filtro. Quando o array <code>comentarios</code> existe, os campos <code>avaliacoesComentario</code>, <code>notasComentario</code>, <code>classificacao</code> e <code>temas</code> são derivados dele automaticamente. Lotes sem <code>comentarios</code> (como os adicionados manualmente) continuam usando os agregados informados, mas o drill-down exibe um aviso de que não há textos individuais.
         </p>
         <div class="code-box" id="schemaCode"></div>
       </div>
@@ -1385,6 +1507,15 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
           <input id="cmSearch" type="search" placeholder="Buscar comentário…" aria-label="Buscar nos comentários" autocomplete="off">
         </div>
+      </div>
+      <div class="cm-envbar" id="cmEnvBar">
+        <span class="cm-envbar-label">Ambiente</span>
+        <div class="cm-env" id="cmEnv" role="group" aria-label="Filtrar comentários por ambiente">
+          <button type="button" data-env="todos" class="sel" aria-pressed="true">Todos</button>
+          <button type="button" data-env="2r" aria-pressed="false">Honda 2 rodas</button>
+          <button type="button" data-env="4r" aria-pressed="false">Honda 4 rodas</button>
+        </div>
+        <span class="cm-env-hint">Mockup · cada feedback indica o ambiente fictício</span>
       </div>
       <div class="cm-topics" id="cmTopics" hidden></div>
       <div class="cm-status">
@@ -1542,6 +1673,51 @@
     pontuais: "Pontuais"
   };
   TEMAS.forEach(function (t) { TEMA_POR_ID[t.id] = t; });
+
+  // Ambientes da pesquisa (mockup): cada feedback poderá informar de qual
+  // ambiente veio — Honda 2 rodas (motocicleta) ou Honda 4 rodas (automóvel).
+  // Como os lotes atuais não trazem esse campo, o ambiente é atribuído de
+  // forma fictícia e determinística apenas para visualização do filtro.
+  var AMBIENTES = [
+    { id: "2r", nome: "Honda 2 rodas", veiculo: "Motocicleta" },
+    { id: "4r", nome: "Honda 4 rodas", veiculo: "Automóvel" }
+  ];
+  var AMBIENTE_POR_ID = {};
+  AMBIENTES.forEach(function (a) { AMBIENTE_POR_ID[a.id] = a; });
+
+  function normalizarAmbiente(valor) {
+    var t = String(valor == null ? "" : valor).toLowerCase();
+    if (t.normalize) t = t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    t = t.replace(/[^a-z0-9]+/g, " ").trim();
+    if (!t) return null;
+    if (/^(2r|2 rodas|honda 2 rodas|moto|motocicleta|duas rodas)$/.test(t) || /\b2 rodas\b/.test(t) || /\bmoto(cicleta)?\b/.test(t)) return "2r";
+    if (/^(4r|4 rodas|honda 4 rodas|carro|automovel|quatro rodas)$/.test(t) || /\b4 rodas\b/.test(t) || /\b(carro|automovel)\b/.test(t)) return "4r";
+    return null;
+  }
+
+  function hashAmbienteMock(str) {
+    var h = 2166136261;
+    var s = String(str || "");
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul ? Math.imul(h, 16777619) : ((h * 16777619) | 0);
+    }
+    return h >>> 0;
+  }
+
+  function ambienteFicticioDe(texto, loteId, idx) {
+    var n = String(texto || "").toLowerCase();
+    if (n.normalize) n = n.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if (/\bmoto\b|\bmotocicleta\b|\b2 rodas\b|\bduas rodas\b/.test(n)) return "2r";
+    if (/\bcarro\b|\bautomovel\b|\b4 rodas\b|\bquatro rodas\b/.test(n)) return "4r";
+    var h = hashAmbienteMock(String(loteId || "") + "|" + idx + "|" + String(texto || ""));
+    return (h % 100) < 45 ? "2r" : "4r";
+  }
+
+  function rotuloAmbiente(id) {
+    var a = AMBIENTE_POR_ID[id];
+    return a ? a.nome + " (" + a.veiculo + ")" : "";
+  }
 
   // Grupos da seção "Composição dos comentários" (também usados no drill-down)
   var GRUPOS_COMP = [
@@ -2694,7 +2870,7 @@
 
   var GRUPO_VALIDO = { elogio: true, generica: true, especifica: true };
 
-  function normalizarComentario(c) {
+  function normalizarComentario(c, loteId, idx) {
     if (!c || typeof c !== "object") return null;
     var texto = String(c.texto == null ? "" : c.texto).replace(/\s+/g, " ").trim();
     if (!texto) return null;
@@ -2710,7 +2886,14 @@
     }
     var grupo = GRUPO_VALIDO[c.grupo] ? c.grupo : (temas.length ? "especifica" : "elogio");
     if (grupo !== "especifica") temas = [];
-    return { texto: texto, nota: nota, grupo: grupo, temas: temas };
+    // Ambiente informado no dado ou, na ausência (lotes existentes), mock fictício.
+    var ambiente = normalizarAmbiente(c.ambiente);
+    var ambienteFicticio = false;
+    if (!ambiente) {
+      ambiente = ambienteFicticioDe(texto, loteId, idx);
+      ambienteFicticio = true;
+    }
+    return { texto: texto, nota: nota, grupo: grupo, temas: temas, ambiente: ambiente, ambienteFicticio: ambienteFicticio };
   }
 
   function derivarDeComentarios(coms) {
@@ -2738,7 +2921,7 @@
   function prepararLote(l) {
     var out = Object.assign({}, l);
     out.comentarios = Array.isArray(l.comentarios)
-      ? l.comentarios.map(normalizarComentario).filter(Boolean)
+      ? l.comentarios.map(function (c, i) { return normalizarComentario(c, l.id, i); }).filter(Boolean)
       : [];
     out.temComentarios = out.comentarios.length > 0;
     if (out.temComentarios) {
@@ -2872,8 +3055,75 @@
     baseMode: "acum-ate:onda-2",
     novoId: "onda-3",
     notasMode: "comentarios",
+    ambiente: "todos", // "todos" | "2r" | "4r" (mockup)
     openTopics: {}
   };
+
+  function ambienteSelecionado() {
+    return (state.ambiente !== "todos" && AMBIENTE_POR_ID[state.ambiente]) ? state.ambiente : null;
+  }
+
+  function atualizarControlesAmbiente() {
+    var amb = ambienteSelecionado();
+    document.querySelectorAll("#segAmbiente button[data-env], #cmEnv button[data-env]").forEach(function (btn) {
+      var ativo = btn.dataset.env === state.ambiente;
+      btn.classList.toggle("sel", ativo);
+      btn.setAttribute("aria-pressed", ativo ? "true" : "false");
+    });
+    var note = $("envNote");
+    if (note) {
+      if (amb) {
+        note.textContent = "Modo mockup ativo: exibindo apenas feedbacks atribuídos ficticiamente a " + rotuloAmbiente(amb) + ". Os indicadores refletem essa simulação.";
+        note.classList.add("on");
+      } else {
+        note.textContent = "Em “Todos” os dados atuais são exibidos como hoje. Selecione um ambiente para ver o mockup do filtro com a marcação fictícia em cada feedback.";
+        note.classList.remove("on");
+      }
+    }
+  }
+
+  function definirAmbiente(env) {
+    if (env !== "todos" && !AMBIENTE_POR_ID[env]) env = "todos";
+    if (state.ambiente === env) return;
+    state.ambiente = env;
+    render();
+    var modal = $("modalComents");
+    if (modal && !modal.hidden) {
+      cmState.limit = CM_PAGE;
+      renderComentarios();
+      $("cmBody").scrollTop = 0;
+    }
+  }
+
+  function aplicarAmbienteLote(l, amb) {
+    if (!amb) return l;
+    var comentariosTodos = l.comentarios || [];
+    var out = Object.assign({}, l);
+    out.comentarios = comentariosTodos.filter(function (c) { return c.ambiente === amb; });
+    out.temComentarios = out.comentarios.length > 0;
+    var agg = derivarDeComentarios(out.comentarios);
+    out.avaliacoesComentario = agg.avaliacoesComentario;
+    out.notasComentario = agg.notasComentario;
+    out.classificacao = agg.classificacao;
+    out.temas = agg.temas;
+    // Mockup: as notas sem comentário também são divididas entre os ambientes,
+    // na proporção dos comentários de cada ambiente no lote (45%/55% se não houver).
+    if (l.avaliacoesTotais != null && l.notasTotais) {
+      var q2 = 0;
+      comentariosTodos.forEach(function (c) { if (c.ambiente === "2r") q2 += 1; });
+      var share2 = comentariosTodos.length ? (q2 / comentariosTodos.length) : 0.45;
+      var splitTotal = function (total) {
+        var v = Math.max(0, Number(total || 0));
+        var n2 = Math.round(v * share2);
+        return amb === "2r" ? n2 : (v - n2);
+      };
+      out.avaliacoesTotais = splitTotal(l.avaliacoesTotais);
+      out.notasTotais = {};
+      for (var s = 1; s <= 5; s++) out.notasTotais[s] = splitTotal(l.notasTotais[s] || 0);
+    }
+    out.ambienteFiltro = amb;
+    return out;
+  }
 
   function popularSeletores() {
     var lotes = obterTodosLotes();
@@ -2905,7 +3155,11 @@
   }
 
   function resolverSelecao() {
-    var lotes = obterTodosLotes();
+    var todosLotes = obterTodosLotes();
+    var amb = ambienteSelecionado();
+    // Com filtro de ambiente ativo (mockup), todos os cálculos usam os lotes
+    // recortados pelo ambiente; em "Todos" os dados atuais permanecem intactos.
+    var lotes = amb ? todosLotes.map(function (l) { return aplicarAmbienteLote(l, amb); }) : todosLotes;
     var baseLista = [];
     if (state.baseMode.indexOf("acum-ate:") === 0) {
       var targetId = state.baseMode.split(":")[1];
@@ -2942,6 +3196,8 @@
 
   function render() {
     var d = resolverSelecao();
+    var amb = ambienteSelecionado();
+    atualizarControlesAmbiente();
     var baseLabel = d.baseLista.length > 1
       ? "Ondas 1–" + d.baseLista.length
       : d.baseLista[0].curto;
@@ -2953,11 +3209,13 @@
     $("cmpMeta").innerHTML =
       '<span class="badge gray">Base: ' + escHtml(baseLabel) + ' (' + fmtInt(d.base.avaliacoesComentario) + ')</span>' +
       '<span class="badge blue">Adicionado: ' + escHtml(novoLabel) + ' (+' + fmtInt(d.novo.avaliacoesComentario) + ')</span>' +
-      '<span class="badge red">Consolidado: ' + fmtInt(d.cons.avaliacoesComentario) + ' comentários</span>';
+      '<span class="badge red">Consolidado: ' + fmtInt(d.cons.avaliacoesComentario) + ' comentários</span>' +
+      (amb ? '<span class="badge amber" title="Números simulados com dados fictícios de ambiente">Mockup · ' + escHtml(rotuloAmbiente(amb)) + '</span>' : '');
 
-    $("kpiSubtitle").textContent = d.mesmoLote
+    $("kpiSubtitle").textContent = (d.mesmoLote
       ? "Visualizando um único lote (" + d.novoLote.periodo + ")"
-      : "Comparando " + baseLabel + " (" + basePeriodo + ") com " + novoLabel + " (" + d.novoLote.periodo + ")";
+      : "Comparando " + baseLabel + " (" + basePeriodo + ") com " + novoLabel + " (" + d.novoLote.periodo + ")") +
+      (amb ? " · Filtro mockup: " + rotuloAmbiente(amb) : "");
 
     // 1. KPIs
     var kpiHtml = "";
@@ -3266,6 +3524,8 @@
           nota: c.nota,
           grupo: c.grupo,
           temas: c.temas,
+          ambiente: c.ambiente,
+          ambienteFicticio: c.ambienteFicticio,
           lote: l,
           busca: normalizarBusca(c.texto)
         });
@@ -3281,6 +3541,12 @@
     }
     var meta = '<span class="cm-stars" role="img" aria-label="Nota ' + c.nota + ' de 5" title="Nota ' + c.nota + ' de 5">' + stars + '</span>';
     meta += '<span class="cm-chip wave" title="' + escHtml(c.lote.curto || c.lote.nome) + '">' + escHtml(rotuloOnda(c.lote)) + '</span>';
+    var ambInfo = AMBIENTE_POR_ID[c.ambiente];
+    if (ambInfo) {
+      var ambTitle = "Ambiente" + (c.ambienteFicticio ? " fictício (mockup)" : "") + ": " + ambInfo.nome + " — " + ambInfo.veiculo;
+      meta += '<span class="cm-chip env-' + ambInfo.id + '" title="' + escHtml(ambTitle) + '">' +
+        escHtml(ambInfo.nome) + '<small>· ' + escHtml(ambInfo.veiculo) + '</small></span>';
+    }
     if (cmState.group === "total") {
       meta += c.grupo === "generica"
         ? '<span class="cm-chip gen">Genérica</span>'
@@ -3316,8 +3582,10 @@
     });
 
     var escopoRotulo = d.mesmoLote ? "Lote único" : ({ cons: "Consolidado", base: "Antes", novo: "Adicionado" }[cmState.scope] || "Consolidado");
+    var ambAtivo = ambienteSelecionado();
     $("cmTitle").textContent = "Comentários · " + grupoInfo.titulo;
-    $("cmSub").textContent = escopoRotulo + " — " + rotuloLotes(lista);
+    $("cmSub").textContent = escopoRotulo + " — " + rotuloLotes(lista) +
+      (ambAtivo ? " · Ambiente: " + rotuloAmbiente(ambAtivo) + " (mockup)" : "");
 
     var todos = coletarComentarios(lista, grupoKey);
     var faltantes = Math.max(0, esperado - todos.length);
@@ -3370,7 +3638,8 @@
       return true;
     });
 
-    $("cmScopeNote").textContent = "Total no comparador: " + fmtInt(esperado);
+    $("cmScopeNote").textContent = (ambAtivo ? "Ambiente: " + rotuloAmbiente(ambAtivo) + " (mockup) · " : "") +
+      "Total no comparador: " + fmtInt(esperado);
     var countHtml = '<b>' + fmtInt(todos.length) + '</b> ' + (todos.length === 1 ? 'comentário' : 'comentários') + ' com texto individual';
     if (faltantes > 0) {
       countHtml += ' · <span class="cm-warn">' + fmtInt(faltantes) + ' sem texto individual (lote manual)</span>';
@@ -3406,6 +3675,7 @@
         var filtroTxt = [];
         if (cmState.search.trim()) filtroTxt.push('busca por “' + escHtml(cmState.search.trim()) + '”');
         if (cmState.tema) filtroTxt.push('tópico “' + escHtml(TEMA_CURTO[cmState.tema] || cmState.tema) + '”');
+        if (ambAtivo) filtroTxt.push('ambiente “' + escHtml(rotuloAmbiente(ambAtivo)) + '”');
         body.innerHTML = '<div class="cm-empty">' +
           '<div class="cm-empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>' +
           '<b>Nenhum comentário encontrado</b>' +
@@ -3428,6 +3698,7 @@
     cmState.tema = "";
     cmState.limit = CM_PAGE;
     $("cmSearch").value = "";
+    atualizarControlesAmbiente();
     abrirModal("modalComents", true, trigger);
     renderComentarios();
   }
@@ -3631,12 +3902,12 @@
       if (c.grupo === "especifica") {
         var temas = filtrarTemasValidos(c.temas || []);
         if (!temas.length) temas = classificarComentario(c.texto, nota).temas;
-        return { texto: c.texto, nota: nota, grupo: "especifica", temas: temas };
+        return { texto: c.texto, nota: nota, grupo: "especifica", temas: temas, ambiente: c.ambiente };
       }
-      return { texto: c.texto, nota: nota, grupo: c.grupo, temas: [] };
+      return { texto: c.texto, nota: nota, grupo: c.grupo, temas: [], ambiente: c.ambiente };
     }
     var res = classificarComentario(c.texto, nota);
-    return { texto: c.texto, nota: nota, grupo: res.grupo, temas: res.temas };
+    return { texto: c.texto, nota: nota, grupo: res.grupo, temas: res.temas, ambiente: c.ambiente };
   }
 
   function mascararDadosSensiveis(texto) {
@@ -3923,7 +4194,8 @@
       texto: limpo,
       nota: nota,
       grupo: raw.grupo != null ? parseGrupoValor(raw.grupo) : null,
-      temas: raw.temas != null ? (Array.isArray(raw.temas) ? filtrarTemasValidos(raw.temas) : parseTemasValor(raw.temas)) : null
+      temas: raw.temas != null ? (Array.isArray(raw.temas) ? filtrarTemasValidos(raw.temas) : parseTemasValor(raw.temas)) : null,
+      ambiente: raw.ambiente != null ? raw.ambiente : raw.ambienteFeedback
     });
   }
 
@@ -4333,6 +4605,18 @@
     renderNotas(resolverSelecao());
   });
 
+  $("segAmbiente").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-env]");
+    if (!btn) return;
+    definirAmbiente(btn.dataset.env);
+  });
+
+  $("cmEnv").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-env]");
+    if (!btn) return;
+    definirAmbiente(btn.dataset.env);
+  });
+
   $("topicsBody").addEventListener("click", function (e) {
     var row = e.target.closest("tr.topic-row");
     if (!row) return;
@@ -4482,6 +4766,10 @@
     cmState.tema = "";
     cmState.limit = CM_PAGE;
     $("cmSearch").value = "";
+    if (state.ambiente !== "todos") {
+      state.ambiente = "todos";
+      render();
+    }
     renderComentarios();
     $("cmSearch").focus();
   });
@@ -4543,9 +4831,9 @@
       avaliacoesTotais: 22000,
       notasTotais: { 1: 120, 2: 110, 3: 320, 4: 850, 5: 20600 },
       comentarios: [
-        { texto: "Muito mais rápido e fácil de assinar.", nota: 5, grupo: "elogio", temas: [] },
-        { texto: "Ainda é burocrático.", nota: 3, grupo: "generica", temas: [] },
-        { texto: "O contrato continua pequeno no celular.", nota: 2, grupo: "especifica", temas: ["contrato"] }
+        { texto: "Muito mais rápido e fácil de assinar.", nota: 5, grupo: "elogio", temas: [], ambiente: "4r" },
+        { texto: "Ainda é burocrático.", nota: 3, grupo: "generica", temas: [], ambiente: "2r" },
+        { texto: "O contrato continua pequeno no celular.", nota: 2, grupo: "especifica", temas: ["contrato"], ambiente: "4r" }
       ],
       destaques: ["Resumo dos principais pontos percebidos na nova onda."]
     };
